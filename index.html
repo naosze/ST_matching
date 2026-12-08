@@ -89,10 +89,9 @@
   .stage-split-row { flex:1 1 0; min-height:0; width:100%; display:flex; flex-direction:row; overflow:hidden; }
 
   .game-container.choices-hidden .stage-split-row { justify-content:center; }
-  .game-container.choices-hidden .left-panel { width:min(100%,860px) !important; max-width:100% !important; }
+  .game-container.choices-hidden .left-panel { width:min(100%,960px) !important; max-width:100% !important; }
   .game-container.choices-hidden .resizer-handle, .game-container.choices-hidden .right-panel { display:none !important; }
   .game-container.choices-hidden #stage1BottomBar { display:flex !important; }
-  .game-container.choices-hidden #promptCard.card-item { width:min(92%,calc(430px * var(--prompt-scale,1))); }
 
   .empty-guide-screen { position:absolute; inset:0; background:rgba(255,255,255,0.98); backdrop-filter:blur(14px); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px; text-align:center; z-index:100; }
   .guide-icon { font-size:clamp(3rem,6vw,4.5rem); margin-bottom:12px; }
@@ -104,15 +103,16 @@
   .panel-header-row { display:flex; align-items:center; justify-content:center; margin-bottom:6px; flex-shrink:0; min-height:24px; gap:8px; flex-wrap:wrap; }
   .panel-title { font-size:0.92rem; font-weight:800; color:#1E293B; text-align:center; }
 
-  .question-banner { width:100%; max-width:780px; margin:0 auto 8px auto; background:#FFF; border:1.5px solid #BFDBFE; border-radius:12px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; box-shadow:0 2px 8px rgba(59,130,246,0.08); }
+  .question-banner { width:100%; max-width:860px; margin:0 auto 8px auto; background:#FFF; border:1.5px solid #BFDBFE; border-radius:12px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; box-shadow:0 2px 8px rgba(59,130,246,0.08); }
   .question-text { font-size:clamp(0.95rem,1.35vw,1.2rem); font-weight:800; color:#1E3A8A; line-height:1.35; }
   .audio-only-hint { display:none; align-items:center; gap:5px; font-size:0.88rem; font-weight:700; color:#64748B; }
   .btn-initial-cue { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; height:26px; padding:0 8px; font-size:11.5px; font-weight:800; border-radius:14px; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:0.15s; white-space:nowrap; }
   .btn-initial-cue:hover { background:#DBEAFE; }
 
-  .scenario-stage-area { flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:4px; overflow:hidden; }
-  #promptCard.card-item { width:min(92%,calc(340px * var(--prompt-scale,1))); height:calc(92% * var(--prompt-scale,1)); max-height:94%; max-width:96%; display:flex; flex-direction:column; box-shadow:0 8px 24px rgba(15,23,42,0.1); }
-  #promptCard .card-img-container { flex:1 1 0; min-height:120px; width:100%; aspect-ratio:auto; display:flex; align-items:center; justify-content:center; }
+  /* 左側情境區：自動貼合原圖比例撐滿可用寬高 */
+  .scenario-stage-area { flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:4px; overflow:auto; }
+  #promptCard.card-item { width:auto; max-width:98%; max-height:98%; display:flex; flex-direction:column; box-shadow:0 8px 24px rgba(15,23,42,0.1); }
+  #promptCard .card-img-container { flex:1 1 0; min-height:80px; width:100%; aspect-ratio:auto; display:flex; align-items:center; justify-content:center; }
   #promptCard .card-img { width:100%; height:100%; object-fit:contain; }
 
   #stage1BottomBar { display:none; flex-shrink:0; margin-top:8px; padding-top:4px; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; }
@@ -145,7 +145,7 @@
   .card-img { width:100%; height:100%; object-fit:contain; pointer-events:none; display:block; }
 
   .pure-text-visual { width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:10px; text-align:center; font-weight:900; line-height:1.25; word-break:break-word; user-select:none; }
-  .pure-text-visual.variant-prompt { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); color:#1E40AF; font-size:clamp(20px,2.2vw,32px); }
+  .pure-text-visual.variant-prompt { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); color:#1E40AF; font-size:clamp(22px,2.4vw,36px); }
   .pure-text-visual.variant-choice { background:linear-gradient(135deg,#E0E7FF 0%,#EEF2FF 100%); color:#1E3A8A; font-size:clamp(18px,1.8vw,26px); }
   .pure-text-visual.variant-vocab { background:linear-gradient(135deg,#DBEAFE 0%,#EEF2FF 100%); color:#1E3A8A; font-size:clamp(22px,2vw,28px); }
   .pure-text-visual.variant-flashcard { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); color:#1E3A8A; font-size:clamp(36px,4.5vw,58px); }
@@ -188,7 +188,6 @@
   .vocab-reviewed-badge { position:absolute; top:8px; left:8px; background:#10B981; color:#FFF; font-size:11px; font-weight:800; padding:2px 8px; border-radius:12px; z-index:4; }
   .vocab-card-label { padding:12px 10px; text-align:center; font-size:clamp(1rem,1.3vw,1.2rem); font-weight:800; color:#1E293B; background:#FFF; border-top:1px solid #F1F5F9; }
 
-  /* 溫習模式大抽認卡：放大至接近螢幕 90% 高度且維持原圖比例 */
   #flashcardModal { background:rgba(15,23,42,0.88); backdrop-filter:blur(12px); z-index:1600; padding:1.5vh 2vw; }
   .flashcard-stage { background:#FFF; border-radius:22px; padding:10px 16px 12px 16px; width:min(95vw,1220px); height:96vh; height:96dvh; max-height:96dvh; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; box-shadow:0 25px 60px rgba(0,0,0,0.45); }
   .flashcard-index-badge { position:absolute; top:12px; left:14px; font-size:0.86rem; font-weight:800; color:#475569; background:rgba(241,245,249,0.92); padding:3px 10px; border-radius:12px; border:1px solid #E2E8F0; z-index:6; }
@@ -404,7 +403,7 @@
   <div class="vocab-grid-scroll"><div class="vocab-cards-grid" id="vocabCardsGrid"></div></div>
 </div>
 
-<!-- 大抽認卡（螢幕約 90% 高度大圖顯示） -->
+<!-- 大抽認卡 -->
 <div class="modal-overlay" id="flashcardModal">
   <div class="flashcard-stage">
     <button type="button" class="review-close-btn" style="top:-12px;right:-12px;width:38px;height:38px;font-size:18px;background:#64748B;" onclick="closeFlashcardModal()">✕</button>
@@ -920,6 +919,44 @@
     }
   }
 
+  // 左側情境卡依可用寬高與原圖比例自動最大化
+  function autoFitPromptCardSize() {
+    const area = document.getElementById('promptCardArea');
+    const card = document.getElementById('promptCard');
+    if (!area || !card) return;
+
+    const availW = area.clientWidth - 10;
+    const availH = area.clientHeight - 10;
+    if (availW <= 60 || availH <= 60) return;
+
+    const connHeader = card.querySelector('.card-connective-header');
+    const captionBox = card.querySelector('.card-caption-box');
+    const connH = (connHeader && getComputedStyle(connHeader).display !== 'none') ? connHeader.offsetHeight : 0;
+    const capH = (captionBox && getComputedStyle(captionBox).display !== 'none') ? captionBox.offsetHeight : 0;
+    const extraH = connH + capH + 6;
+
+    const maxImgW = Math.max(100, availW);
+    const maxImgH = Math.max(100, availH - extraH);
+
+    const imgEl = card.querySelector('img.card-img');
+    let ratio = 1;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+      ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+    } else if (!imgEl) {
+      ratio = Math.min(1.4, maxImgW / maxImgH);
+    }
+
+    const fitImgW = Math.min(maxImgW, maxImgH * ratio);
+    const fitImgH = fitImgW / ratio;
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--prompt-scale')) || 1;
+
+    const finalW = Math.max(120, Math.round(fitImgW * scale));
+    const finalH = Math.max(120, Math.round(fitImgH * scale + extraH));
+
+    card.style.width = `${finalW}px`;
+    card.style.height = `${finalH}px`;
+  }
+
   function autoFitChoicesCardSize() {
     const grid = document.getElementById('choicesGrid');
     if (!grid || !isChoicesRevealed) return;
@@ -962,7 +999,10 @@
     isChoicesRevealed = true;
     syncStageUI();
     refreshCurrentDisplayConnectives();
-    if (!hasManualCardResize) requestAnimationFrame(() => autoFitChoicesCardSize());
+    requestAnimationFrame(() => {
+      autoFitPromptCardSize();
+      if (!hasManualCardResize) autoFitChoicesCardSize();
+    });
   }
 
   function toggleThinkFirstPreference(checked) {
@@ -1000,7 +1040,10 @@
     isTextPromptEnabled = !isTextPromptEnabled;
     localStorage.setItem('matching_text_prompt', isTextPromptEnabled ? 'true' : 'false');
     syncPromptTogglesUI();
-    if (!hasManualCardResize && isChoicesRevealed) requestAnimationFrame(() => autoFitChoicesCardSize());
+    requestAnimationFrame(() => {
+      autoFitPromptCardSize();
+      if (!hasManualCardResize && isChoicesRevealed) autoFitChoicesCardSize();
+    });
   }
 
   function escapeHtml(str) {
@@ -1232,7 +1275,12 @@
     initReviewSwipeGestures();
     initFullscreenListener();
     window.addEventListener('resize', () => {
-      if (!hasManualCardResize && isChoicesRevealed) requestAnimationFrame(() => autoFitChoicesCardSize());
+      if (!document.body.classList.contains('showing-guide-screen')) {
+        requestAnimationFrame(() => {
+          autoFitPromptCardSize();
+          if (!hasManualCardResize && isChoicesRevealed) autoFitChoicesCardSize();
+        });
+      }
     });
     showEmptyGuide();
   }
@@ -1283,13 +1331,42 @@
   function restartLesson() { if (currentLesson) openEntryGate(); }
   function exitCurrentLesson() { if (currentLesson && confirm('確定要離開目前練習嗎？')) showEmptyGuide(); }
 
+  // 溫習模式嚴格去重：不重複展示相同詞彙圖卡
   function buildVocabList(lesson) {
     const list = [];
     if (!lesson || !Array.isArray(lesson.questions)) return list;
+    const seenExact = new Set();
+    const textHasImage = new Set();
+
     lesson.questions.forEach((q) => {
-      if (q.prompt && q.prompt.includeInVocab !== false && q.prompt.text) list.push({ text:q.prompt.text, img:q.prompt.img || '', type:'prompt' });
-      (q.choices || []).forEach((c) => { if (!c.hidden && c.includeInVocab !== false && c.text) list.push({ text:c.text, img:c.img || '', type:'choice' }); });
+      if (q.prompt && q.prompt.includeInVocab !== false && q.prompt.text && q.prompt.img) {
+        textHasImage.add(q.prompt.text.trim());
+      }
+      (q.choices || []).forEach((c) => {
+        if (!c.hidden && c.includeInVocab !== false && c.text && c.img) {
+          textHasImage.add(c.text.trim());
+        }
+      });
     });
+
+    const tryPush = (text, img, type) => {
+      const cleanText = String(text || '').trim();
+      const cleanImg = String(img || '').trim();
+      if (!cleanText) return;
+      if (!cleanImg && textHasImage.has(cleanText)) return;
+      const key = `${cleanText}|||${cleanImg}`;
+      if (seenExact.has(key)) return;
+      seenExact.add(key);
+      list.push({ text: cleanText, img: cleanImg, type });
+    };
+
+    lesson.questions.forEach((q) => {
+      if (q.prompt && q.prompt.includeInVocab !== false) tryPush(q.prompt.text, q.prompt.img, 'prompt');
+      (q.choices || []).forEach((c) => {
+        if (!c.hidden && c.includeInVocab !== false) tryPush(c.text, c.img, 'choice');
+      });
+    });
+
     return list;
   }
 
@@ -1400,6 +1477,7 @@
     btn.classList.toggle('active', isConnectivesVisible);
     btn.classList.toggle('lit', !isConnectivesVisible);
     refreshCurrentDisplayConnectives();
+    requestAnimationFrame(() => autoFitPromptCardSize());
   }
 
   function triggerInitialCue() {
@@ -1407,6 +1485,7 @@
     const q = runtimeQuestions[currentQuestionIndex]; if (!q) return;
     isCueModeActive = !isCueModeActive;
     refreshCurrentDisplayConnectives();
+    requestAnimationFrame(() => autoFitPromptCardSize());
     if (isCueModeActive && isVoicePromptEnabled) {
       const pInitial = (q.prompt.connective || '').trim().charAt(0);
       const firstCorrect = (q.choices || []).find(c => !c.hidden && c.isCorrect);
@@ -1447,6 +1526,7 @@
 
     isAnsweredCorrectly = false; isConnectivesVisible = false; isCueModeActive = false;
     hasManualCardResize = false;
+    document.documentElement.style.setProperty('--prompt-scale', '1');
     foundCorrectChoiceIds.clear();
     hideConnectiveTip();
     isChoicesRevealed = !isThinkFirstMode;
@@ -1459,7 +1539,11 @@
     document.getElementById('promptQuestionText').innerText = (q.prompt.question || q.prompt.text || '').trim();
 
     const promptArea = document.getElementById('promptCardArea');
-    promptArea.innerHTML = ''; promptArea.appendChild(createCardElement(q.prompt, true));
+    promptArea.innerHTML = '';
+    const promptCardEl = createCardElement(q.prompt, true);
+    promptArea.appendChild(promptCardEl);
+    const pImgEl = promptCardEl.querySelector('img.card-img');
+    if (pImgEl) pImgEl.addEventListener('load', () => autoFitPromptCardSize());
 
     const fbBanner = document.getElementById('feedbackBanner');
     fbBanner.style.display = 'none'; fbBanner.innerText = '';
@@ -1488,9 +1572,10 @@
     const choicesGrid = document.getElementById('choicesGrid'); choicesGrid.innerHTML = '';
     displayChoices.forEach(choice => choicesGrid.appendChild(createCardElement(choice, false)));
 
-    if (isChoicesRevealed) {
-      requestAnimationFrame(() => autoFitChoicesCardSize());
-    }
+    requestAnimationFrame(() => {
+      autoFitPromptCardSize();
+      if (isChoicesRevealed) autoFitChoicesCardSize();
+    });
     if (isVoicePromptEnabled) setTimeout(() => speakPromptQuestion(), 260);
   }
 
@@ -1695,20 +1780,23 @@
   function closeCertificateModal() { document.getElementById('certificateModal').style.display = 'none'; }
 
   function initCornerResizerGlobal() {
-    let activeResizer = null, startX = 0, startWidth = 0, isPromptDrag = false;
+    let activeResizer = null, startX = 0, startWidth = 0, startPromptScale = 1, isPromptDrag = false;
     window.addEventListener('pointerdown', (e) => {
       const resizer = e.target.closest('.card-corner-resizer'); if (!resizer) return;
       e.preventDefault(); e.stopPropagation();
       activeResizer = resizer; document.body.classList.add('card-resizing-active'); resizer.classList.add('active');
       startX = e.clientX; const card = resizer.closest('.card-item');
-      isPromptDrag = card && card.id === 'promptCard'; startWidth = card ? card.offsetWidth : 165;
+      isPromptDrag = card && card.id === 'promptCard';
+      startWidth = card ? card.offsetWidth : 165;
+      startPromptScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--prompt-scale')) || 1;
     });
     window.addEventListener('pointermove', (e) => {
       if (!activeResizer) return; e.preventDefault();
       const dx = e.clientX - startX;
       if (isPromptDrag) {
-        let cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--prompt-scale')) || 1;
-        document.documentElement.style.setProperty('--prompt-scale', Math.min(1.05, Math.max(0.65, cur + dx * 0.002)));
+        const nextScale = Math.min(1.06, Math.max(0.42, startPromptScale + dx * 0.0025));
+        document.documentElement.style.setProperty('--prompt-scale', nextScale);
+        autoFitPromptCardSize();
       } else {
         hasManualCardResize = true;
         const grid = document.getElementById('choicesGrid');
@@ -1738,6 +1826,7 @@
       const w = Math.max(240, Math.min(rect.width * 0.65, clientX - rect.left));
       document.documentElement.style.setProperty('--left-panel-width', `${w}px`);
       localStorage.setItem('matching_left_panel_w', w);
+      autoFitPromptCardSize();
       if (!hasManualCardResize && isChoicesRevealed) autoFitChoicesCardSize();
     };
 
@@ -1747,7 +1836,10 @@
     handle.addEventListener('dblclick', () => {
       document.documentElement.style.setProperty('--left-panel-width', '45%');
       localStorage.removeItem('matching_left_panel_w');
-      if (!hasManualCardResize && isChoicesRevealed) requestAnimationFrame(() => autoFitChoicesCardSize());
+      requestAnimationFrame(() => {
+        autoFitPromptCardSize();
+        if (!hasManualCardResize && isChoicesRevealed) autoFitChoicesCardSize();
+      });
     });
     handle.addEventListener('touchstart', (e) => { if (e.touches.length === 1) isResizing = true; }, { passive:true });
     window.addEventListener('touchmove', (e) => { if (isResizing && e.touches.length === 1) updateSplit(e.touches[0].clientX); }, { passive:true });
@@ -1800,7 +1892,10 @@
   function initFullscreenListener() {
     document.addEventListener('fullscreenchange', () => {
       document.getElementById('fullscreenBtn').classList.toggle('active', !!document.fullscreenElement);
-      if (!hasManualCardResize && isChoicesRevealed) setTimeout(() => autoFitChoicesCardSize(), 120);
+      setTimeout(() => {
+        autoFitPromptCardSize();
+        if (!hasManualCardResize && isChoicesRevealed) autoFitChoicesCardSize();
+      }, 120);
     });
   }
 
