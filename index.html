@@ -331,7 +331,7 @@
         <div class="audio-only-hint" id="promptAudioOnlyHint">🎧 聆聽題目作答</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button type="button" class="btn-initial-cue" id="btnInitialCue" onclick="triggerInitialCue()">🔤 字頭提示</button>
-          <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;font-size:12px;" onclick="speakPromptQuestion()" title="朗讀題目">🔊</button>
+          <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;font-size:12px;" onclick="speakPromptQuestion()" title="朗讀引入提問">🔊</button>
         </div>
       </div>
       <div class="scenario-stage-area" id="promptCardArea"></div>
@@ -541,7 +541,7 @@
     <div id="assetPromptModeBar" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:#1E3A8A;">
       <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
         <input type="checkbox" id="assetIncludeQuestionCheck" checked>
-        若選取來源為「情境卡」，一併帶入原本的「提問句」與「過關回饋」（帶入後仍可自由修改）
+        若選取來源為「情境卡」，一併帶入原本的「引入提問」、「關聯詞問句」與「過關回饋」（帶入後仍可自由修改）
       </label>
     </div>
     <div class="asset-grid" id="assetPaletteGrid"></div>
@@ -611,7 +611,7 @@
     <div class="modal-title">📊 表格快速批次匯入（支援 Excel / Google Sheets 直接複製貼上）</div>
     <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 12px;font-size:0.82rem;color:#1E3A8A;margin-bottom:10px;line-height:1.5;">
       <b>欄位順序（以 Tab 鍵分隔，直接從 Excel / Google Sheets 選取多列複製貼上即可）：</b><br>
-      <code>情境名稱</code> ➔ <code>情境連接詞</code> ➔ <code>提問句</code> ➔ <code>正確答案(多個用 / 分隔)</code> ➔ <code>正確連接詞</code> ➔ <code>干擾選項(多個用 / 分隔)</code> ➔ <code>干擾連接詞</code> ➔ <code>過關回饋(選填)</code>
+      <code>情境名稱</code> ➔ <code>情境連接詞</code> ➔ <code>引入提問</code> ➔ <code>正確答案(多個用 / 分隔)</code> ➔ <code>正確連接詞</code> ➔ <code>干擾選項(多個用 / 分隔)</code> ➔ <code>干擾連接詞</code> ➔ <code>過關回饋(選填)</code> ➔ <code>關聯詞問句(選填)</code>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-outline mini-btn" onclick="fillBatchImportExample()">📋 填入範例格式</button>
         <button type="button" class="btn btn-primary mini-btn" onclick="downloadExcelCsvTemplate()">📥 下載 Google Sheet / Excel 範本 (.csv)</button>
@@ -745,6 +745,7 @@
   let foundCorrectChoiceIds = new Set();
   let connectiveTipTimer = null;
 
+  let delayedMatchTimer = null;
   let delayedFeedbackTimer = null;
   let feedbackSpeakSessionId = 0;
 
@@ -921,6 +922,7 @@
 
   function cancelPendingFeedbackSpeech() {
     feedbackSpeakSessionId++;
+    if (delayedMatchTimer) { clearTimeout(delayedMatchTimer); delayedMatchTimer = null; }
     if (delayedFeedbackTimer) { clearTimeout(delayedFeedbackTimer); delayedFeedbackTimer = null; }
   }
 
@@ -1090,6 +1092,7 @@
           id: q.id || uid(`q${idx}`),
           shuffleChoices: q.shuffleChoices !== false,
           stage1SkipMode: skipMode,
+          connectiveQuestion: String(q.connectiveQuestion || ''),
           feedbackText: String(q.feedbackText || ''),
           prompt: {
             text: String(p.text || ''), connective: String(p.connective ?? ''),
@@ -1147,7 +1150,6 @@
     }
     memoryLibrary = Array.isArray(loaded) ? loaded.map(normalizeLesson).filter(l => l && l.questions.length > 0) : [];
 
-    // 自動將內建範例預設加入「我的練習庫」（僅於未曾預設寫入時加入，避免使用者刪除後又強制恢復）
     if (!localStorage.getItem('matching_demo_seeded')) {
       const demo = getPresetDemoLesson();
       if (demo && !memoryLibrary.some(l => l.id === demo.id)) {
@@ -1266,6 +1268,7 @@
       questions:[
         {
           id:'q_demo_1', shuffleChoices:true, stage1SkipMode:'inherit',
+          connectiveQuestion:'點解落雨要帶雨具呀？',
           feedbackText:'無錯啦！落雨出門口帶雨具就唔會淋濕啦！',
           prompt:{ text:'下雨了', connective:'因為', question:'落雨啦，出門口要帶咩啊？', img:'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=600&auto=format&fit=crop&q=80', includeInVocab:true },
           choices:[
@@ -1277,6 +1280,7 @@
         },
         {
           id:'q_demo_2', shuffleChoices:true, stage1SkipMode:'inherit',
+          connectiveQuestion:'點解肚餓要食嘢呀？',
           feedbackText:'好叻呀！肚餓嘅時候食麵包同水果就可以補充體力！',
           prompt:{ text:'肚餓了', connective:'因為', question:'肚餓啦，應該做咩啊？', img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=600&auto=format&fit=crop&q=80', includeInVocab:true },
           choices:[
@@ -1654,6 +1658,7 @@
 
       const pConn = (q.prompt.connective || '').trim();
       const cConn = (choice.connective || '').trim();
+      const connQ = (q.connectiveQuestion || '').trim();
       const matchSentence = (pConn || cConn)
         ? `${pConn} ${q.prompt.text}，${cConn} ${choice.text}。`.trim()
         : `${q.prompt.text}，${choice.text}。`.trim();
@@ -1661,10 +1666,28 @@
       const remainingCount = totalCorrect - foundCorrectChoiceIds.size;
       const fbBanner = document.getElementById('feedbackBanner');
 
+      cancelPendingFeedbackSpeech();
+      const mySession = feedbackSpeakSessionId;
+
       if (remainingCount > 0) {
-        if (isVoicePromptEnabled) speakText(matchSentence);
         try { confetti({ particleCount:40, spread:45, origin:{ y:0.6 } }); } catch (e) {}
-        fbBanner.innerHTML = t('remainCorrect'); fbBanner.style.display = 'block';
+        fbBanner.innerHTML = (connQ ? `<div style="font-size:0.84rem;color:#4338CA;margin-bottom:2px;">💬 ${escapeHtml(connQ)}</div>` : '') + t('remainCorrect');
+        fbBanner.style.display = 'block';
+
+        if (isVoicePromptEnabled) {
+          if (connQ) {
+            speakText(connQ, () => {
+              if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
+              delayedMatchTimer = setTimeout(() => {
+                delayedMatchTimer = null;
+                if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
+                speakText(matchSentence);
+              }, 350);
+            });
+          } else {
+            speakText(matchSentence);
+          }
+        }
       } else {
         isAnsweredCorrectly = true;
         try { confetti({ particleCount:90, spread:75, origin:{ y:0.6 } }); } catch (e) {}
@@ -1677,26 +1700,41 @@
         showConnectiveTip();
 
         const customFb = (q.feedbackText || '').trim();
-        fbBanner.innerHTML = customFb ? `🎉 ${escapeHtml(customFb)}` : t('allCorrect');
+        fbBanner.innerHTML =
+          (connQ ? `<div style="font-size:0.84rem;color:#4338CA;margin-bottom:3px;">💬 ${escapeHtml(connQ)}</div>` : '') +
+          (customFb ? `🎉 ${escapeHtml(customFb)}` : t('allCorrect'));
         fbBanner.style.display = 'block';
         document.getElementById('btnCoherentDisplay').style.display = 'inline-flex';
         document.getElementById('btnNextQuestion').style.display = 'inline-flex';
 
-        cancelPendingFeedbackSpeech();
-        const mySession = feedbackSpeakSessionId;
-
+        // 完整語音順序：1. 關聯詞問句 (立即) -> 2. 正確配對句回饋 -> 3. (隔2秒) 過關話語
         if (isVoicePromptEnabled) {
-          if (customFb) {
-            speakText(matchSentence, () => {
-              if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
-              delayedFeedbackTimer = setTimeout(() => {
-                delayedFeedbackTimer = null;
+          const speakMatchThenFeedback = () => {
+            if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
+            if (customFb) {
+              speakText(matchSentence, () => {
                 if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
-                speakText(customFb);
-              }, 2000);
+                delayedFeedbackTimer = setTimeout(() => {
+                  delayedFeedbackTimer = null;
+                  if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
+                  speakText(customFb);
+                }, 2000);
+              });
+            } else {
+              speakText(matchSentence);
+            }
+          };
+
+          if (connQ) {
+            speakText(connQ, () => {
+              if (mySession !== feedbackSpeakSessionId || !isVoicePromptEnabled) return;
+              delayedMatchTimer = setTimeout(() => {
+                delayedMatchTimer = null;
+                speakMatchThenFeedback();
+              }, 350);
             });
           } else {
-            speakText(matchSentence);
+            speakMatchThenFeedback();
           }
         }
       }
@@ -1945,8 +1983,8 @@
 
   function createEmptyQuestion(indexNumber) {
     return {
-      id:uid('q'), shuffleChoices:true, stage1SkipMode:'inherit', feedbackText:'',
-      prompt:{ text:`情境 ${indexNumber}`, connective:'因為', question:`情境題目問句 ${indexNumber}？`, img:'', includeInVocab:true },
+      id:uid('q'), shuffleChoices:true, stage1SkipMode:'inherit', connectiveQuestion:'', feedbackText:'',
+      prompt:{ text:`情境 ${indexNumber}`, connective:'因為', question:`引入提問 ${indexNumber}？`, img:'', includeInVocab:true },
       choices:[
         { id:uid('c1'), text:'正確選項 1', connective:'所以', isCorrect:true, hidden:false, includeInVocab:true, img:'' },
         { id:uid('c2'), text:'干擾選項 2', connective:'所以', isCorrect:false, hidden:false, includeInVocab:true, img:'' }
@@ -2025,8 +2063,8 @@
         <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-bottom:8px;">
           <input type="text" class="paste-track-prompt-text" value="${escapeAttr(q.prompt.text)}" placeholder="情境名稱 (如: 覺得口渴)" style="padding:5px 8px;font-size:12.5px;border:1px solid #CBD5E1;border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.text=this.value">
           <div style="display:flex;gap:4px;align-items:center;">
-            <input type="text" id="promptQInput_${qIdx}" class="paste-track-prompt-q" value="${escapeAttr(q.prompt.question)}" placeholder="提問句 (如: 點解要飲水？)" style="flex:1;padding:5px 8px;font-size:12.5px;border:1px solid #CBD5E1;border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.question=this.value">
-            <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的提問句" onclick="openSentencePicker('question',${qIdx})">🕒</button>
+            <input type="text" id="promptQInput_${qIdx}" class="paste-track-prompt-q" value="${escapeAttr(q.prompt.question)}" placeholder="引入提問 (如: 落雨啦，出門口要帶咩啊？)" style="flex:1;padding:5px 8px;font-size:12.5px;border:1px solid #CBD5E1;border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.question=this.value">
+            <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的引入提問" onclick="openSentencePicker('question',${qIdx})">🕒</button>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">
@@ -2049,7 +2087,12 @@
             <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('prompt',${qIdx})">♻️ 重用圖卡</button>
           </div>
         </div>
-        <div style="margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;background:#EEF2FF;border:1px solid #C7D2FE;padding:6px 10px;border-radius:8px;">
+          <span style="font-size:12px;font-weight:bold;color:#3730A3;white-space:nowrap;">❓ 關聯詞問句：</span>
+          <input type="text" id="promptConnQInput_${qIdx}" value="${escapeAttr(q.connectiveQuestion||'')}" placeholder="選填，如：點解落雨要帶雨傘？（選對圖卡後立即播放，於正確配對句回饋前播出）" style="flex:1;min-width:200px;padding:5px 8px;font-size:12px;border:1px solid #C7D2FE;background:#FFF;border-radius:6px;" oninput="editingQuestions[${qIdx}].connectiveQuestion=this.value">
+          <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的關聯詞問句" onclick="openSentencePicker('connectiveQuestion',${qIdx})">🕒</button>
+        </div>
+        <div style="margin-top:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
             <span>候選答案卡：</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -2067,7 +2110,7 @@
           <div id="choicesList_${qIdx}"></div>
         </div>
         <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #CBD5E1;">
-          <div style="font-size:11.5px;font-weight:bold;color:#475569;margin-bottom:4px;">💬 答對過關回饋話語（選填，留空代表該題不需回饋）：</div>
+          <div style="font-size:11.5px;font-weight:bold;color:#475569;margin-bottom:4px;">💬 答對過關回饋話語（選填，於播放正確配對句後隔 2 秒播出；留空代表不需回饋）：</div>
           <div style="display:flex;gap:4px;align-items:center;">
             <input type="text" id="promptFbInput_${qIdx}" value="${escapeAttr(q.feedbackText||'')}" placeholder="例：無錯啦！口渴要飲水補充水分，先至健康㗎嘛！" style="flex:1;padding:5px 8px;font-size:12px;border:1px solid #CBD5E1;border-radius:6px;" oninput="editingQuestions[${qIdx}].feedbackText=this.value">
             <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的回饋話語" onclick="openSentencePicker('feedback',${qIdx})">🕒</button>
@@ -2141,12 +2184,12 @@
       (src.questions || []).forEach((q, qIdx) => {
         if (q.prompt && (q.prompt.text || q.prompt.img)) {
           const key = `prompt|||${q.prompt.text}|||${q.prompt.connective}|||${q.prompt.img}|||${q.prompt.question}`;
-          if (!dedupMap.has(key)) dedupMap.set(key, { key, role:'prompt', sourceLabel:src.isCurrent ? `本練習 第${qIdx+1}題` : src.title, text:q.prompt.text||'', connective:q.prompt.connective||'', question:q.prompt.question||'', feedbackText:q.feedbackText||'', img:q.prompt.img||'', includeInVocab:q.prompt.includeInVocab!==false, isCorrect:false });
+          if (!dedupMap.has(key)) dedupMap.set(key, { key, role:'prompt', sourceLabel:src.isCurrent ? `本練習 第${qIdx+1}題` : src.title, text:q.prompt.text||'', connective:q.prompt.connective||'', question:q.prompt.question||'', connectiveQuestion:q.connectiveQuestion||'', feedbackText:q.feedbackText||'', img:q.prompt.img||'', includeInVocab:q.prompt.includeInVocab!==false, isCorrect:false });
         }
         (q.choices || []).forEach(c => {
           if (c && (c.text || c.img)) {
             const key = `choice|||${c.text}|||${c.connective}|||${c.img}`;
-            if (!dedupMap.has(key)) dedupMap.set(key, { key, role:'choice', sourceLabel:src.isCurrent ? `本練習 第${qIdx+1}題` : src.title, text:c.text||'', connective:c.connective||'', question:'', feedbackText:'', img:c.img||'', includeInVocab:c.includeInVocab!==false, isCorrect:!!c.isCorrect });
+            if (!dedupMap.has(key)) dedupMap.set(key, { key, role:'choice', sourceLabel:src.isCurrent ? `本練習 第${qIdx+1}題` : src.title, text:c.text||'', connective:c.connective||'', question:'', connectiveQuestion:'', feedbackText:'', img:c.img||'', includeInVocab:c.includeInVocab!==false, isCorrect:!!c.isCorrect });
           }
         });
       });
@@ -2180,7 +2223,7 @@
     const kw = (document.getElementById('assetSearchInput').value || '').trim().toLowerCase();
     currentAssetList = collectReusableCards(scope).filter(item => {
       if (roleFilter !== 'all' && item.role !== roleFilter) return false;
-      if (kw && !`${item.text} ${item.connective} ${item.question} ${item.sourceLabel}`.toLowerCase().includes(kw)) return false;
+      if (kw && !`${item.text} ${item.connective} ${item.question} ${item.connectiveQuestion} ${item.sourceLabel}`.toLowerCase().includes(kw)) return false;
       return true;
     });
     const grid = document.getElementById('assetPaletteGrid'); grid.innerHTML = '';
@@ -2215,6 +2258,7 @@
     q.prompt.includeInVocab = asset.includeInVocab !== false;
     if (document.getElementById('assetIncludeQuestionCheck').checked && asset.role === 'prompt') {
       if (asset.question) q.prompt.question = asset.question;
+      if (asset.connectiveQuestion) q.connectiveQuestion = asset.connectiveQuestion;
       if (asset.feedbackText) q.feedbackText = asset.feedbackText;
     }
     closeAssetPalette(); renderQuestionsEditList();
@@ -2278,7 +2322,12 @@
 
   function openSentencePicker(field, qIdx) {
     sentencePickerField = field; sentencePickerQIdx = qIdx;
-    document.getElementById('sentencePickerTitle').innerText = field === 'question' ? '🕒 選擇曾輸入過的「提問句」' : '🕒 選擇曾輸入過的「過關回饋」';
+    const titles = {
+      question: '🕒 選擇曾輸入過的「引入提問」',
+      connectiveQuestion: '🕒 選擇曾輸入過的「關聯詞問句」',
+      feedback: '🕒 選擇曾輸入過的「過關回饋」'
+    };
+    document.getElementById('sentencePickerTitle').innerText = titles[field] || '🕒 選擇曾輸入過的句子';
     document.getElementById('sentenceScopeSelect').value = 'current';
     document.getElementById('sentenceSearchInput').value = '';
     renderSentencePickerList(); document.getElementById('sentencePickerModal').style.display = 'flex';
@@ -2290,7 +2339,10 @@
     if (scope === 'library') getLibrary().forEach(l => { if (!editingSourceLessonId || l.id !== editingSourceLessonId) sources.push({ title:l.title, questions:l.questions||[] }); });
     const seen = new Map();
     sources.forEach(src => (src.questions || []).forEach(q => {
-      const val = sentencePickerField === 'question' ? (q.prompt?.question || '').trim() : (q.feedbackText || '').trim();
+      let val = '';
+      if (sentencePickerField === 'question') val = (q.prompt?.question || '').trim();
+      else if (sentencePickerField === 'connectiveQuestion') val = (q.connectiveQuestion || '').trim();
+      else val = (q.feedbackText || '').trim();
       if (val && !seen.has(val)) seen.set(val, { text:val, source:src.title });
     }));
     const items = Array.from(seen.values()).filter(it => !kw || it.text.toLowerCase().includes(kw));
@@ -2303,6 +2355,7 @@
         const q = editingQuestions[sentencePickerQIdx];
         if (q) {
           if (sentencePickerField === 'question') { q.prompt.question = it.text; const inp = document.getElementById(`promptQInput_${sentencePickerQIdx}`); if (inp) inp.value = it.text; }
+          else if (sentencePickerField === 'connectiveQuestion') { q.connectiveQuestion = it.text; const inp = document.getElementById(`promptConnQInput_${sentencePickerQIdx}`); if (inp) inp.value = it.text; }
           else { q.feedbackText = it.text; const inp = document.getElementById(`promptFbInput_${sentencePickerQIdx}`); if (inp) inp.value = it.text; }
         }
         document.getElementById('sentencePickerModal').style.display = 'none';
@@ -2388,18 +2441,18 @@
   function openBatchImportModal() { document.getElementById('batchImportTextarea').value = ''; document.getElementById('batchImportModal').style.display = 'flex'; }
   function fillBatchImportExample() {
     document.getElementById('batchImportTextarea').value =
-`情境名稱\t情境連接詞\t提問句\t正確答案\t正確連接詞\t干擾選項\t干擾連接詞\t過關回饋
-覺得口渴\t因為\t點解要飲水？\t要飲水 / 吃西瓜\t所以\t要休息 / 要開冷氣\t所以\t無錯啦！口渴要飲水補充水分！
-下雨了\t因為\t落雨出街要帶咩？\t雨傘 / 雨衣\t所以\t太陽眼鏡 / 雪糕\t所以\t好叻呀！帶雨具就唔怕淋濕！`;
+`情境名稱\t情境連接詞\t引入提問\t正確答案\t正確連接詞\t干擾選項\t干擾連接詞\t過關回饋\t關聯詞問句
+覺得口渴\t因為\t點解要飲水？\t要飲水 / 吃西瓜\t所以\t要休息 / 要開冷氣\t所以\t無錯啦！口渴要飲水補充水分！\t點解口渴要飲水呀？
+下雨了\t因為\t落雨出街要帶咩？\t雨傘 / 雨衣\t所以\t太陽眼鏡 / 雪糕\t所以\t好叻呀！帶雨具就唔怕淋濕！\t點解落雨要帶雨具呀？`;
   }
   function downloadExcelCsvTemplate() {
     const csvRows = [
-      ['情境名稱','情境連接詞','提問句','正確答案','正確連接詞','干擾選項','干擾連接詞','過關回饋'],
-      ['覺得口渴','因為','覺得好口渴，應該點算好？','要飲水','所以','要休息 / 要開冷氣','所以','無錯啦！口渴要飲水補充水分，先至健康㗎嘛！'],
-      ['下雨了','因為','落雨啦，出門口要帶咩啊？','雨傘 / 雨衣','所以','太陽眼鏡 / 雪糕','所以','好叻呀！帶雨傘同雨衣就唔怕淋濕啦！'],
-      ['天氣好凍','雖然','出面好凍，但佢點樣做？','照去跑步','但係','著羽絨 / 飲熱水','但係','佢雖然怕凍，但係都堅持做運動！'],
-      ['消防員','','消防員要用邊樣工具救火？','滅火筒 / 消防喉','','聽診器 / 粉筆','','答啱啦！消防員會用滅火筒同消防喉救火！'],
-      ['好肚餓','因為','個肚咕咕聲，要做咩呢？','食麵包 / 食生果','所以','刷牙 / 瞓覺','所以','']
+      ['情境名稱','情境連接詞','引入提問','正確答案','正確連接詞','干擾選項','干擾連接詞','過關回饋','關聯詞問句'],
+      ['覺得口渴','因為','覺得好口渴，應該點算好？','要飲水','所以','要休息 / 要開冷氣','所以','無錯啦！口渴要飲水補充水分，先至健康㗎嘛！','點解口渴要飲水呀？'],
+      ['下雨了','因為','落雨啦，出門口要帶咩啊？','雨傘 / 雨衣','所以','太陽眼鏡 / 雪糕','所以','好叻呀！帶雨傘同雨衣就唔怕淋濕啦！','點解落雨要帶雨傘呀？'],
+      ['天氣好凍','雖然','出面好凍，但佢點樣做？','照去跑步','但係','著羽絨 / 飲熱水','但係','佢雖然怕凍，但係都堅持做運動！','雖然天氣好凍，但佢點樣做？'],
+      ['消防員','','消防員要用邊樣工具救火？','滅火筒 / 消防喉','','聽診器 / 粉筆','','答啱啦！消防員會用滅火筒同消防喉救火！',''],
+      ['好肚餓','因為','個肚咕咕聲，要做咩呢？','食麵包 / 食生果','所以','刷牙 / 瞓覺','所以','','點解肚餓要食嘢呀？']
     ];
     const esc = (cell) => `"${String(cell).replace(/"/g,'""')}"`;
     const blob = new Blob(['\uFEFF' + csvRows.map(r => r.map(esc).join(',')).join('\r\n')], { type:'text/csv;charset=utf-8;' });
@@ -2414,12 +2467,12 @@
       const c0 = (cols[0] || '').trim(); if (!c0) return;
       if (idx === 0 && (c0 === '情境名稱' || c0.toLowerCase() === 'prompt' || c0 === '情境')) return;
       const pText = c0, pConn = (cols[1]||'').trim(), pQuestion = (cols[2]||'').trim() || `${pText}？`;
-      const correctRaw = (cols[3]||'').trim(), correctConn = (cols[4]||'').trim(), wrongRaw = (cols[5]||'').trim(), wrongConn = (cols[6]||'').trim(), feedbackText = (cols[7]||'').trim();
+      const correctRaw = (cols[3]||'').trim(), correctConn = (cols[4]||'').trim(), wrongRaw = (cols[5]||'').trim(), wrongConn = (cols[6]||'').trim(), feedbackText = (cols[7]||'').trim(), connectiveQuestion = (cols[8]||'').trim();
       const choices = [];
       correctRaw.split(/[/／,，]/).map(s=>s.trim()).filter(Boolean).forEach(txt => choices.push({ id:uid('c_ok'), text:txt, connective:correctConn, isCorrect:true, hidden:false, includeInVocab:true, img:'' }));
       wrongRaw.split(/[/／,，]/).map(s=>s.trim()).filter(Boolean).forEach(txt => choices.push({ id:uid('c_no'), text:txt, connective:wrongConn, isCorrect:false, hidden:false, includeInVocab:true, img:'' }));
       if (choices.length === 0) choices.push({ id:uid('c_def'), text:'選項 1', connective:correctConn, isCorrect:true, hidden:false, includeInVocab:true, img:'' });
-      parsed.push({ id:uid('q_imp'), shuffleChoices:true, stage1SkipMode:'inherit', feedbackText, prompt:{ text:pText, connective:pConn, question:pQuestion, img:'', includeInVocab:true }, choices });
+      parsed.push({ id:uid('q_imp'), shuffleChoices:true, stage1SkipMode:'inherit', connectiveQuestion, feedbackText, prompt:{ text:pText, connective:pConn, question:pQuestion, img:'', includeInVocab:true }, choices });
     });
     if (parsed.length === 0) return alert('未能解析到有效題目，請檢查格式是否正確！');
     editingQuestions = document.getElementById('batchReplaceCheck').checked ? parsed : editingQuestions.concat(parsed);
