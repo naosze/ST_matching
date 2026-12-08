@@ -302,10 +302,9 @@
   <div class="empty-guide-screen" id="emptyGuideScreen">
     <div class="guide-icon">🧩</div>
     <div class="guide-title" id="guideTitleText">歡迎使用配對練習！</div>
-    <div class="guide-desc" id="guideDescText">目前尚未載入任何練習題。<br>請點擊下方按鈕載入內建範例、打開練習庫或匯入教材開始練習！</div>
+    <div class="guide-desc" id="guideDescText">目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！</div>
     <div class="guide-actions">
-      <button type="button" class="btn btn-success" style="font-size:1rem;height:40px;padding:0 20px;" id="btnLoadDemo" onclick="loadPresetDemo()">🌟 載入生活因果配對範例</button>
-      <button type="button" class="btn btn-primary" style="font-size:1rem;height:40px;padding:0 18px;" id="btnGuideLib" onclick="openLibraryModal()">📚 我的練習庫</button>
+      <button type="button" class="btn btn-primary" style="font-size:1rem;height:40px;padding:0 20px;" id="btnGuideLib" onclick="openLibraryModal()">📚 我的練習庫</button>
       <button type="button" class="btn btn-outline" style="font-size:1rem;height:40px;padding:0 18px;" id="btnGuideImport" onclick="openImportModal()">📥 匯入教材</button>
     </div>
   </div>
@@ -660,12 +659,11 @@
   </div>
 </div>
 
-<!-- 匯入教材 (支援 QR Code 下載 GitHub JSON + 圖片掃碼 + 裝置上載 + 網址直接下載) -->
+<!-- 匯入教材 -->
 <div class="modal-overlay" id="importModal">
   <div class="modal-box" style="max-width:600px;">
     <div class="modal-title">📥 匯入教材</div>
 
-    <!-- 方式 1：掃描 QR Code (支援 GitHub 網址自動下載 & 圖片上傳掃碼) -->
     <div class="import-section-box" style="border:2px dashed #3B82F6;background:#EFF6FF;text-align:center;">
       <b>📷 方式 1：掃描 QR Code（自動下載 GitHub 練習或匯入 JSON）</b>
       <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
@@ -680,13 +678,11 @@
       <div id="qrFileTempReader" style="display:none;"></div>
     </div>
 
-    <!-- 方式 2：從裝置上載 .json 檔案 (完整保留) -->
     <div class="import-section-box" style="border:1px solid #CBD5E1;background:#F8FAFC;">
       <b>📁 方式 2：從裝置上載 .json 檔案</b><br>
       <input type="file" id="importFileInput" accept=".json,application/json" style="margin-top:6px;" onchange="importByFile(event)">
     </div>
 
-    <!-- 方式 3：輸入網址直接下載 .json 練習 -->
     <div class="import-section-box" style="border:1px solid #A7F3D0;background:#ECFDF5;">
       <b>🌐 方式 3：輸入網址直接下載 .json 練習（支援 GitHub / 網頁連結）</b>
       <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
@@ -792,8 +788,8 @@
   const I18N = {
     yue: {
       appTitle:'🧩 配對練習', notLoaded:'尚未載入練習', guideTitle:'歡迎使用配對練習！',
-      guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕載入內建範例、打開練習庫或匯入教材開始練習！',
-      loadDemo:'🌟 載入生活因果配對範例', myLibrary:'📚 我的練習庫', importBtn:'📥 匯入教材',
+      guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！',
+      myLibrary:'📚 我的練習庫', importBtn:'📥 匯入教材',
       secUnit:'秒', showConnTip:'顯示連接詞', hideConnTip:'隱藏連接詞', scenarioHeader:'情境題目', rightHeader:'選擇相符的關聯卡片',
       stage1Badge:'🤔 先想一想答案（想好後按「選圖回答」）', stage2Badge:'🧩 配對進行中',
       revealChoicesBtn:'選圖回答', thinkFirstOption:'先隱藏答案卡（自行思考後再按「選圖回答」）',
@@ -813,8 +809,8 @@
     },
     cmn: {
       appTitle:'🧩 配对练习', notLoaded:'尚未加载练习', guideTitle:'欢迎使用配对练习！',
-      guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮加载内置示例、打开练习库或导入教材开始练习！',
-      loadDemo:'🌟 加载生活因果配对示例', myLibrary:'📚 我的练习库', importBtn:'📥 导入教材',
+      guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！',
+      myLibrary:'📚 我的练习库', importBtn:'📥 导入教材',
       secUnit:'秒', showConnTip:'显示连接词', hideConnTip:'隐藏连接词', scenarioHeader:'情境题目', rightHeader:'选择相符的关联卡片',
       stage1Badge:'🤔 先想一想答案（想好后按「选图回答」）', stage2Badge:'🧩 配对进行中',
       revealChoicesBtn:'选图回答', thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）',
@@ -834,8 +830,8 @@
     },
     en: {
       appTitle:'🧩 Matching Practice', notLoaded:'No practice loaded', guideTitle:'Welcome to Matching Practice!',
-      guideDesc:'No practice is currently loaded.<br>Load the built-in example, open your library, or import a lesson to begin!',
-      loadDemo:'🌟 Load Demo Lesson', myLibrary:'📚 My Library', importBtn:'📥 Import Lesson',
+      guideDesc:'No practice is currently loaded.<br>Open your library (includes a starter example) or import a lesson to begin!',
+      myLibrary:'📚 My Library', importBtn:'📥 Import Lesson',
       secUnit:'s', showConnTip:'Show Connectives', hideConnTip:'Hide Connectives', scenarioHeader:'Scenario', rightHeader:'Choose Matching Cards',
       stage1Badge:'🤔 Think First (Tap "Choose Picture" when ready)', stage2Badge:'🧩 Matching',
       revealChoicesBtn:'Choose Picture', thinkFirstOption:'Hide answer cards first (think before tapping Choose Picture)',
@@ -873,7 +869,6 @@
       : `${currentLesson.title} (${currentLesson.questions.length} ${t('qUnit')})`;
     document.getElementById('guideTitleText').innerText = t('guideTitle');
     document.getElementById('guideDescText').innerHTML = t('guideDesc');
-    document.getElementById('btnLoadDemo').innerText = t('loadDemo');
     document.getElementById('btnGuideLib').innerText = t('myLibrary');
     document.getElementById('btnGuideImport').innerText = t('importBtn');
     document.getElementById('timerSecUnit').innerText = t('secUnit');
@@ -1151,7 +1146,18 @@
       if (rawLS) { try { const parsed = JSON.parse(rawLS); if (Array.isArray(parsed)) loaded = parsed; } catch (e) {} }
     }
     memoryLibrary = Array.isArray(loaded) ? loaded.map(normalizeLesson).filter(l => l && l.questions.length > 0) : [];
-    if (memoryLibrary.length > 0 && dbInstance) persistLibraryToDB(memoryLibrary);
+
+    // 自動將內建範例預設加入「我的練習庫」（僅於未曾預設寫入時加入，避免使用者刪除後又強制恢復）
+    if (!localStorage.getItem('matching_demo_seeded')) {
+      const demo = getPresetDemoLesson();
+      if (demo && !memoryLibrary.some(l => l.id === demo.id)) {
+        memoryLibrary.push(demo);
+        persistLibraryToDB(memoryLibrary);
+      }
+      localStorage.setItem('matching_demo_seeded', '1');
+    } else if (memoryLibrary.length > 0 && dbInstance) {
+      persistLibraryToDB(memoryLibrary);
+    }
   }
 
   function persistLibraryToDB(lib) {
@@ -1284,14 +1290,6 @@
     });
   }
 
-  function loadPresetDemo() {
-    const demo = getPresetDemoLesson();
-    let lib = getLibrary().filter(item => item.id !== demo.id);
-    lib.unshift(demo);
-    saveLibrary(lib);
-    loadLesson(demo);
-  }
-
   async function bootstrap() {
     await initStorage();
     setLanguage(currentLang);
@@ -1324,7 +1322,10 @@
   function loadLesson(lesson, skipGate = false) {
     cancelPendingFeedbackSpeech();
     const normalized = normalizeLesson(lesson);
-    if (!normalized || normalized.questions.length === 0) { loadPresetDemo(); return; }
+    if (!normalized || normalized.questions.length === 0) {
+      alert('教材內容為空或格式錯誤！');
+      return;
+    }
     currentLesson = normalized;
     document.body.classList.remove('showing-guide-screen');
     document.getElementById('emptyGuideScreen').style.display = 'none';
@@ -2548,7 +2549,6 @@
     document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
   }
 
-  // ==================== 📥 匯入教材：QR Code (GitHub 自動下載) + 裝置上載 + 網址直接下載 ====================
   function setImportStatus(msg, type = 'info') {
     const el = document.getElementById('importStatusMsg');
     if (!el) return;
@@ -2583,7 +2583,6 @@
     reader.readAsText(file);
   }
 
-  // 自動轉換 GitHub / Gist / Dropbox 一般網頁網址為可直接 fetch 的 Raw JSON 網址
   function normalizeJsonUrl(rawUrl) {
     let url = String(rawUrl || '').trim();
     const ghBlob = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
@@ -2612,11 +2611,8 @@
       if (!resp.ok) throw new Error(`伺服器回應錯誤 (${resp.status})`);
       const text = await resp.text();
       let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch (parseErr) {
-        throw new Error('下載到的內容不是有效的 JSON（請確認網址指向原始 .json 檔且為公開連結）');
-      }
+      try { parsed = JSON.parse(text); }
+      catch (parseErr) { throw new Error('下載到的內容不是有效的 JSON（請確認網址指向原始 .json 檔且為公開連結）'); }
       const imported = normalizeLesson(parsed);
       if (!imported || imported.questions.length === 0) throw new Error('JSON 內沒有包含有效的配對題目');
       imported.id = uid('url');
@@ -2641,17 +2637,12 @@
 
   async function handleDecodedImportText(decodedText) {
     const trimmed = String(decodedText || '').trim();
-    if (!trimmed) {
-      setImportStatus('❌ QR Code 內容為空！', 'error');
-      return;
-    }
-    // 偵測到網址 -> 自動填入網址欄並下載 GitHub / 網頁 JSON
+    if (!trimmed) { setImportStatus('❌ QR Code 內容為空！', 'error'); return; }
     if (/^https?:\/\//i.test(trimmed)) {
       document.getElementById('importUrlInput').value = trimmed;
       await importFromUrl(trimmed);
       return;
     }
-    // 否則嘗試直接當成 JSON 匯入
     try {
       const imported = normalizeLesson(JSON.parse(trimmed));
       if (!imported || imported.questions.length === 0) throw new Error();
@@ -2698,7 +2689,6 @@
       await html5QrScanner.start({ facingMode: 'environment' }, config, onSuccess, () => {});
       setImportStatus('📷 相機已開啟，請對準 QR Code！', 'info');
     } catch (envErr) {
-      // 若找不到後置鏡頭 (如筆電只有前鏡頭)，改抓系統可用鏡頭清單
       try {
         const cameras = await Html5Qrcode.getCameras();
         if (!cameras || cameras.length === 0) throw new Error('找不到可用攝影機裝置');
@@ -2788,4 +2778,3 @@
 </script>
 </body>
 </html>
-
