@@ -144,7 +144,53 @@
     border: 1px solid rgba(203, 213, 225, 0.95);
   }
 
+  /* 答案卡提示主按鈕 */
+  .btn-reveal-choices {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    color: #FFFFFF;
+    height: 40px;
+    padding: 0 24px;
+    border-radius: 22px;
+    font-size: 1.02rem;
+    font-weight: 900;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    border: 2px solid #FDE68A;
+  }
+  .btn-reveal-choices:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.45);
+  }
+
   /* 配對版面即時提示開關膠囊 */
+  .stage-top-toolbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 6px 6px 6px;
+    flex-wrap: wrap;
+  }
+  body.showing-guide-screen .stage-top-toolbar { display: none !important; }
+
+  .stage-status-chip {
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 14px;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stage-status-chip.matching {
+    background: #E0E7FF;
+    color: #3730A3;
+    border-color: #C7D2FE;
+  }
+
   .prompt-toggles-bar {
     display: inline-flex;
     align-items: center;
@@ -162,7 +208,7 @@
     cursor: pointer;
     user-select: none;
     border: 1.5px solid #CBD5E1;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     color: #64748B;
     transition: 0.15s;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
@@ -289,7 +335,7 @@
     flex: 1;
     height: 0;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     background: rgba(255, 255, 255, 0.55);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -299,7 +345,34 @@
     box-shadow: 0 8px 30px rgba(79, 70, 229, 0.06);
     overflow: hidden;
     position: relative;
-    gap: 0;
+  }
+
+  .stage-split-row {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  /* 第一階段：純情境置中聚焦模式 */
+  .game-container.choices-hidden .stage-split-row {
+    justify-content: center;
+  }
+  .game-container.choices-hidden .left-panel {
+    width: min(100%, 860px) !important;
+    max-width: 100% !important;
+  }
+  .game-container.choices-hidden .resizer-handle,
+  .game-container.choices-hidden .right-panel {
+    display: none !important;
+  }
+  .game-container.choices-hidden #stage1BottomBar {
+    display: flex !important;
+  }
+  .game-container.choices-hidden #promptCard.card-item {
+    width: min(92%, calc(430px * var(--prompt-scale, 1)));
   }
 
   .empty-guide-screen {
@@ -339,15 +412,12 @@
   .panel-header-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     margin-bottom: 6px;
     flex-shrink: 0;
-    min-height: 26px;
+    min-height: 24px;
     gap: 8px;
     flex-wrap: wrap;
-  }
-  .left-panel .panel-header-row {
-    justify-content: center;
   }
   .panel-title {
     font-size: 0.92rem;
@@ -358,6 +428,8 @@
 
   .question-banner {
     width: 100%;
+    max-width: 780px;
+    margin: 0 auto 8px auto;
     background: #FFFFFF;
     border: 1.5px solid #BFDBFE;
     border-radius: 12px;
@@ -366,12 +438,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
     flex-shrink: 0;
     box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
   }
   .question-text {
-    font-size: clamp(0.92rem, 1.3vw, 1.15rem);
+    font-size: clamp(0.95rem, 1.35vw, 1.2rem);
     font-weight: 800;
     color: #1E3A8A;
     line-height: 1.35;
@@ -438,6 +509,18 @@
     object-fit: contain;
   }
 
+  /* 第一階段底部控制列 */
+  #stage1BottomBar {
+    display: none;
+    flex-shrink: 0;
+    margin-top: 8px;
+    padding-top: 4px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   /* 寬度調節把手 */
   .resizer-handle {
     width: 14px;
@@ -486,6 +569,7 @@
     flex-direction: column;
     overflow: hidden;
     padding: 8px 14px;
+    animation: fadeIn 0.25s ease;
   }
 
   .choices-grid-canvas {
@@ -712,7 +796,7 @@
     background: #FFFFFF;
     border-radius: 24px;
     padding: 28px 26px;
-    max-width: 520px;
+    max-width: 540px;
     width: 92vw;
     text-align: center;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
@@ -722,7 +806,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
-    margin-top: 20px;
+    margin-top: 16px;
   }
   .gate-choice-btn {
     border: 2px solid #E2E8F0;
@@ -744,6 +828,21 @@
   .gate-choice-btn.vocab:hover { background: #DBEAFE; }
   .gate-choice-btn.match { border-color: #6EE7B7; background: #ECFDF5; }
   .gate-choice-btn.match:hover { background: #D1FAE5; }
+
+  .gate-think-option {
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    color: #92400E;
+    padding: 7px 14px;
+    border-radius: 14px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
   /* 滿版寬度詞彙溫習庫覆蓋層 */
   .vocab-review-overlay {
@@ -1127,10 +1226,7 @@
     position: relative;
     transition: 0.15s;
   }
-  .asset-card:hover {
-    border-color: #93C5FD;
-    transform: translateY(-2px);
-  }
+  .asset-card:hover { border-color: #93C5FD; transform: translateY(-2px); }
   .asset-card.selected {
     border-color: #10B981;
     background: #ECFDF5;
@@ -1175,11 +1271,7 @@
     justify-content: center;
   }
   .asset-card.selected .asset-check-badge { display: flex; }
-  .asset-info {
-    padding: 6px;
-    text-align: center;
-    border-top: 1px solid #F1F5F9;
-  }
+  .asset-info { padding: 6px; text-align: center; border-top: 1px solid #F1F5F9; }
   .asset-text {
     font-size: 12.5px;
     font-weight: 800;
@@ -1197,7 +1289,6 @@
     text-overflow: ellipsis;
   }
 
-  /* 曾用句子清單項 */
   .sentence-item {
     padding: 9px 12px;
     border: 1px solid #E2E8F0;
@@ -1211,10 +1302,7 @@
     gap: 10px;
     transition: 0.15s;
   }
-  .sentence-item:hover {
-    border-color: #3B82F6;
-    background: #EFF6FF;
-  }
+  .sentence-item:hover { border-color: #3B82F6; background: #EFF6FF; }
 
   .cropper-container-box { width: 100%; height: 320px; background: #0F172A; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
   .lib-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid rgba(226, 232, 240, 0.9); background: white; border-radius: 10px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -1248,12 +1336,15 @@
 
   /* 手機 / 窄螢幕 RWD */
   @media (max-width: 768px) {
-    .game-container { flex-direction: column; }
+    .stage-split-row { flex-direction: column; }
     .left-panel {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0;
       height: 44%;
+    }
+    .game-container.choices-hidden .left-panel {
+      height: 100% !important;
     }
     .resizer-handle { display: none !important; }
     .right-panel { height: 56%; }
@@ -1307,7 +1398,7 @@
   </div>
 </header>
 
-<div class="game-container" id="gameContainer">
+<div class="game-container choices-hidden" id="gameContainer">
   <!-- 空白引導頁 -->
   <div class="empty-guide-screen" id="emptyGuideScreen">
     <div class="guide-icon">🧩</div>
@@ -1322,56 +1413,70 @@
     </div>
   </div>
 
-  <!-- 左欄：情境題目區 -->
-  <div class="left-panel" id="leftPanel">
-    <div class="panel-header-row">
-      <div class="panel-title" id="scenarioPanelTitle">情境題目 (1/1)</div>
+  <!-- 配對舞台共用頂部列（隨時顯示階段狀態 & 語音/文字提示開關） -->
+  <div class="stage-top-toolbar" id="stageTopToolbar">
+    <div class="stage-status-chip" id="stageStatusChip">🤔 思考作答中</div>
+    <div class="prompt-toggles-bar">
+      <button type="button" class="prompt-toggle-pill active-voice" id="btnToggleVoicePrompt" onclick="toggleVoicePrompt()" title="開啟／關閉自動朗讀題目及過關語音提示">
+        <span id="lblVoicePrompt">🔊 語音提示</span>
+        <span class="prompt-toggle-state" id="stateVoicePrompt">開</span>
+      </button>
+      <button type="button" class="prompt-toggle-pill active-text" id="btnToggleTextPrompt" onclick="toggleTextPrompt()" title="開啟／關閉題目、圖卡及過關回饋文字顯示">
+        <span id="lblTextPrompt">📝 文字提示</span>
+        <span class="prompt-toggle-state" id="stateTextPrompt">開</span>
+      </button>
     </div>
+  </div>
 
-    <div class="question-banner">
-      <div class="question-text" id="promptQuestionText"></div>
-      <div class="audio-only-hint" id="promptAudioOnlyHint">🎧 聆聽題目作答</div>
-      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-        <button type="button" class="btn-initial-cue" id="btnInitialCue" onclick="triggerInitialCue()">🔤 字頭提示</button>
-        <button type="button" class="btn btn-outline" style="height:26px; padding:0 8px; font-size:12px;" onclick="speakPromptQuestion()" title="朗讀題目">🔊</button>
+  <!-- 主舞台左右分割列 -->
+  <div class="stage-split-row" id="stageSplitRow">
+    <!-- 左欄：情境題目區 -->
+    <div class="left-panel" id="leftPanel">
+      <div class="panel-header-row">
+        <div class="panel-title" id="scenarioPanelTitle">情境題目 (1/1)</div>
+      </div>
+
+      <div class="question-banner">
+        <div class="question-text" id="promptQuestionText"></div>
+        <div class="audio-only-hint" id="promptAudioOnlyHint">🎧 聆聽題目作答</div>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" class="btn-initial-cue" id="btnInitialCue" onclick="triggerInitialCue()">🔤 字頭提示</button>
+          <button type="button" class="btn btn-outline" style="height:26px; padding:0 8px; font-size:12px;" onclick="speakPromptQuestion()" title="朗讀題目">🔊</button>
+        </div>
+      </div>
+
+      <div class="scenario-stage-area" id="promptCardArea"></div>
+
+      <!-- 第一階段（純情境思考時）的控制列 -->
+      <div id="stage1BottomBar">
+        <button type="button" class="btn btn-outline" id="btnStage1Prev" style="display:none; height:38px; padding:0 16px; font-size:0.9rem;" onclick="prevQuestion()">⬅️ 上一題</button>
+        <button type="button" class="btn btn-reveal-choices" id="btnRevealChoices" onclick="revealChoicesStage()">💡 答案卡提示</button>
+        <button type="button" class="btn btn-success" id="btnStage1Next" style="height:38px; padding:0 18px; font-size:0.92rem;" onclick="nextQuestion()">➡️ 下一題</button>
       </div>
     </div>
 
-    <div class="scenario-stage-area" id="promptCardArea"></div>
-  </div>
-
-  <!-- 寬度調節把手 -->
-  <div class="resizer-handle" id="resizerHandle" title="左右拖動自訂比例 (雙擊還原 4.5:5.5)">
-    <div class="resizer-line"></div>
-    <div class="resizer-micro-arrow">◂▸</div>
-  </div>
-
-  <!-- 右欄：候選卡片區 -->
-  <div class="right-panel" id="rightPanel">
-    <div class="panel-header-row">
-      <div class="panel-title" id="rightPanelTitle">選擇相符的關聯卡片</div>
-      <!-- 配對版面即時提示選項：語音提示 & 文字提示 -->
-      <div class="prompt-toggles-bar">
-        <button type="button" class="prompt-toggle-pill active-voice" id="btnToggleVoicePrompt" onclick="toggleVoicePrompt()" title="開啟／關閉自動朗讀題目及過關語音提示">
-          <span id="lblVoicePrompt">🔊 語音提示</span>
-          <span class="prompt-toggle-state" id="stateVoicePrompt">開</span>
-        </button>
-        <button type="button" class="prompt-toggle-pill active-text" id="btnToggleTextPrompt" onclick="toggleTextPrompt()" title="開啟／關閉題目、圖卡及過關回饋文字顯示">
-          <span id="lblTextPrompt">📝 文字提示</span>
-          <span class="prompt-toggle-state" id="stateTextPrompt">開</span>
-        </button>
-      </div>
+    <!-- 寬度調節把手 -->
+    <div class="resizer-handle" id="resizerHandle" title="左右拖動自訂比例 (雙擊還原 4.5:5.5)">
+      <div class="resizer-line"></div>
+      <div class="resizer-micro-arrow">◂▸</div>
     </div>
 
-    <div id="feedbackBanner" class="feedback-toast-banner"></div>
+    <!-- 右欄：候選卡片區 -->
+    <div class="right-panel" id="rightPanel">
+      <div class="panel-header-row">
+        <div class="panel-title" id="rightPanelTitle">選擇相符的關聯卡片</div>
+      </div>
 
-    <div class="choices-grid-canvas" id="choicesGrid"></div>
+      <div id="feedbackBanner" class="feedback-toast-banner"></div>
 
-    <div class="panel-bottom-bar" id="bottomControlBar">
-      <button type="button" class="btn btn-outline" id="btnPrevQuestion" style="display:none; height:36px; padding:0 16px; font-size:0.9rem;" onclick="prevQuestion()">⬅️ 上一題</button>
-      <button type="button" class="btn btn-outline" id="btnRetryQuestion" style="height:36px; padding:0 16px; font-size:0.9rem;" onclick="retryCurrentQuestion()">🔄 重答此題</button>
-      <button type="button" class="btn btn-primary" id="btnCoherentDisplay" style="display:none; height:36px; padding:0 20px; font-size:0.95rem; background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);" onclick="openReviewMode('current')">🖼️ 連貫展示</button>
-      <button type="button" class="btn btn-success" id="btnNextQuestion" style="display:none; height:36px; padding:0 22px; font-size:0.95rem;" onclick="nextQuestion()">➡️ 下一題</button>
+      <div class="choices-grid-canvas" id="choicesGrid"></div>
+
+      <div class="panel-bottom-bar" id="bottomControlBar">
+        <button type="button" class="btn btn-outline" id="btnPrevQuestion" style="display:none; height:36px; padding:0 16px; font-size:0.9rem;" onclick="prevQuestion()">⬅️ 上一題</button>
+        <button type="button" class="btn btn-outline" id="btnRetryQuestion" style="height:36px; padding:0 16px; font-size:0.9rem;" onclick="retryCurrentQuestion()">🔄 重答此題</button>
+        <button type="button" class="btn btn-primary" id="btnCoherentDisplay" style="display:none; height:36px; padding:0 20px; font-size:0.95rem; background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);" onclick="openReviewMode('current')">🖼️ 連貫展示</button>
+        <button type="button" class="btn btn-success" id="btnNextQuestion" style="display:none; height:36px; padding:0 22px; font-size:0.95rem;" onclick="nextQuestion()">➡️ 下一題</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1396,7 +1501,14 @@
       </button>
     </div>
 
-    <div style="margin-top: 18px;">
+    <div>
+      <label class="gate-think-option">
+        <input type="checkbox" id="gateThinkFirstCheck" checked onchange="toggleThinkFirstPreference(this.checked)">
+        <span id="gateThinkFirstLabel">先隱藏答案卡（自行思考後再按提示）</span>
+      </label>
+    </div>
+
+    <div style="margin-top: 16px;">
       <button type="button" class="btn btn-outline" id="gateCancelBtn" onclick="cancelEntryGate()">取消返回</button>
     </div>
   </div>
@@ -1744,6 +1856,8 @@
   let currentLang = localStorage.getItem('matching_app_lang') || 'yue';
   let isVoicePromptEnabled = localStorage.getItem('matching_voice_prompt') !== 'false';
   let isTextPromptEnabled = localStorage.getItem('matching_text_prompt') !== 'false';
+  let isThinkFirstMode = localStorage.getItem('matching_think_first') !== 'false'; // 預設：先隱藏答案卡
+  let isChoicesRevealed = false;
 
   let currentLesson = null;
   let runtimeQuestions = [];
@@ -1814,6 +1928,10 @@
       hideConnTip: '隱藏連接詞',
       scenarioHeader: '情境題目',
       rightHeader: '選擇相符的關聯卡片',
+      stage1Badge: '🤔 思考作答中（想好後可按答案卡提示）',
+      stage2Badge: '🧩 配對進行中',
+      revealChoicesBtn: '💡 答案卡提示',
+      thinkFirstOption: '先隱藏答案卡（自行思考後再按提示）',
       voicePromptLabel: '🔊 語音提示',
       textPromptLabel: '📝 文字提示',
       stateOn: '開',
@@ -1873,6 +1991,10 @@
       hideConnTip: '隐藏连接词',
       scenarioHeader: '情境题目',
       rightHeader: '选择相符的关联卡片',
+      stage1Badge: '🤔 思考作答中（想好后可按答案卡提示）',
+      stage2Badge: '🧩 配对进行中',
+      revealChoicesBtn: '💡 答案卡提示',
+      thinkFirstOption: '先隐藏答案卡（自行思考后再按提示）',
       voicePromptLabel: '🔊 语音提示',
       textPromptLabel: '📝 文字提示',
       stateOn: '开',
@@ -1932,6 +2054,10 @@
       hideConnTip: 'Hide Connectives',
       scenarioHeader: 'Scenario',
       rightHeader: 'Choose Matching Cards',
+      stage1Badge: '🤔 Think First (Tap Answer Cards when ready)',
+      stage2Badge: '🧩 Matching',
+      revealChoicesBtn: '💡 Show Answer Cards',
+      thinkFirstOption: 'Hide answer cards first (think before showing choices)',
       voicePromptLabel: '🔊 Voice Prompt',
       textPromptLabel: '📝 Text Prompt',
       stateOn: 'ON',
@@ -2010,19 +2136,22 @@
     document.getElementById('rightPanelTitle').innerText = t('rightHeader');
     document.getElementById('promptAudioOnlyHint').innerText = t('audioOnlyHint');
     document.getElementById('btnInitialCue').innerText = t('initialCue');
+
+    document.getElementById('btnStage1Prev').innerText = t('prevQ');
+    document.getElementById('btnRevealChoices').innerText = t('revealChoicesBtn');
     document.getElementById('btnPrevQuestion').innerText = t('prevQ');
     document.getElementById('btnRetryQuestion').innerText = t('retryQ');
     document.getElementById('btnCoherentDisplay').innerText = t('coherentBtn');
 
-    if (runtimeQuestions.length > 0 && currentQuestionIndex === runtimeQuestions.length - 1) {
-      document.getElementById('btnNextQuestion').innerText = t('finishBtn');
-    } else {
-      document.getElementById('btnNextQuestion').innerText = t('nextQ');
-    }
+    const isLast = runtimeQuestions.length > 0 && currentQuestionIndex === runtimeQuestions.length - 1;
+    document.getElementById('btnNextQuestion').innerText = isLast ? t('finishBtn') : t('nextQ');
+    document.getElementById('btnStage1Next').innerText = isLast ? t('finishBtn') : t('nextQ');
+
     if (runtimeQuestions.length > 0) {
       document.getElementById('scenarioPanelTitle').innerText = `${t('scenarioHeader')} (${currentQuestionIndex + 1}/${runtimeQuestions.length})`;
     }
 
+    syncStageUI();
     syncPromptTogglesUI();
 
     document.getElementById('gateLessonSubtitle').innerText = t('gateSubtitle');
@@ -2030,6 +2159,7 @@
     document.getElementById('gateVocabCount').innerText = t('gateVocabSub');
     document.getElementById('gateMatchLabel').innerText = t('gateMatch');
     document.getElementById('gateMatchCount').innerText = t('gateMatchSub');
+    document.getElementById('gateThinkFirstLabel').innerText = t('thinkFirstOption');
     document.getElementById('gateCancelBtn').innerText = t('cancelBack');
 
     document.getElementById('vocabHeaderTitle').innerText = t('vocabHeader');
@@ -2053,7 +2183,33 @@
     document.getElementById('zoomCloseBtn').innerText = t('close');
   }
 
-  // ==================== 配對版面即時開關：語音提示 & 文字提示 ====================
+  // ==================== 配對版面階段與即時開關控制 ====================
+  function syncStageUI() {
+    const gc = document.getElementById('gameContainer');
+    const chip = document.getElementById('stageStatusChip');
+    if (isChoicesRevealed) {
+      gc.classList.remove('choices-hidden');
+      chip.classList.add('matching');
+      chip.innerText = t('stage2Badge');
+    } else {
+      gc.classList.add('choices-hidden');
+      chip.classList.remove('matching');
+      chip.innerText = t('stage1Badge');
+    }
+  }
+
+  function revealChoicesStage() {
+    playPickSound();
+    isChoicesRevealed = true;
+    syncStageUI();
+    refreshCurrentDisplayConnectives();
+  }
+
+  function toggleThinkFirstPreference(checked) {
+    isThinkFirstMode = !!checked;
+    localStorage.setItem('matching_think_first', isThinkFirstMode ? 'true' : 'false');
+  }
+
   function syncPromptTogglesUI() {
     const vBtn = document.getElementById('btnToggleVoicePrompt');
     const tBtn = document.getElementById('btnToggleTextPrompt');
@@ -2153,9 +2309,7 @@
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) {
-            db.createObjectStore(DB_STORE, { keyPath: 'key' });
-          }
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'key' });
         };
         req.onsuccess = (e) => resolve(e.target.result);
         req.onerror = () => resolve(null);
@@ -2166,7 +2320,6 @@
   async function initStorage() {
     dbInstance = await openIndexedDB();
     let loaded = null;
-
     if (dbInstance) {
       loaded = await new Promise((resolve) => {
         try {
@@ -2177,7 +2330,6 @@
         } catch (e) { resolve(null); }
       });
     }
-
     if (!Array.isArray(loaded)) {
       const rawLS = localStorage.getItem('matching_app_library');
       if (rawLS) {
@@ -2187,11 +2339,9 @@
         } catch (e) {}
       }
     }
-
     memoryLibrary = Array.isArray(loaded)
       ? loaded.map(normalizeLesson).filter(l => l && l.questions.length > 0)
       : [];
-
     if (memoryLibrary.length > 0 && dbInstance) persistLibraryToDB(memoryLibrary);
   }
 
@@ -2417,6 +2567,7 @@
     document.getElementById('gateLessonTitle').innerText = currentLesson.title;
     document.getElementById('gateVocabCount').innerText = `${t('gateVocabSub')} (${items.length})`;
     document.getElementById('gateMatchCount').innerText = `${t('gateMatchSub')} (${currentLesson.questions.length} ${t('qUnit')})`;
+    document.getElementById('gateThinkFirstCheck').checked = isThinkFirstMode;
     document.getElementById('entryGateModal').style.display = 'flex';
   }
 
@@ -2652,8 +2803,9 @@
       const cInitial = (firstCorrect ? firstCorrect.connective : '').trim().charAt(0);
       let cueSpeech = t('cueSpeechPrefix');
       if (pInitial) cueSpeech += `${pInitial}⋯⋯ `;
-      if (cInitial) cueSpeech += `${cInitial}⋯⋯`;
-      if (pInitial || cInitial) speakText(cueSpeech);
+      // 只有當答案卡已展開時，才把答案卡連接詞字頭一起唸出，避免第一階段提前劇透
+      if (isChoicesRevealed && cInitial) cueSpeech += `${cInitial}⋯⋯`;
+      if (pInitial || (isChoicesRevealed && cInitial)) speakText(cueSpeech);
     }
   }
 
@@ -2712,6 +2864,10 @@
     foundCorrectChoiceIds.clear();
     hideConnectiveTip();
 
+    // 依設定決定進入第一階段（先隱藏答案卡）或直接展開
+    isChoicesRevealed = !isThinkFirstMode;
+    syncStageUI();
+
     const connBtn = document.getElementById('toggleConnectivesBtn');
     connBtn.style.display = 'none';
     connBtn.classList.remove('lit', 'active');
@@ -2727,16 +2883,27 @@
     fbBanner.style.display = 'none';
     fbBanner.innerText = '';
 
+    const isLast = currentQuestionIndex === runtimeQuestions.length - 1;
+    const nextLabel = isLast ? t('finishBtn') : t('nextQ');
+
+    // 第一階段按鈕狀態
+    document.getElementById('btnStage1Prev').style.display = currentQuestionIndex > 0 ? 'inline-flex' : 'none';
+    document.getElementById('btnStage1Next').innerText = nextLabel;
+
+    // 第二階段按鈕狀態
     document.getElementById('btnPrevQuestion').style.display = currentQuestionIndex > 0 ? 'inline-flex' : 'none';
     document.getElementById('btnRetryQuestion').style.display = 'inline-flex';
     document.getElementById('btnCoherentDisplay').style.display = 'none';
 
     const nextBtn = document.getElementById('btnNextQuestion');
-    nextBtn.innerText = currentQuestionIndex === runtimeQuestions.length - 1 ? t('finishBtn') : t('nextQ');
+    nextBtn.innerText = nextLabel;
 
     const visibleChoices = (q.choices || []).filter(c => !c.hidden);
     const hasVisibleCorrect = visibleChoices.some(c => c.isCorrect);
     nextBtn.style.display = hasVisibleCorrect ? 'none' : 'inline-flex';
+
+    // 若這題完全沒有可見選項，直接顯示展開提示或下一題
+    document.getElementById('btnRevealChoices').style.display = visibleChoices.length > 0 ? 'inline-flex' : 'none';
 
     const displayChoices = (q.shuffleChoices === false)
       ? [...visibleChoices]
@@ -3061,8 +3228,8 @@
 
   function initLeftPanelResizer() {
     const handle = document.getElementById('resizerHandle');
-    const container = document.getElementById('gameContainer');
-    if (!handle || !container) return;
+    const splitRow = document.getElementById('stageSplitRow');
+    if (!handle || !splitRow) return;
     let isResizing = false;
 
     const savedW = localStorage.getItem('matching_left_panel_w');
@@ -3075,7 +3242,7 @@
     handle.addEventListener('mousedown', () => { isResizing = true; document.body.classList.add('resizing-active'); });
     window.addEventListener('mousemove', (e) => {
       if (!isResizing) return;
-      const rect = container.getBoundingClientRect();
+      const rect = splitRow.getBoundingClientRect();
       let w = Math.max(240, Math.min(rect.width * 0.65, e.clientX - rect.left));
       document.documentElement.style.setProperty('--left-panel-width', `${w}px`);
       localStorage.setItem('matching_left_panel_w', w);
@@ -3090,7 +3257,7 @@
     handle.addEventListener('touchstart', (e) => { if (e.touches.length === 1) isResizing = true; }, { passive: true });
     window.addEventListener('touchmove', (e) => {
       if (!isResizing || e.touches.length > 1) return;
-      const rect = container.getBoundingClientRect();
+      const rect = splitRow.getBoundingClientRect();
       let w = Math.max(240, Math.min(rect.width * 0.65, e.touches[0].clientX - rect.left));
       document.documentElement.style.setProperty('--left-panel-width', `${w}px`);
       localStorage.setItem('matching_left_panel_w', w);
@@ -4338,3 +4505,4 @@
 </script>
 </body>
 </html>
+
