@@ -109,7 +109,6 @@
   .btn-initial-cue { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; height:26px; padding:0 8px; font-size:11.5px; font-weight:800; border-radius:14px; cursor:pointer; display:inline-flex; align-items:center; gap:3px; transition:0.15s; white-space:nowrap; }
   .btn-initial-cue:hover { background:#DBEAFE; }
 
-  /* 左側情境區：自動貼合原圖比例撐滿可用寬高 */
   .scenario-stage-area { flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:4px; overflow:auto; }
   #promptCard.card-item { width:auto; max-width:98%; max-height:98%; display:flex; flex-direction:column; box-shadow:0 8px 24px rgba(15,23,42,0.1); }
   #promptCard .card-img-container { flex:1 1 0; min-height:80px; width:100%; aspect-ratio:auto; display:flex; align-items:center; justify-content:center; }
@@ -244,6 +243,11 @@
   .sentence-item:hover { border-color:#3B82F6; background:#EFF6FF; }
   .cropper-container-box { width:100%; height:320px; background:#0F172A; border-radius:8px; overflow:hidden; margin-bottom:10px; }
   .lib-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid rgba(226,232,240,0.9); background:white; border-radius:10px; margin-bottom:8px; flex-wrap:wrap; }
+
+  .import-section-box { border-radius:12px; padding:12px; margin-bottom:12px; }
+  .import-status-msg { display:none; padding:8px 12px; border-radius:10px; font-size:0.86rem; font-weight:700; margin-top:8px; line-height:1.45; word-break:break-word; }
+  .import-status-msg.info { display:block; background:#EFF6FF; border:1px solid #BFDBFE; color:#1E40AF; }
+  .import-status-msg.error { display:block; background:#FEF2F2; border:1px solid #FECACA; color:#B91C1C; }
 
   #pdfStagingOverlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.78); backdrop-filter:blur(6px); z-index:3000; flex-direction:column; align-items:center; justify-content:center; color:#FFF; gap:12px; }
   #pdfRenderHost { position:fixed; left:0; top:0; width:760px; background:#FFF; color:#0F172A; padding:16px; z-index:-10; pointer-events:none; opacity:0; }
@@ -656,23 +660,49 @@
   </div>
 </div>
 
-<!-- 匯入教材 -->
+<!-- 匯入教材 (支援 QR Code 下載 GitHub JSON + 圖片掃碼 + 裝置上載 + 網址直接下載) -->
 <div class="modal-overlay" id="importModal">
-  <div class="modal-box" style="max-width:560px;">
+  <div class="modal-box" style="max-width:600px;">
     <div class="modal-title">📥 匯入教材</div>
-    <div style="border:2px dashed #3B82F6;background:#EFF6FF;border-radius:12px;padding:12px;text-align:center;margin-bottom:12px;">
-      <b>📷 方式 1：相機掃描 QR Code</b>
-      <div style="margin-top:8px;"><button type="button" class="btn btn-primary" id="startScanBtn" onclick="startQrScanner()">開啟相機掃描</button></div>
+
+    <!-- 方式 1：掃描 QR Code (支援 GitHub 網址自動下載 & 圖片上傳掃碼) -->
+    <div class="import-section-box" style="border:2px dashed #3B82F6;background:#EFF6FF;text-align:center;">
+      <b>📷 方式 1：掃描 QR Code（自動下載 GitHub 練習或匯入 JSON）</b>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="startScanBtn" onclick="startQrScanner()">📷 開啟相機掃描</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('qrImageFileInput').click()">🖼️ 上傳 QR Code 圖片掃描</button>
+        <input type="file" id="qrImageFileInput" accept="image/*" style="display:none;" onchange="scanQrImageFile(event)">
+      </div>
       <div id="qrReaderContainer" style="display:none;margin-top:10px;">
-        <div id="qrReader" style="width:100%;border-radius:8px;overflow:hidden;"></div>
-        <button type="button" class="btn btn-outline" style="margin-top:6px;color:var(--danger);" onclick="stopQrScanner()">關閉相機</button>
+        <div id="qrReader" style="width:100%;max-width:360px;margin:0 auto;border-radius:8px;overflow:hidden;"></div>
+        <button type="button" class="btn btn-outline" style="margin-top:8px;color:var(--danger);" onclick="stopQrScanner()">關閉相機</button>
+      </div>
+      <div id="qrFileTempReader" style="display:none;"></div>
+    </div>
+
+    <!-- 方式 2：從裝置上載 .json 檔案 (完整保留) -->
+    <div class="import-section-box" style="border:1px solid #CBD5E1;background:#F8FAFC;">
+      <b>📁 方式 2：從裝置上載 .json 檔案</b><br>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="margin-top:6px;" onchange="importByFile(event)">
+    </div>
+
+    <!-- 方式 3：輸入網址直接下載 .json 練習 -->
+    <div class="import-section-box" style="border:1px solid #A7F3D0;background:#ECFDF5;">
+      <b>🌐 方式 3：輸入網址直接下載 .json 練習（支援 GitHub / 網頁連結）</b>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <input type="url" id="importUrlInput" placeholder="貼上 .json 網址 (例: https://github.com/.../lesson.json)" style="flex:1;min-width:200px;padding:6px 10px;border:1px solid #CBD5E1;border-radius:10px;font-size:0.86rem;background:#FFF;" onkeydown="if(event.key==='Enter')importByUrlInput();">
+        <button type="button" class="btn btn-success" id="btnImportByUrl" onclick="importByUrlInput()">🌐 下載匯入</button>
+      </div>
+      <div style="font-size:0.75rem;color:#047857;margin-top:5px;">
+        💡 支援貼上一般 GitHub 檔案頁網址（<code>github.com/.../blob/...</code>）或 <code>raw.githubusercontent.com</code> 連結，系統會自動轉換下載。
       </div>
     </div>
-    <div style="border:1px solid #E2E8F0;background:#F8FAFC;border-radius:12px;padding:10px;">
-      <b>📁 方式 2：上載 .json 檔案</b><br>
-      <input type="file" id="importFileInput" accept=".json" style="margin-top:6px;" onchange="importByFile(event)">
+
+    <div id="importStatusMsg" class="import-status-msg"></div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+      <button type="button" class="btn btn-outline" onclick="closeImportModal()">關閉</button>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-outline" onclick="closeImportModal()">取消</button></div>
   </div>
 </div>
 
@@ -919,7 +949,6 @@
     }
   }
 
-  // 左側情境卡依可用寬高與原圖比例自動最大化
   function autoFitPromptCardSize() {
     const area = document.getElementById('promptCardArea');
     const card = document.getElementById('promptCard');
@@ -950,11 +979,8 @@
     const fitImgH = fitImgW / ratio;
     const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--prompt-scale')) || 1;
 
-    const finalW = Math.max(120, Math.round(fitImgW * scale));
-    const finalH = Math.max(120, Math.round(fitImgH * scale + extraH));
-
-    card.style.width = `${finalW}px`;
-    card.style.height = `${finalH}px`;
+    card.style.width = `${Math.max(120, Math.round(fitImgW * scale))}px`;
+    card.style.height = `${Math.max(120, Math.round(fitImgH * scale + extraH))}px`;
   }
 
   function autoFitChoicesCardSize() {
@@ -1331,7 +1357,6 @@
   function restartLesson() { if (currentLesson) openEntryGate(); }
   function exitCurrentLesson() { if (currentLesson && confirm('確定要離開目前練習嗎？')) showEmptyGuide(); }
 
-  // 溫習模式嚴格去重：不重複展示相同詞彙圖卡
   function buildVocabList(lesson) {
     const list = [];
     if (!lesson || !Array.isArray(lesson.questions)) return list;
@@ -1339,13 +1364,9 @@
     const textHasImage = new Set();
 
     lesson.questions.forEach((q) => {
-      if (q.prompt && q.prompt.includeInVocab !== false && q.prompt.text && q.prompt.img) {
-        textHasImage.add(q.prompt.text.trim());
-      }
+      if (q.prompt && q.prompt.includeInVocab !== false && q.prompt.text && q.prompt.img) textHasImage.add(q.prompt.text.trim());
       (q.choices || []).forEach((c) => {
-        if (!c.hidden && c.includeInVocab !== false && c.text && c.img) {
-          textHasImage.add(c.text.trim());
-        }
+        if (!c.hidden && c.includeInVocab !== false && c.text && c.img) textHasImage.add(c.text.trim());
       });
     });
 
@@ -2526,8 +2547,25 @@
     const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = `${currentLesson.title}.json`;
     document.body.appendChild(a); a.click(); setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
   }
-  function openImportModal() { document.getElementById('importModal').style.display = 'flex'; }
-  function closeImportModal() { stopQrScanner(); document.getElementById('importModal').style.display = 'none'; }
+
+  // ==================== 📥 匯入教材：QR Code (GitHub 自動下載) + 裝置上載 + 網址直接下載 ====================
+  function setImportStatus(msg, type = 'info') {
+    const el = document.getElementById('importStatusMsg');
+    if (!el) return;
+    if (!msg) { el.className = 'import-status-msg'; el.innerHTML = ''; return; }
+    el.className = `import-status-msg ${type}`;
+    el.innerHTML = msg;
+  }
+
+  function openImportModal() {
+    setImportStatus('');
+    document.getElementById('importModal').style.display = 'flex';
+  }
+  async function closeImportModal() {
+    await stopQrScanner();
+    setImportStatus('');
+    document.getElementById('importModal').style.display = 'none';
+  }
 
   function importByFile(e) {
     const file = e.target.files[0]; if (!file) return;
@@ -2535,31 +2573,185 @@
     reader.onload = (evt) => {
       try {
         const imported = normalizeLesson(JSON.parse(evt.target.result));
-        if (!imported || imported.questions.length === 0) throw new Error();
+        if (!imported || imported.questions.length === 0) throw new Error('題目格式無效或為空');
         imported.id = uid('imp'); const lib = [...getLibrary()]; lib.unshift(imported); saveLibrary(lib);
         closeImportModal(); loadLesson(imported); alert(`🎉 成功匯入「${imported.title}」！`);
-      } catch (err) { alert('❌ 匯入格式錯誤！'); } finally { e.target.value = ''; }
+      } catch (err) {
+        setImportStatus('❌ 檔案格式錯誤，請確認這是有效的配對練習 .json 檔案！', 'error');
+      } finally { e.target.value = ''; }
     };
     reader.readAsText(file);
   }
 
-  function startQrScanner() {
-    document.getElementById('qrReaderContainer').style.display = 'block'; document.getElementById('startScanBtn').style.display = 'none';
-    if (!window.Html5Qrcode) return alert('掃碼模組載入中，請稍候重試！');
-    html5QrScanner = new Html5Qrcode('qrReader');
-    html5QrScanner.start({ facingMode:'environment' }, { fps:10, qrbox:{ width:250, height:250 } }, (decodedText) => {
-      stopQrScanner();
-      try {
-        const imported = normalizeLesson(JSON.parse(decodedText));
-        if (!imported || imported.questions.length === 0) throw new Error();
-        imported.id = uid('qr'); const lib = [...getLibrary()]; lib.unshift(imported); saveLibrary(lib);
-        closeImportModal(); loadLesson(imported);
-      } catch (e) { alert('QR Code 內容格式不相符！'); }
-    }, () => {});
+  // 自動轉換 GitHub / Gist / Dropbox 一般網頁網址為可直接 fetch 的 Raw JSON 網址
+  function normalizeJsonUrl(rawUrl) {
+    let url = String(rawUrl || '').trim();
+    const ghBlob = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+    if (ghBlob) return `https://raw.githubusercontent.com/${ghBlob[1]}/${ghBlob[2]}/${ghBlob[3]}`;
+    const ghRaw = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/raw\/(.+)$/i);
+    if (ghRaw) return `https://raw.githubusercontent.com/${ghRaw[1]}/${ghRaw[2]}/${ghRaw[3]}`;
+    const gistMatch = url.match(/^https?:\/\/gist\.github\.com\/([^\/]+)\/([a-f0-9]+)\/?$/i);
+    if (gistMatch) return `https://gist.githubusercontent.com/${gistMatch[1]}/${gistMatch[2]}/raw`;
+    if (/dropbox\.com/i.test(url) && /[?&]dl=0/i.test(url)) return url.replace(/([?&])dl=0/i, '$1dl=1');
+    return url;
   }
-  function stopQrScanner() {
-    if (html5QrScanner) { try { html5QrScanner.stop().then(() => { html5QrScanner.clear(); html5QrScanner = null; }).catch(() => { html5QrScanner = null; }); } catch (e) { html5QrScanner = null; } }
-    document.getElementById('qrReaderContainer').style.display = 'none'; document.getElementById('startScanBtn').style.display = 'inline-block';
+
+  async function importFromUrl(rawUrl) {
+    const cleanInput = String(rawUrl || '').trim();
+    if (!/^https?:\/\//i.test(cleanInput)) {
+      setImportStatus('❌ 請輸入以 http:// 或 https:// 開頭的有效網址！', 'error');
+      return;
+    }
+    const fetchUrl = normalizeJsonUrl(cleanInput);
+    const btn = document.getElementById('btnImportByUrl');
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+    setImportStatus(`⏳ 正在下載練習教材⋯⋯<br><span style="font-size:0.75rem;opacity:0.85;">${escapeHtml(fetchUrl)}</span>`, 'info');
+
+    try {
+      const resp = await fetch(fetchUrl, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`伺服器回應錯誤 (${resp.status})`);
+      const text = await resp.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error('下載到的內容不是有效的 JSON（請確認網址指向原始 .json 檔且為公開連結）');
+      }
+      const imported = normalizeLesson(parsed);
+      if (!imported || imported.questions.length === 0) throw new Error('JSON 內沒有包含有效的配對題目');
+      imported.id = uid('url');
+      const lib = [...getLibrary()]; lib.unshift(imported); saveLibrary(lib);
+      await closeImportModal();
+      loadLesson(imported);
+      alert(`🎉 成功下載並匯入「${imported.title}」！`);
+    } catch (err) {
+      setImportStatus(
+        `❌ 下載失敗：${escapeHtml(err.message || '連線或權限錯誤')}<br>` +
+        `💡 若是 GitHub 私人倉庫或跨網域限制，您可點此 <a href="${escapeAttr(fetchUrl)}" target="_blank" rel="noopener" style="color:#1D4ED8;text-decoration:underline;">在新分頁下載檔案</a> 後用「方式 2」上載。`,
+        'error'
+      );
+    } finally {
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    }
+  }
+
+  function importByUrlInput() {
+    importFromUrl(document.getElementById('importUrlInput').value);
+  }
+
+  async function handleDecodedImportText(decodedText) {
+    const trimmed = String(decodedText || '').trim();
+    if (!trimmed) {
+      setImportStatus('❌ QR Code 內容為空！', 'error');
+      return;
+    }
+    // 偵測到網址 -> 自動填入網址欄並下載 GitHub / 網頁 JSON
+    if (/^https?:\/\//i.test(trimmed)) {
+      document.getElementById('importUrlInput').value = trimmed;
+      await importFromUrl(trimmed);
+      return;
+    }
+    // 否則嘗試直接當成 JSON 匯入
+    try {
+      const imported = normalizeLesson(JSON.parse(trimmed));
+      if (!imported || imported.questions.length === 0) throw new Error();
+      imported.id = uid('qr');
+      const lib = [...getLibrary()]; lib.unshift(imported); saveLibrary(lib);
+      await closeImportModal();
+      loadLesson(imported);
+      alert(`🎉 成功掃碼匯入「${imported.title}」！`);
+    } catch (e) {
+      setImportStatus(`❌ QR Code 內容既不是下載網址，也不是練習 JSON：<br><code>${escapeHtml(trimmed.slice(0, 120))}</code>`, 'error');
+    }
+  }
+
+  async function startQrScanner() {
+    await stopQrScanner();
+    setImportStatus('');
+    if (!window.Html5Qrcode) {
+      setImportStatus('❌ 掃碼模組尚未載入（請確認網路連線），可先使用下方「方式 2」或「方式 3」匯入！', 'error');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setImportStatus('⚠️ 目前瀏覽環境不支援開啟即時相機（例如直接雙擊開啟本機 .html 檔時瀏覽器會封鎖相機）。<br>👉 請改用旁邊的 <b>「🖼️ 上傳 QR Code 圖片掃描」</b>，或直接用下方 <b>「🌐 方式 3」</b> 輸入網址下載！', 'error');
+      return;
+    }
+
+    document.getElementById('qrReaderContainer').style.display = 'block';
+    document.getElementById('startScanBtn').style.display = 'none';
+    setImportStatus('📷 正在啟動相機，請允許相機權限並將鏡頭對準 QR Code⋯⋯', 'info');
+
+    html5QrScanner = new Html5Qrcode('qrReader');
+    const config = {
+      fps: 10,
+      qrbox: (vw, vh) => {
+        const size = Math.max(140, Math.floor(Math.min(vw, vh) * 0.72));
+        return { width: size, height: size };
+      }
+    };
+    const onSuccess = async (decodedText) => {
+      await stopQrScanner();
+      await handleDecodedImportText(decodedText);
+    };
+
+    try {
+      await html5QrScanner.start({ facingMode: 'environment' }, config, onSuccess, () => {});
+      setImportStatus('📷 相機已開啟，請對準 QR Code！', 'info');
+    } catch (envErr) {
+      // 若找不到後置鏡頭 (如筆電只有前鏡頭)，改抓系統可用鏡頭清單
+      try {
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) throw new Error('找不到可用攝影機裝置');
+        const preferred = cameras.find(c => /back|rear|environment/i.test(c.label || '')) || cameras[0];
+        await html5QrScanner.start(preferred.id, config, onSuccess, () => {});
+        setImportStatus('📷 相機已開啟，請對準 QR Code！', 'info');
+      } catch (camErr) {
+        await stopQrScanner();
+        const errTxt = String(camErr && camErr.message ? camErr.message : camErr);
+        const hint = /NotAllowed|Permission/i.test(errTxt)
+          ? '未取得相機權限，請在瀏覽器網址列允許相機存取。'
+          : (location.protocol === 'file:' ? '本機 file:// 開啟時部分瀏覽器會限制相機。' : errTxt);
+        setImportStatus(`⚠️ 無法啟動相機：${escapeHtml(hint)}<br>👉 您可以改按 <b>「🖼️ 上傳 QR Code 圖片掃描」</b> 或使用下方網址下載！`, 'error');
+      }
+    }
+  }
+
+  async function stopQrScanner() {
+    if (html5QrScanner) {
+      try {
+        const state = typeof html5QrScanner.getState === 'function' ? html5QrScanner.getState() : 0;
+        if (state === 2 || state === 3) await html5QrScanner.stop();
+        html5QrScanner.clear();
+      } catch (e) {}
+      html5QrScanner = null;
+    }
+    const container = document.getElementById('qrReaderContainer');
+    const btn = document.getElementById('startScanBtn');
+    if (container) container.style.display = 'none';
+    if (btn) btn.style.display = 'inline-flex';
+  }
+
+  async function scanQrImageFile(e) {
+    const file = e.target.files[0]; if (!file) return;
+    await stopQrScanner();
+    if (!window.Html5Qrcode) {
+      setImportStatus('❌ 掃碼模組尚未載入（請確認網路連線）！', 'error');
+      e.target.value = '';
+      return;
+    }
+    setImportStatus('🔍 正在辨識圖片中的 QR Code⋯⋯', 'info');
+    let tempScanner = null;
+    try {
+      tempScanner = new Html5Qrcode('qrFileTempReader');
+      const decodedText = await tempScanner.scanFile(file, false);
+      try { tempScanner.clear(); } catch (err) {}
+      await handleDecodedImportText(decodedText);
+    } catch (err) {
+      if (tempScanner) { try { tempScanner.clear(); } catch (e2) {} }
+      setImportStatus('❌ 無法從此圖片辨識出 QR Code，請確認圖片清晰且包含完整 QR Code。', 'error');
+    } finally {
+      e.target.value = '';
+    }
   }
 
   function compressImageBase64(src, callback) {
@@ -2596,3 +2788,4 @@
 </script>
 </body>
 </html>
+
