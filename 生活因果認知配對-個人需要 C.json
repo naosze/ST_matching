@@ -1,5 +1,5 @@
 {
-  "id": "imp_1796726431249_brz3p",
+  "id": "imp_1796739296689_d0kcg",
   "title": "生活因果認知配對-個人需要",
   "questionOrder": "sequential",
   "allowStage1Skip": false,
@@ -9,7 +9,8 @@
       "id": "q_imp_1796636966005_18e1x",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要飲水? 因為…?",
+      "connectiveQuestion": "點解要飲水? ",
+      "feedbackText": "",
       "prompt": {
         "text": "口渴",
         "connective": "因為",
@@ -51,7 +52,8 @@
       "id": "q_1796637893566_paerz",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "請你講多次：點解要貼膠布? 因為…?",
+      "connectiveQuestion": "點解要貼膠布? ",
+      "feedbackText": "",
       "prompt": {
         "text": "流血",
         "connective": "因為",
@@ -192,7 +194,8 @@
       "id": "q_1796698592387_u3s67",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要用紙巾抹手? 因為…?",
+      "connectiveQuestion": "點解要用紙巾抹手? ",
+      "feedbackText": "",
       "prompt": {
         "text": "手好污糟",
         "connective": "因為",
@@ -234,7 +237,8 @@
       "id": "q_1796698906257_yld2t",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要開冷氣? 因為…?",
+      "connectiveQuestion": "點解要開冷氣? 因為…?",
+      "feedbackText": "",
       "prompt": {
         "text": "覺得熱",
         "connective": "因為",
@@ -276,7 +280,8 @@
       "id": "q_1796712140779_u98kc",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要著外套 或者 戴頸巾? 因為…?",
+      "connectiveQuestion": "點解要著外套 或者 戴頸巾? ",
+      "feedbackText": "",
       "prompt": {
         "text": "覺得凍",
         "connective": "因為",
@@ -327,7 +332,8 @@
       "id": "q_1796712314945_6i3mi",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要擔遮? 因為…?",
+      "connectiveQuestion": "點解要擔遮? 因為…?",
+      "feedbackText": "",
       "prompt": {
         "text": "落雨淋到成身濕",
         "connective": "因為",
@@ -369,7 +375,8 @@
       "id": "q_1796712816199_ow8ip",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要搽藥膏? 因為…?",
+      "connectiveQuestion": "點解要搽藥膏? ",
+      "feedbackText": "",
       "prompt": {
         "text": "皮膚痕",
         "connective": "因為",
@@ -411,7 +418,8 @@
       "id": "q_1796713124916_y1dkw",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解要睇醫生? 因為…?",
+      "connectiveQuestion": "點解要睇醫生? ",
+      "feedbackText": "",
       "prompt": {
         "text": "唔舒服",
         "connective": "因為",
@@ -453,7 +461,8 @@
       "id": "q_1796713319828_lmryn",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解吹頭？ 因為…?",
+      "connectiveQuestion": "點解吹頭？",
+      "feedbackText": "",
       "prompt": {
         "text": "洗完頭，頭髮好濕",
         "connective": "因為",
@@ -495,7 +504,8 @@
       "id": "q_1796713743070_abux1",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解剪頭髮？ 因為…?",
+      "connectiveQuestion": "點解剪頭髮？",
+      "feedbackText": "",
       "prompt": {
         "text": "頭髮太長",
         "connective": "因為",
@@ -537,7 +547,8 @@
       "id": "q_1796727771119_4vt1i",
       "shuffleChoices": true,
       "stage1SkipMode": "inherit",
-      "feedbackText": "點解剪指甲？ 因為…?",
+      "connectiveQuestion": "點解剪指甲？",
+      "feedbackText": "",
       "prompt": {
         "text": "指甲太長",
         "connective": "因為",
