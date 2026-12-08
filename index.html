@@ -124,7 +124,7 @@
   .resizer-handle:hover .resizer-line { background:var(--primary); width:3.5px; }
 
   .right-panel { flex:1 1 0; min-width:0; background:rgba(254,252,232,0.72); border:1px solid rgba(254,240,138,0.55); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; padding:8px 14px; animation:fadeIn 0.25s ease; }
-  .choices-grid-canvas { flex:1 1 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(var(--card-custom-width,160px),1fr)); gap:16px; align-content:start; justify-items:center; padding:12px 6px 24px 6px; overflow-y:auto !important; overflow-x:hidden; }
+  .choices-grid-canvas { flex:1 1 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(var(--card-custom-width,160px),1fr)); gap:16px; align-content:center; justify-items:center; padding:10px; overflow-y:auto !important; overflow-x:hidden; }
 
   .card-item { width:var(--card-custom-width,165px); max-width:100%; background:rgba(255,255,255,0.98); border:1.5px solid rgba(226,232,240,0.95); border-radius:14px; cursor:pointer; display:flex; flex-direction:column; overflow:hidden; user-select:none; position:relative; box-shadow:0 4px 12px rgba(15,23,42,0.06); transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.25s,opacity 0.25s,border-color 0.2s; }
   .card-item:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(15,23,42,0.12); }
@@ -148,7 +148,7 @@
   .pure-text-visual.variant-prompt { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); color:#1E40AF; font-size:clamp(20px,2.2vw,32px); }
   .pure-text-visual.variant-choice { background:linear-gradient(135deg,#E0E7FF 0%,#EEF2FF 100%); color:#1E3A8A; font-size:clamp(18px,1.8vw,26px); }
   .pure-text-visual.variant-vocab { background:linear-gradient(135deg,#DBEAFE 0%,#EEF2FF 100%); color:#1E3A8A; font-size:clamp(22px,2vw,28px); }
-  .pure-text-visual.variant-flashcard { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); color:#1E3A8A; font-size:clamp(32px,3.6vw,48px); }
+  .pure-text-visual.variant-flashcard { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); color:#1E3A8A; font-size:clamp(36px,4.5vw,58px); }
   .pure-text-visual.variant-mini { background:linear-gradient(135deg,#E0E7FF 0%,#F1F5F9 100%); color:#1E3A8A; font-size:14px; padding:6px; }
 
   .card-quick-zoom-btn, .card-quick-audio-btn { position:absolute; right:5px; background:rgba(15,23,42,0.68); color:white; border:none; border-radius:50%; width:24px; height:24px; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:4; box-shadow:0 1px 4px rgba(0,0,0,0.25); transition:transform 0.12s; }
@@ -188,11 +188,14 @@
   .vocab-reviewed-badge { position:absolute; top:8px; left:8px; background:#10B981; color:#FFF; font-size:11px; font-weight:800; padding:2px 8px; border-radius:12px; z-index:4; }
   .vocab-card-label { padding:12px 10px; text-align:center; font-size:clamp(1rem,1.3vw,1.2rem); font-weight:800; color:#1E293B; background:#FFF; border-top:1px solid #F1F5F9; }
 
-  #flashcardModal { background:rgba(15,23,42,0.88); backdrop-filter:blur(12px); z-index:1600; }
-  .flashcard-stage { background:#FFF; border-radius:24px; padding:20px; width:min(92vw,520px); display:flex; flex-direction:column; align-items:center; gap:14px; position:relative; box-shadow:0 25px 60px rgba(0,0,0,0.45); }
-  .flashcard-media-box { width:100%; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:#F8FAFC; border:1.5px solid #E2E8F0; display:flex; align-items:center; justify-content:center; }
-  .flashcard-media-box img { width:100%; height:100%; object-fit:contain; }
-  .flashcard-word { font-size:clamp(1.6rem,3vw,2.3rem); font-weight:900; color:#0F172A; text-align:center; }
+  /* 溫習模式大抽認卡：放大至接近螢幕 90% 高度且維持原圖比例 */
+  #flashcardModal { background:rgba(15,23,42,0.88); backdrop-filter:blur(12px); z-index:1600; padding:1.5vh 2vw; }
+  .flashcard-stage { background:#FFF; border-radius:22px; padding:10px 16px 12px 16px; width:min(95vw,1220px); height:96vh; height:96dvh; max-height:96dvh; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; box-shadow:0 25px 60px rgba(0,0,0,0.45); }
+  .flashcard-index-badge { position:absolute; top:12px; left:14px; font-size:0.86rem; font-weight:800; color:#475569; background:rgba(241,245,249,0.92); padding:3px 10px; border-radius:12px; border:1px solid #E2E8F0; z-index:6; }
+  .flashcard-media-box { flex:1 1 0; min-height:0; width:100%; border-radius:14px; overflow:hidden; background:#FFFFFF; border:1px solid #E2E8F0; display:flex; align-items:center; justify-content:center; padding:4px; }
+  .flashcard-media-box img { width:100%; height:100%; object-fit:contain; display:block; }
+  .flashcard-word { flex-shrink:0; font-size:clamp(1.35rem,2.4vw,2rem); font-weight:900; color:#0F172A; text-align:center; line-height:1.15; }
+  .flashcard-nav-row { flex-shrink:0; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:100%; }
 
   #reviewModal { background:rgba(15,38,64,0.92); backdrop-filter:blur(14px); z-index:2000; display:none; align-items:center; justify-content:center; }
   .review-container { position:relative; max-width:94vw; max-height:94vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
@@ -401,14 +404,14 @@
   <div class="vocab-grid-scroll"><div class="vocab-cards-grid" id="vocabCardsGrid"></div></div>
 </div>
 
-<!-- 大抽認卡 -->
+<!-- 大抽認卡（螢幕約 90% 高度大圖顯示） -->
 <div class="modal-overlay" id="flashcardModal">
   <div class="flashcard-stage">
-    <button type="button" class="review-close-btn" style="top:-14px;right:-14px;width:38px;height:38px;font-size:18px;background:#64748B;" onclick="closeFlashcardModal()">✕</button>
-    <div style="font-size:0.88rem;font-weight:800;color:#64748B;" id="flashcardIndexLabel">1 / 1</div>
+    <button type="button" class="review-close-btn" style="top:-12px;right:-12px;width:38px;height:38px;font-size:18px;background:#64748B;" onclick="closeFlashcardModal()">✕</button>
+    <div class="flashcard-index-badge" id="flashcardIndexLabel">1 / 1</div>
     <div class="flashcard-media-box" id="flashcardMediaBox"></div>
     <div class="flashcard-word" id="flashcardWordLabel"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:4px;">
+    <div class="flashcard-nav-row">
       <button type="button" class="btn btn-outline" id="flashcardPrevBtn" onclick="navigateFlashcard(-1)">◀ 上一張</button>
       <button type="button" class="btn btn-primary" id="flashcardSpeakBtn" onclick="speakCurrentFlashcard()">🔊 朗讀</button>
       <button type="button" class="btn btn-success" id="flashcardNextBtn" onclick="navigateFlashcard(1)">下一張 ▶</button>
@@ -706,6 +709,7 @@
   let isTextPromptEnabled = localStorage.getItem('matching_text_prompt') !== 'false';
   let isThinkFirstMode = localStorage.getItem('matching_think_first') !== 'false';
   let isChoicesRevealed = false;
+  let hasManualCardResize = false;
 
   let currentLesson = null;
   let runtimeQuestions = [];
@@ -916,11 +920,49 @@
     }
   }
 
+  function autoFitChoicesCardSize() {
+    const grid = document.getElementById('choicesGrid');
+    if (!grid || !isChoicesRevealed) return;
+    const cards = grid.querySelectorAll('.card-item');
+    const count = cards.length;
+    if (count === 0) return;
+
+    const availW = grid.clientWidth - 22;
+    const availH = grid.clientHeight - 22;
+    if (availW <= 60 || availH <= 60) return;
+
+    const gap = 16;
+    const captionH = isTextPromptEnabled ? 36 : 4;
+    const safetyExtraH = captionH + 18;
+
+    let bestW = 110;
+    let bestCols = Math.min(count, 2);
+
+    for (let cols = 1; cols <= count; cols++) {
+      const rows = Math.ceil(count / cols);
+      const maxWByCol = Math.floor((availW - gap * (cols - 1)) / cols);
+      const maxHByRow = Math.floor((availH - gap * (rows - 1)) / rows);
+      const maxWByRow = maxHByRow - safetyExtraH;
+      const candidateW = Math.min(maxWByCol, maxWByRow);
+      if (candidateW > bestW) {
+        bestW = candidateW;
+        bestCols = cols;
+      }
+    }
+
+    bestW = Math.max(110, Math.min(480, bestW));
+    document.documentElement.style.setProperty('--card-custom-width', `${bestW}px`);
+    grid.style.gridTemplateColumns = `repeat(${bestCols}, ${bestW}px)`;
+    grid.style.justifyContent = 'center';
+    grid.style.alignContent = 'center';
+  }
+
   function revealChoicesStage() {
     playPickSound();
     isChoicesRevealed = true;
     syncStageUI();
     refreshCurrentDisplayConnectives();
+    if (!hasManualCardResize) requestAnimationFrame(() => autoFitChoicesCardSize());
   }
 
   function toggleThinkFirstPreference(checked) {
@@ -958,6 +1000,7 @@
     isTextPromptEnabled = !isTextPromptEnabled;
     localStorage.setItem('matching_text_prompt', isTextPromptEnabled ? 'true' : 'false');
     syncPromptTogglesUI();
+    if (!hasManualCardResize && isChoicesRevealed) requestAnimationFrame(() => autoFitChoicesCardSize());
   }
 
   function escapeHtml(str) {
@@ -1188,6 +1231,9 @@
     initCornerResizerGlobal();
     initReviewSwipeGestures();
     initFullscreenListener();
+    window.addEventListener('resize', () => {
+      if (!hasManualCardResize && isChoicesRevealed) requestAnimationFrame(() => autoFitChoicesCardSize());
+    });
     showEmptyGuide();
   }
 
@@ -1399,7 +1445,9 @@
     if (currentQuestionIndex < 0) currentQuestionIndex = 0;
     const q = runtimeQuestions[currentQuestionIndex]; if (!q) return;
 
-    isAnsweredCorrectly = false; isConnectivesVisible = false; isCueModeActive = false; foundCorrectChoiceIds.clear();
+    isAnsweredCorrectly = false; isConnectivesVisible = false; isCueModeActive = false;
+    hasManualCardResize = false;
+    foundCorrectChoiceIds.clear();
     hideConnectiveTip();
     isChoicesRevealed = !isThinkFirstMode;
     syncStageUI();
@@ -1440,6 +1488,9 @@
     const choicesGrid = document.getElementById('choicesGrid'); choicesGrid.innerHTML = '';
     displayChoices.forEach(choice => choicesGrid.appendChild(createCardElement(choice, false)));
 
+    if (isChoicesRevealed) {
+      requestAnimationFrame(() => autoFitChoicesCardSize());
+    }
     if (isVoicePromptEnabled) setTimeout(() => speakPromptQuestion(), 260);
   }
 
@@ -1644,8 +1695,6 @@
   function closeCertificateModal() { document.getElementById('certificateModal').style.display = 'none'; }
 
   function initCornerResizerGlobal() {
-    const savedW = localStorage.getItem('matching_card_custom_width');
-    if (savedW) document.documentElement.style.setProperty('--card-custom-width', `${parseInt(savedW)}px`);
     let activeResizer = null, startX = 0, startWidth = 0, isPromptDrag = false;
     window.addEventListener('pointerdown', (e) => {
       const resizer = e.target.closest('.card-corner-resizer'); if (!resizer) return;
@@ -1661,14 +1710,18 @@
         let cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--prompt-scale')) || 1;
         document.documentElement.style.setProperty('--prompt-scale', Math.min(1.05, Math.max(0.65, cur + dx * 0.002)));
       } else {
-        document.documentElement.style.setProperty('--card-custom-width', `${Math.max(120, Math.min(340, startWidth + dx))}px`);
+        hasManualCardResize = true;
+        const grid = document.getElementById('choicesGrid');
+        if (grid) {
+          grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(var(--card-custom-width, 160px), 1fr))';
+          grid.style.alignContent = 'start';
+        }
+        document.documentElement.style.setProperty('--card-custom-width', `${Math.max(110, Math.min(480, startWidth + dx))}px`);
       }
     });
     window.addEventListener('pointerup', () => {
       if (!activeResizer) return;
       activeResizer.classList.remove('active'); activeResizer = null; document.body.classList.remove('card-resizing-active');
-      const curW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--card-custom-width'));
-      if (curW) localStorage.setItem('matching_card_custom_width', curW);
     });
   }
 
@@ -1680,22 +1733,24 @@
     if (savedW && !isNaN(parseInt(savedW)) && parseInt(savedW) > 100) document.documentElement.style.setProperty('--left-panel-width', `${parseInt(savedW)}px`);
     else document.documentElement.style.setProperty('--left-panel-width', '45%');
 
+    const updateSplit = (clientX) => {
+      const rect = splitRow.getBoundingClientRect();
+      const w = Math.max(240, Math.min(rect.width * 0.65, clientX - rect.left));
+      document.documentElement.style.setProperty('--left-panel-width', `${w}px`);
+      localStorage.setItem('matching_left_panel_w', w);
+      if (!hasManualCardResize && isChoicesRevealed) autoFitChoicesCardSize();
+    };
+
     handle.addEventListener('mousedown', () => { isResizing = true; document.body.classList.add('resizing-active'); });
-    window.addEventListener('mousemove', (e) => {
-      if (!isResizing) return;
-      const rect = splitRow.getBoundingClientRect();
-      const w = Math.max(240, Math.min(rect.width * 0.65, e.clientX - rect.left));
-      document.documentElement.style.setProperty('--left-panel-width', `${w}px`); localStorage.setItem('matching_left_panel_w', w);
-    });
+    window.addEventListener('mousemove', (e) => { if (isResizing) updateSplit(e.clientX); });
     window.addEventListener('mouseup', () => { if (isResizing) { isResizing = false; document.body.classList.remove('resizing-active'); } });
-    handle.addEventListener('dblclick', () => { document.documentElement.style.setProperty('--left-panel-width', '45%'); localStorage.removeItem('matching_left_panel_w'); });
+    handle.addEventListener('dblclick', () => {
+      document.documentElement.style.setProperty('--left-panel-width', '45%');
+      localStorage.removeItem('matching_left_panel_w');
+      if (!hasManualCardResize && isChoicesRevealed) requestAnimationFrame(() => autoFitChoicesCardSize());
+    });
     handle.addEventListener('touchstart', (e) => { if (e.touches.length === 1) isResizing = true; }, { passive:true });
-    window.addEventListener('touchmove', (e) => {
-      if (!isResizing || e.touches.length > 1) return;
-      const rect = splitRow.getBoundingClientRect();
-      const w = Math.max(240, Math.min(rect.width * 0.65, e.touches[0].clientX - rect.left));
-      document.documentElement.style.setProperty('--left-panel-width', `${w}px`); localStorage.setItem('matching_left_panel_w', w);
-    }, { passive:true });
+    window.addEventListener('touchmove', (e) => { if (isResizing && e.touches.length === 1) updateSplit(e.touches[0].clientX); }, { passive:true });
     window.addEventListener('touchend', () => { isResizing = false; });
   }
 
@@ -1743,7 +1798,10 @@
     else document.exitFullscreen().catch(() => {});
   }
   function initFullscreenListener() {
-    document.addEventListener('fullscreenchange', () => { document.getElementById('fullscreenBtn').classList.toggle('active', !!document.fullscreenElement); });
+    document.addEventListener('fullscreenchange', () => {
+      document.getElementById('fullscreenBtn').classList.toggle('active', !!document.fullscreenElement);
+      if (!hasManualCardResize && isChoicesRevealed) setTimeout(() => autoFitChoicesCardSize(), 120);
+    });
   }
 
   function openEditModal(lessonToEdit = null) {
