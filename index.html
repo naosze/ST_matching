@@ -59,6 +59,13 @@
   }
   body.urgent-flash { animation: urgentPinkPulse 0.8s infinite; }
 
+  /* 隱藏文字提示模式（即時生效） */
+  body.hide-text-prompts #promptQuestionText { display: none !important; }
+  body.hide-text-prompts #promptAudioOnlyHint { display: inline-flex !important; }
+  body.hide-text-prompts #btnInitialCue { display: none !important; }
+  body.hide-text-prompts #feedbackBanner { display: none !important; }
+  body.hide-text-prompts .card-item.has-img .card-caption-box { display: none !important; }
+
   /* 頂部整合導航列 */
   header {
     flex-shrink: 0;
@@ -135,6 +142,55 @@
     background: rgba(255, 255, 255, 0.9);
     color: #334155;
     border: 1px solid rgba(203, 213, 225, 0.95);
+  }
+
+  /* 配對版面即時提示開關膠囊 */
+  .prompt-toggles-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .prompt-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 16px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    border: 1.5px solid #CBD5E1;
+    background: rgba(255, 255, 255, 0.9);
+    color: #64748B;
+    transition: 0.15s;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  }
+  .prompt-toggle-pill:hover { transform: translateY(-1px); }
+  .prompt-toggle-pill.active-voice {
+    background: #EFF6FF;
+    border-color: #60A5FA;
+    color: #1D4ED8;
+  }
+  .prompt-toggle-pill.active-text {
+    background: #ECFDF5;
+    border-color: #34D399;
+    color: #047857;
+  }
+  .prompt-toggle-state {
+    font-size: 0.7rem;
+    padding: 1px 5px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.22);
+  }
+  .prompt-toggle-pill.active-voice .prompt-toggle-state {
+    background: #3B82F6;
+    color: #FFFFFF;
+  }
+  .prompt-toggle-pill.active-text .prompt-toggle-state {
+    background: #10B981;
+    color: #FFFFFF;
   }
 
   /* 答對後亮起的連接詞按鈕 */
@@ -283,10 +339,15 @@
   .panel-header-row {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     margin-bottom: 6px;
     flex-shrink: 0;
-    min-height: 24px;
+    min-height: 26px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .left-panel .panel-header-row {
+    justify-content: center;
   }
   .panel-title {
     font-size: 0.92rem;
@@ -314,6 +375,14 @@
     font-weight: 800;
     color: #1E3A8A;
     line-height: 1.35;
+  }
+  .audio-only-hint {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #64748B;
   }
 
   .btn-initial-cue {
@@ -1261,9 +1330,10 @@
 
     <div class="question-banner">
       <div class="question-text" id="promptQuestionText"></div>
+      <div class="audio-only-hint" id="promptAudioOnlyHint">🎧 聆聽題目作答</div>
       <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
         <button type="button" class="btn-initial-cue" id="btnInitialCue" onclick="triggerInitialCue()">🔤 字頭提示</button>
-        <button type="button" class="btn btn-outline" style="height:26px; padding:0 8px; font-size:12px;" onclick="speakPromptQuestion()">🔊</button>
+        <button type="button" class="btn btn-outline" style="height:26px; padding:0 8px; font-size:12px;" onclick="speakPromptQuestion()" title="朗讀題目">🔊</button>
       </div>
     </div>
 
@@ -1280,6 +1350,17 @@
   <div class="right-panel" id="rightPanel">
     <div class="panel-header-row">
       <div class="panel-title" id="rightPanelTitle">選擇相符的關聯卡片</div>
+      <!-- 配對版面即時提示選項：語音提示 & 文字提示 -->
+      <div class="prompt-toggles-bar">
+        <button type="button" class="prompt-toggle-pill active-voice" id="btnToggleVoicePrompt" onclick="toggleVoicePrompt()" title="開啟／關閉自動朗讀題目及過關語音提示">
+          <span id="lblVoicePrompt">🔊 語音提示</span>
+          <span class="prompt-toggle-state" id="stateVoicePrompt">開</span>
+        </button>
+        <button type="button" class="prompt-toggle-pill active-text" id="btnToggleTextPrompt" onclick="toggleTextPrompt()" title="開啟／關閉題目、圖卡及過關回饋文字顯示">
+          <span id="lblTextPrompt">📝 文字提示</span>
+          <span class="prompt-toggle-state" id="stateTextPrompt">開</span>
+        </button>
+      </div>
     </div>
 
     <div id="feedbackBanner" class="feedback-toast-banner"></div>
@@ -1461,7 +1542,6 @@
       <button type="button" class="btn btn-outline mini-btn" onclick="closeAssetPalette()">✕ 關閉</button>
     </div>
 
-    <!-- 篩選與搜尋列 -->
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:8px 10px; margin-bottom:10px;">
       <select id="assetScopeSelect" class="conn-select" onchange="renderAssetPaletteGrid()">
         <option value="current">📁 僅限本練習用過的圖卡</option>
@@ -1475,7 +1555,6 @@
       <input type="text" id="assetSearchInput" placeholder="🔍 搜尋文字或連接詞..." style="flex:1; min-width:140px; padding:4px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:12.5px;" oninput="renderAssetPaletteGrid()">
     </div>
 
-    <!-- 情境模式選項 -->
     <div id="assetPromptModeBar" style="display:none; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:7px 10px; margin-bottom:10px; font-size:12px; color:#1E3A8A;">
       <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
         <input type="checkbox" id="assetIncludeQuestionCheck" checked>
@@ -1663,6 +1742,9 @@
 <script>
   // ==================== 全域狀態 ====================
   let currentLang = localStorage.getItem('matching_app_lang') || 'yue';
+  let isVoicePromptEnabled = localStorage.getItem('matching_voice_prompt') !== 'false';
+  let isTextPromptEnabled = localStorage.getItem('matching_text_prompt') !== 'false';
+
   let currentLesson = null;
   let runtimeQuestions = [];
   let currentQuestionIndex = 0;
@@ -1698,7 +1780,7 @@
   let html5QrScanner = null;
 
   // 圖卡素材重用盤狀態
-  let assetPaletteMode = 'choice'; // 'prompt' | 'choice'
+  let assetPaletteMode = 'choice';
   let assetTargetQIdx = 0;
   let currentAssetList = [];
   let selectedAssetKeys = new Set();
@@ -1708,7 +1790,7 @@
   let sendSourceCIdx = 0;
 
   // 曾用句子選擇器狀態
-  let sentencePickerField = 'question'; // 'question' | 'feedback'
+  let sentencePickerField = 'question';
   let sentencePickerQIdx = 0;
 
   // 儲存空間 (IndexedDB + 同步記憶體快取)
@@ -1732,6 +1814,11 @@
       hideConnTip: '隱藏連接詞',
       scenarioHeader: '情境題目',
       rightHeader: '選擇相符的關聯卡片',
+      voicePromptLabel: '🔊 語音提示',
+      textPromptLabel: '📝 文字提示',
+      stateOn: '開',
+      stateOff: '關',
+      audioOnlyHint: '🎧 聆聽題目作答',
       initialCue: '🔤 字頭提示',
       prevQ: '⬅️ 上一題',
       retryQ: '🔄 重答此題',
@@ -1786,6 +1873,11 @@
       hideConnTip: '隐藏连接词',
       scenarioHeader: '情境题目',
       rightHeader: '选择相符的关联卡片',
+      voicePromptLabel: '🔊 语音提示',
+      textPromptLabel: '📝 文字提示',
+      stateOn: '开',
+      stateOff: '关',
+      audioOnlyHint: '🎧 聆听题目作答',
       initialCue: '🔤 字头提示',
       prevQ: '⬅️ 上一题',
       retryQ: '🔄 重答此题',
@@ -1840,6 +1932,11 @@
       hideConnTip: 'Hide Connectives',
       scenarioHeader: 'Scenario',
       rightHeader: 'Choose Matching Cards',
+      voicePromptLabel: '🔊 Voice Prompt',
+      textPromptLabel: '📝 Text Prompt',
+      stateOn: 'ON',
+      stateOff: 'OFF',
+      audioOnlyHint: '🎧 Listen & Match',
       initialCue: '🔤 First-Word Cue',
       prevQ: '⬅️ Previous',
       retryQ: '🔄 Retry',
@@ -1911,6 +2008,7 @@
     document.getElementById('timerSecUnit').innerText = t('secUnit');
     document.getElementById('connectiveTipBubble').innerText = isConnectivesVisible ? t('hideConnTip') : t('showConnTip');
     document.getElementById('rightPanelTitle').innerText = t('rightHeader');
+    document.getElementById('promptAudioOnlyHint').innerText = t('audioOnlyHint');
     document.getElementById('btnInitialCue').innerText = t('initialCue');
     document.getElementById('btnPrevQuestion').innerText = t('prevQ');
     document.getElementById('btnRetryQuestion').innerText = t('retryQ');
@@ -1924,6 +2022,8 @@
     if (runtimeQuestions.length > 0) {
       document.getElementById('scenarioPanelTitle').innerText = `${t('scenarioHeader')} (${currentQuestionIndex + 1}/${runtimeQuestions.length})`;
     }
+
+    syncPromptTogglesUI();
 
     document.getElementById('gateLessonSubtitle').innerText = t('gateSubtitle');
     document.getElementById('gateVocabLabel').innerText = t('gateVocab');
@@ -1951,6 +2051,41 @@
     document.getElementById('btnReviewSpeak').innerText = t('reviewSpeakAll');
     document.getElementById('zoomSpeakBtn').innerText = t('speakBtn');
     document.getElementById('zoomCloseBtn').innerText = t('close');
+  }
+
+  // ==================== 配對版面即時開關：語音提示 & 文字提示 ====================
+  function syncPromptTogglesUI() {
+    const vBtn = document.getElementById('btnToggleVoicePrompt');
+    const tBtn = document.getElementById('btnToggleTextPrompt');
+    document.getElementById('lblVoicePrompt').innerText = t('voicePromptLabel');
+    document.getElementById('lblTextPrompt').innerText = t('textPromptLabel');
+
+    document.getElementById('stateVoicePrompt').innerText = isVoicePromptEnabled ? t('stateOn') : t('stateOff');
+    document.getElementById('stateTextPrompt').innerText = isTextPromptEnabled ? t('stateOn') : t('stateOff');
+
+    vBtn.classList.toggle('active-voice', isVoicePromptEnabled);
+    tBtn.classList.toggle('active-text', isTextPromptEnabled);
+    document.body.classList.toggle('hide-text-prompts', !isTextPromptEnabled);
+  }
+
+  function toggleVoicePrompt() {
+    playPickSound();
+    isVoicePromptEnabled = !isVoicePromptEnabled;
+    localStorage.setItem('matching_voice_prompt', isVoicePromptEnabled ? 'true' : 'false');
+    syncPromptTogglesUI();
+
+    if (!isVoicePromptEnabled) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } else if (runtimeQuestions.length > 0 && !document.body.classList.contains('showing-guide-screen')) {
+      speakPromptQuestion();
+    }
+  }
+
+  function toggleTextPrompt() {
+    playPickSound();
+    isTextPromptEnabled = !isTextPromptEnabled;
+    localStorage.setItem('matching_text_prompt', isTextPromptEnabled ? 'true' : 'false');
+    syncPromptTogglesUI();
   }
 
   // ==================== 工具函式 ====================
@@ -2244,6 +2379,7 @@
   async function bootstrap() {
     await initStorage();
     setLanguage(currentLang);
+    syncPromptTogglesUI();
     initLeftPanelResizer();
     initCornerResizerGlobal();
     initReviewSwipeGestures();
@@ -2510,7 +2646,7 @@
     if (!q) return;
     isCueModeActive = !isCueModeActive;
     refreshCurrentDisplayConnectives();
-    if (isCueModeActive) {
+    if (isCueModeActive && isVoicePromptEnabled) {
       const pInitial = (q.prompt.connective || '').trim().charAt(0);
       const firstCorrect = (q.choices || []).find(c => !c.hidden && c.isCorrect);
       const cInitial = (firstCorrect ? firstCorrect.connective : '').trim().charAt(0);
@@ -2610,7 +2746,9 @@
     choicesGrid.innerHTML = '';
     displayChoices.forEach(choice => choicesGrid.appendChild(createCardElement(choice, false)));
 
-    setTimeout(() => speakPromptQuestion(), 260);
+    if (isVoicePromptEnabled) {
+      setTimeout(() => speakPromptQuestion(), 260);
+    }
   }
 
   function speakPromptQuestion() {
@@ -2622,7 +2760,8 @@
 
   function createCardElement(cardData, isPrompt = false) {
     const el = document.createElement('div');
-    el.className = 'card-item';
+    const hasImg = !!(cardData.img && cardData.img.trim());
+    el.className = `card-item ${hasImg ? 'has-img' : 'no-img'}`;
     el.id = isPrompt ? 'promptCard' : `choice-${cardData.id}`;
     if (!isPrompt && cardData.id) el.dataset.id = cardData.id;
 
@@ -2683,7 +2822,7 @@
       const fbBanner = document.getElementById('feedbackBanner');
 
       if (remainingCount > 0) {
-        speakText(matchSentence);
+        if (isVoicePromptEnabled) speakText(matchSentence);
         try { confetti({ particleCount: 40, spread: 45, origin: { y: 0.6 } }); } catch (e) {}
         fbBanner.innerHTML = t('remainCorrect');
         fbBanner.style.display = 'block';
@@ -2704,10 +2843,10 @@
         const customFb = (q.feedbackText || '').trim();
         if (customFb) {
           fbBanner.innerHTML = `🎉 ${escapeHtml(customFb)}`;
-          speakText(`${matchSentence} ${customFb}`);
+          if (isVoicePromptEnabled) speakText(`${matchSentence} ${customFb}`);
         } else {
           fbBanner.innerHTML = t('allCorrect');
-          speakText(matchSentence);
+          if (isVoicePromptEnabled) speakText(matchSentence);
         }
         fbBanner.style.display = 'block';
 
@@ -2717,7 +2856,7 @@
     } else {
       playErrorBuzz();
       cardEl.classList.add('card-shake-error');
-      speakText(t('wrongSpeak'));
+      if (isVoicePromptEnabled) speakText(t('wrongSpeak'));
       setTimeout(() => cardEl.classList.remove('card-shake-error'), 500);
     }
   }
@@ -2872,7 +3011,7 @@
       (${runtimeQuestions.length} ${t('qUnit')})
     `;
     document.getElementById('certificateModal').style.display = 'flex';
-    speakText(t('certSpeak'));
+    if (isVoicePromptEnabled) speakText(t('certSpeak'));
   }
 
   function closeCertificateModal() { document.getElementById('certificateModal').style.display = 'none'; }
@@ -2994,7 +3133,7 @@
         stopTimer();
         document.getElementById('timerEnableCheck').checked = false;
         document.getElementById('timerSecondsInput').disabled = false;
-        speakText(t('timeUpSpeak'));
+        if (isVoicePromptEnabled) speakText(t('timeUpSpeak'));
         alert(t('timeUpAlert'));
       }
     }, 1000);
@@ -3385,9 +3524,7 @@
     document.getElementById('assetPaletteModal').style.display = 'flex';
   }
 
-  function closeAssetPalette() {
-    document.getElementById('assetPaletteModal').style.display = 'none';
-  }
+  function closeAssetPalette() { document.getElementById('assetPaletteModal').style.display = 'none'; }
 
   function renderAssetPaletteGrid() {
     const scope = document.getElementById('assetScopeSelect').value;
@@ -3544,9 +3681,7 @@
     document.getElementById('sendChoiceModal').style.display = 'flex';
   }
 
-  function closeSendChoiceModal() {
-    document.getElementById('sendChoiceModal').style.display = 'none';
-  }
+  function closeSendChoiceModal() { document.getElementById('sendChoiceModal').style.display = 'none'; }
 
   function toggleSelectAllTargetQuestions() {
     const checks = Array.from(document.querySelectorAll('.send-target-check'));
@@ -3556,10 +3691,7 @@
 
   function confirmSendChoiceToTargets() {
     const selected = Array.from(document.querySelectorAll('.send-target-check:checked')).map(c => parseInt(c.value));
-    if (selected.length === 0) {
-      alert('請先勾選至少一個目標題目！');
-      return;
-    }
+    if (selected.length === 0) return alert('請先勾選至少一個目標題目！');
     const sourceChoice = editingQuestions[sendSourceQIdx].choices[sendSourceCIdx];
     selected.forEach(targetIdx => {
       const clone = JSON.parse(JSON.stringify(sourceChoice));
@@ -3611,9 +3743,7 @@
     sources.forEach(src => {
       (src.questions || []).forEach(q => {
         const val = sentencePickerField === 'question' ? (q.prompt?.question || '').trim() : (q.feedbackText || '').trim();
-        if (val && !seen.has(val)) {
-          seen.set(val, { text: val, source: src.title });
-        }
+        if (val && !seen.has(val)) seen.set(val, { text: val, source: src.title });
       });
     });
 
