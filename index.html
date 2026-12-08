@@ -264,7 +264,7 @@
   .guide-desc { font-size: clamp(0.85rem, 1.2vw, 1rem); color: #64748B; max-width: 520px; line-height: 1.5; margin-bottom: 24px; }
   .guide-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
-  /* 左欄：情境與問題區 */
+  /* 左欄：情境題目區 */
   .left-panel {
     flex: 0 0 auto;
     width: var(--left-panel-width, 45%);
@@ -345,7 +345,6 @@
     overflow: hidden;
   }
 
-  /* 情境主卡尺寸控制 (確保有圖無圖皆有穩定寬高) */
   #promptCard.card-item {
     width: min(92%, calc(340px * var(--prompt-scale, 1)));
     height: calc(92% * var(--prompt-scale, 1));
@@ -538,7 +537,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 10px;
     text-align: center;
     font-weight: 900;
     line-height: 1.25;
@@ -564,6 +563,12 @@
     background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 100%);
     color: #1E3A8A;
     font-size: clamp(32px, 3.6vw, 48px);
+  }
+  .pure-text-visual.variant-mini {
+    background: linear-gradient(135deg, #E0E7FF 0%, #F1F5F9 100%);
+    color: #1E3A8A;
+    font-size: 14px;
+    padding: 6px;
   }
 
   /* 右上角微型按鈕 */
@@ -628,7 +633,7 @@
     flex-wrap: wrap;
   }
 
-  /* 課前門檻選擇畫面 */
+  /* 課前門檻選擇 Modal */
   #entryGateModal {
     background: rgba(15, 23, 42, 0.7);
     backdrop-filter: blur(10px);
@@ -671,7 +676,7 @@
   .gate-choice-btn.match { border-color: #6EE7B7; background: #ECFDF5; }
   .gate-choice-btn.match:hover { background: #D1FAE5; }
 
-  /* 全寬度詞彙溫習庫覆蓋層 (修正圖 2 排太密、沒聲音、留白多) */
+  /* 滿版寬度詞彙溫習庫覆蓋層 */
   .vocab-review-overlay {
     display: none;
     position: fixed;
@@ -730,9 +735,7 @@
     border-color: #3B82F6;
     box-shadow: 0 10px 24px rgba(59, 130, 246, 0.18);
   }
-  .vocab-card.reviewed {
-    border-color: #10B981;
-  }
+  .vocab-card.reviewed { border-color: #10B981; }
   .vocab-card-media {
     width: 100%;
     aspect-ratio: 4 / 3;
@@ -821,11 +824,7 @@
     align-items: center;
     justify-content: center;
   }
-  .flashcard-media-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
+  .flashcard-media-box img { width: 100%; height: 100%; object-fit: contain; }
   .flashcard-word {
     font-size: clamp(1.6rem, 3vw, 2.3rem);
     font-weight: 900;
@@ -1032,11 +1031,126 @@
     font-size: 11px;
     border-radius: 8px;
   }
+  .btn-reuse {
+    background: #EEF2FF;
+    color: #4338CA;
+    border: 1px solid #C7D2FE;
+  }
+  .btn-reuse:hover { background: #E0E7FF; }
+
+  /* 素材重用盤樣式 */
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+    gap: 12px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .asset-card {
+    background: #FFFFFF;
+    border: 2px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: 0.15s;
+  }
+  .asset-card:hover {
+    border-color: #93C5FD;
+    transform: translateY(-2px);
+  }
+  .asset-card.selected {
+    border-color: #10B981;
+    background: #ECFDF5;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+  }
+  .asset-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #F8FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .asset-media img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .asset-role-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 8px;
+    color: #FFFFFF;
+  }
+  .asset-role-badge.prompt { background: #3B82F6; }
+  .asset-role-badge.choice { background: #F59E0B; }
+  .asset-check-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #10B981;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .asset-card.selected .asset-check-badge { display: flex; }
+  .asset-info {
+    padding: 6px;
+    text-align: center;
+    border-top: 1px solid #F1F5F9;
+  }
+  .asset-text {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1E293B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .asset-meta {
+    font-size: 10.5px;
+    color: #64748B;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 曾用句子清單項 */
+  .sentence-item {
+    padding: 9px 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #FFFFFF;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    transition: 0.15s;
+  }
+  .sentence-item:hover {
+    border-color: #3B82F6;
+    background: #EFF6FF;
+  }
 
   .cropper-container-box { width: 100%; height: 320px; background: #0F172A; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
   .lib-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid rgba(226, 232, 240, 0.9); background: white; border-radius: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 
-  /* PDF 渲染專用暫存區 (794px = A4 寬度) */
+  /* PDF 渲染專用暫存區 */
   #pdfStagingOverlay {
     display: none;
     position: fixed;
@@ -1065,24 +1179,16 @@
 
   /* 手機 / 窄螢幕 RWD */
   @media (max-width: 768px) {
-    .game-container {
-      flex-direction: column;
-    }
+    .game-container { flex-direction: column; }
     .left-panel {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0;
       height: 44%;
     }
-    .resizer-handle {
-      display: none !important;
-    }
-    .right-panel {
-      height: 56%;
-    }
-    .gate-actions {
-      grid-template-columns: 1fr;
-    }
+    .resizer-handle { display: none !important; }
+    .right-panel { height: 56%; }
+    .gate-actions { grid-template-columns: 1fr; }
     .vocab-cards-grid {
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 12px;
@@ -1267,7 +1373,7 @@
     <div class="review-cards-row" id="reviewCardsArea"></div>
     <div class="review-nav-bar">
       <button type="button" class="btn btn-outline" id="btnReviewPrev" style="height:32px; padding:0 14px; font-size:0.85rem;" onclick="navigateReview(-1)">◀ 上一頁</button>
-      <div class="review-page-indicator" id="reviewPageIndicator">第 1 / 1 頁</div>
+      <div class="review-page-indicator" id="reviewPageIndicator">1 / 1</div>
       <button type="button" class="btn btn-primary" id="btnReviewSpeak" style="height:34px; padding:0 18px; font-size:0.9rem; border-radius:18px;" onclick="speakReviewSentence()">🔊 朗讀整句</button>
       <button type="button" class="btn btn-success" id="btnReviewNext" style="height:32px; padding:0 14px; font-size:0.85rem;" onclick="navigateReview(1)">下一頁 ▶</button>
     </div>
@@ -1303,7 +1409,7 @@
 
 <!-- 製作/編輯彈窗 -->
 <div class="modal-overlay" id="editModal">
-  <div class="modal-box" style="max-width: 880px;">
+  <div class="modal-box" id="editModalBox" style="max-width: 900px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
       <div class="modal-title" style="margin:0;" id="editModalTitle">✏️ 製作配對練習</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1330,10 +1436,10 @@
           </select>
         </label>
         <div style="display:flex; align-items:center; gap:4px; font-size:0.82rem; font-weight:700; color:#334155;">
-          <span id="lblBulkAddPrefix">增加題目 -</span>
+          <span>增加題目 -</span>
           <input type="number" id="bulkAddCountInput" value="1" min="1" max="30" style="width:46px; padding:2px 4px; text-align:center; border:1px solid #CBD5E1; border-radius:6px; font-weight:bold;">
-          <span id="lblBulkAddSuffix">題</span>
-          <button type="button" class="btn btn-primary mini-btn" id="btnBulkAddQuestions" onclick="addBulkQuestions()">➕ 增加</button>
+          <span>題</span>
+          <button type="button" class="btn btn-primary mini-btn" onclick="addBulkQuestions()">➕ 增加</button>
         </div>
       </div>
     </div>
@@ -1341,9 +1447,87 @@
     <div id="questionsEditList"></div>
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-      <button type="button" class="btn btn-outline" id="btnEditCancel" onclick="closeEditModal()">取消</button>
-      <button type="button" class="btn btn-success" id="btnEditSave" onclick="initiateSaveLesson()">儲存並開始練習</button>
+      <button type="button" class="btn btn-outline" onclick="closeEditModal()">取消</button>
+      <button type="button" class="btn btn-success" onclick="initiateSaveLesson()">儲存並開始練習</button>
     </div>
+  </div>
+</div>
+
+<!-- ♻️ 圖卡素材重用盤 Modal -->
+<div class="modal-overlay" id="assetPaletteModal" style="z-index: 1260;">
+  <div class="modal-box" style="max-width: 820px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div class="modal-title" style="margin:0;" id="assetPaletteTitle">♻️ 從現有圖卡素材選取</div>
+      <button type="button" class="btn btn-outline mini-btn" onclick="closeAssetPalette()">✕ 關閉</button>
+    </div>
+
+    <!-- 篩選與搜尋列 -->
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+      <select id="assetScopeSelect" class="conn-select" onchange="renderAssetPaletteGrid()">
+        <option value="current">📁 僅限本練習用過的圖卡</option>
+        <option value="library">📚 全部練習庫曾用過的圖卡</option>
+      </select>
+      <select id="assetRoleSelect" class="conn-select" onchange="renderAssetPaletteGrid()">
+        <option value="all">全部角色 (情境+答案)</option>
+        <option value="prompt">🟦 只看情境卡</option>
+        <option value="choice">🟧 只看答案卡</option>
+      </select>
+      <input type="text" id="assetSearchInput" placeholder="🔍 搜尋文字或連接詞..." style="flex:1; min-width:140px; padding:4px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:12.5px;" oninput="renderAssetPaletteGrid()">
+    </div>
+
+    <!-- 情境模式選項 -->
+    <div id="assetPromptModeBar" style="display:none; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:7px 10px; margin-bottom:10px; font-size:12px; color:#1E3A8A;">
+      <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
+        <input type="checkbox" id="assetIncludeQuestionCheck" checked>
+        若選取來源為「情境卡」，一併帶入原本的「提問句」與「過關回饋」（帶入後仍可自由修改）
+      </label>
+    </div>
+
+    <div class="asset-grid" id="assetPaletteGrid"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px; border-top:1px solid #E2E8F0; padding-top:10px;">
+      <div id="assetChoiceModeHint" style="font-size:12px; color:#64748B;">點擊圖卡可多選勾選；帶入後為獨立複本，修改不會影響原題。</div>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button type="button" class="btn btn-outline" onclick="closeAssetPalette()">取消</button>
+        <button type="button" class="btn btn-success" id="assetConfirmInsertBtn" style="display:none;" onclick="confirmInsertSelectedAssets()">➕ 加入已選的 0 張圖卡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ↗️ 單張選項卡複製到其他題 Modal -->
+<div class="modal-overlay" id="sendChoiceModal" style="z-index: 1260;">
+  <div class="modal-box" style="max-width: 480px;">
+    <div class="modal-title">↗️ 複製此選項卡到其他題目</div>
+    <div id="sendChoicePreview" style="display:flex; align-items:center; gap:10px; background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:8px 10px; margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <b style="font-size:0.9rem;">請勾選要加入的目標題目：</b>
+      <button type="button" class="btn btn-outline mini-btn" onclick="toggleSelectAllTargetQuestions()">全選 / 取消</button>
+    </div>
+    <div id="sendChoiceTargetList" style="max-height:240px; overflow-y:auto; margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="closeSendChoiceModal()">取消</button>
+      <button type="button" class="btn btn-primary" id="btnSendToNewQuestion" onclick="duplicateAndSendToNewQuestion()">➕ 新增一題並貼入</button>
+      <button type="button" class="btn btn-success" id="btnConfirmSendChoice" onclick="confirmSendChoiceToTargets()">✅ 確認複製加入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🕒 曾用提問句 / 回饋話語選擇器 Modal -->
+<div class="modal-overlay" id="sentencePickerModal" style="z-index: 1260;">
+  <div class="modal-box" style="max-width: 580px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div class="modal-title" style="margin:0;" id="sentencePickerTitle">🕒 選擇曾輸入過的句子</div>
+      <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('sentencePickerModal').style.display='none'">✕ 關閉</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <select id="sentenceScopeSelect" class="conn-select" onchange="renderSentencePickerList()">
+        <option value="current">📁 僅限本練習</option>
+        <option value="library">📚 全部練習庫</option>
+      </select>
+      <input type="text" id="sentenceSearchInput" placeholder="🔍 搜尋句子..." style="flex:1; padding:4px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:12.5px;" oninput="renderSentencePickerList()">
+    </div>
+    <div id="sentencePickerList" style="max-height:48vh; overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -1351,8 +1535,8 @@
 <div class="modal-overlay" id="saveConflictModal" style="z-index: 1250;">
   <div class="modal-box" style="max-width: 440px; text-align: center;">
     <div style="font-size: 2.2rem; margin-bottom: 6px;">💾</div>
-    <div class="modal-title" id="saveConflictTitle">儲存方式選擇</div>
-    <p style="font-size: 0.92rem; color: #475569; margin-bottom: 18px;" id="saveConflictDesc">您正在編輯已存在的練習，請問要覆蓋原檔還是另存新檔？</p>
+    <div class="modal-title">儲存方式選擇</div>
+    <p style="font-size: 0.92rem; color: #475569; margin-bottom: 18px;">您正在編輯已存在的練習，請問要覆蓋原檔還是另存新檔？</p>
     <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
       <button type="button" class="btn btn-primary" onclick="confirmSaveLesson('overwrite')">💾 覆蓋原檔</button>
       <button type="button" class="btn btn-success" onclick="confirmSaveLesson('new')">➕ 另存新檔</button>
@@ -1363,16 +1547,17 @@
 
 <!-- 表格快速批次匯入 Modal -->
 <div class="modal-overlay" id="batchImportModal" style="z-index: 1250;">
-  <div class="modal-box" style="max-width: 720px;">
+  <div class="modal-box" style="max-width: 740px;">
     <div class="modal-title">📊 表格快速批次匯入（支援 Excel / Google Sheets 直接複製貼上）</div>
     <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:10px 12px; font-size:0.82rem; color:#1E3A8A; margin-bottom:10px; line-height:1.5;">
-      <b>欄位順序（以 Tab 鍵分隔，直接從 Excel 選取多列複製貼上即可）：</b><br>
+      <b>欄位順序（以 Tab 鍵分隔，直接從 Excel / Google Sheets 選取多列複製貼上即可）：</b><br>
       <code>情境名稱</code> ➔ <code>情境連接詞</code> ➔ <code>提問句</code> ➔ <code>正確答案(多個用 / 分隔)</code> ➔ <code>正確連接詞</code> ➔ <code>干擾選項(多個用 / 分隔)</code> ➔ <code>干擾連接詞</code> ➔ <code>過關回饋(選填)</code>
-      <div style="margin-top:6px;">
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline mini-btn" onclick="fillBatchImportExample()">📋 填入範例格式</button>
+        <button type="button" class="btn btn-primary mini-btn" onclick="downloadExcelCsvTemplate()">📥 下載 Google Sheet / Excel 範本 (.csv)</button>
       </div>
     </div>
-    <textarea id="batchImportTextarea" rows="8" placeholder="請在此按 Ctrl+V 貼上 Excel 表格內容..." style="width:100%; padding:10px; border:1.5px solid #CBD5E1; border-radius:10px; font-size:0.85rem; font-family: monospace;"></textarea>
+    <textarea id="batchImportTextarea" rows="8" placeholder="請在此按 Ctrl+V 貼上 Excel 或 Google Sheets 表格內容..." style="width:100%; padding:10px; border:1.5px solid #CBD5E1; border-radius:10px; font-size:0.85rem; font-family: monospace;"></textarea>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
       <label style="font-size:0.85rem; font-weight:700; display:flex; align-items:center; gap:6px;">
         <input type="checkbox" id="batchReplaceCheck"> 取代目前編輯中的所有題目（不勾選則附加在後方）
@@ -1385,7 +1570,7 @@
   </div>
 </div>
 
-<!-- 剪貼簿貼上圖片備援彈窗 (針對 file:// 或未授權 Clipboard API) -->
+<!-- 剪貼簿貼上圖片備援彈窗 -->
 <div class="modal-overlay" id="pasteCatcherModal" style="z-index: 1300;">
   <div class="modal-box" style="max-width: 420px; text-align: center;">
     <div class="modal-title">📋 貼上剪貼簿圖片</div>
@@ -1401,11 +1586,11 @@
   </div>
 </div>
 
-<!-- 練習庫 Modal (支援多選混合挑戰) -->
+<!-- 練習庫 Modal -->
 <div class="modal-overlay" id="libModal">
   <div class="modal-box" style="max-width: 720px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap:wrap; gap:8px;">
-      <div class="modal-title" style="margin: 0;" id="libModalTitle">📚 我的練習庫</div>
+      <div class="modal-title" style="margin: 0;">📚 我的練習庫</div>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <select id="mixOrderSelect" class="conn-select" title="混合練習順序">
           <option value="sequential">📋 依勾選順序混合</option>
@@ -1425,7 +1610,7 @@
 <!-- 匯入教材 Modal -->
 <div class="modal-overlay" id="importModal">
   <div class="modal-box" style="max-width: 560px;">
-    <div class="modal-title" id="importModalTitle">📥 匯入教材</div>
+    <div class="modal-title">📥 匯入教材</div>
     <div style="border: 2px dashed #3B82F6; background: #EFF6FF; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 12px;">
       <b>📷 方式 1：相機掃描 QR Code</b>
       <div style="margin-top: 8px;">
@@ -1502,7 +1687,7 @@
   let timerInterval = null;
   let timerRemainingSeconds = 60;
 
-  // 編輯器 & 裁切 & 剪貼簿
+  // 編輯器 & 重用系統狀態
   let editingQuestions = [];
   let editingQuestionOrder = 'sequential';
   let editingSourceLessonId = null;
@@ -1511,6 +1696,20 @@
   let rawSourceImageBase64 = null;
   let pasteCatcherTargetCallback = null;
   let html5QrScanner = null;
+
+  // 圖卡素材重用盤狀態
+  let assetPaletteMode = 'choice'; // 'prompt' | 'choice'
+  let assetTargetQIdx = 0;
+  let currentAssetList = [];
+  let selectedAssetKeys = new Set();
+
+  // 單張卡傳送狀態
+  let sendSourceQIdx = 0;
+  let sendSourceCIdx = 0;
+
+  // 曾用句子選擇器狀態
+  let sentencePickerField = 'question'; // 'question' | 'feedback'
+  let sentencePickerQIdx = 0;
 
   // 儲存空間 (IndexedDB + 同步記憶體快取)
   const DB_NAME = 'MatchingPracticeDB';
@@ -1754,7 +1953,7 @@
     document.getElementById('zoomCloseBtn').innerText = t('close');
   }
 
-  // ==================== 工具函式（HTML跳脫 & 正規化） ====================
+  // ==================== 工具函式 ====================
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -1763,14 +1962,8 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-
-  function escapeAttr(str) {
-    return escapeHtml(str);
-  }
-
-  function uid(prefix = 'id') {
-    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  }
+  function escapeAttr(str) { return escapeHtml(str); }
+  function uid(prefix = 'id') { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
 
   function normalizeLesson(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -1808,7 +2001,6 @@
     };
   }
 
-  // 純文字 / 圖片視覺渲染（絕不留空）
   function renderCardVisualHtml(cardData, variant = 'choice') {
     const imgSrc = (cardData && cardData.img) ? cardData.img.trim() : '';
     const text = (cardData && cardData.text) ? cardData.text : '';
@@ -1832,9 +2024,7 @@
         };
         req.onsuccess = (e) => resolve(e.target.result);
         req.onerror = () => resolve(null);
-      } catch (e) {
-        resolve(null);
-      }
+      } catch (e) { resolve(null); }
     });
   }
 
@@ -1846,8 +2036,7 @@
       loaded = await new Promise((resolve) => {
         try {
           const tx = dbInstance.transaction(DB_STORE, 'readonly');
-          const store = tx.objectStore(DB_STORE);
-          const getReq = store.get('library');
+          const getReq = tx.objectStore(DB_STORE).get('library');
           getReq.onsuccess = () => resolve(getReq.result ? getReq.result.data : null);
           getReq.onerror = () => resolve(null);
         } catch (e) { resolve(null); }
@@ -1855,7 +2044,6 @@
     }
 
     if (!Array.isArray(loaded)) {
-      // 遷移舊版 localStorage 資料
       const rawLS = localStorage.getItem('matching_app_library');
       if (rawLS) {
         try {
@@ -1869,9 +2057,7 @@
       ? loaded.map(normalizeLesson).filter(l => l && l.questions.length > 0)
       : [];
 
-    if (memoryLibrary.length > 0 && dbInstance) {
-      persistLibraryToDB(memoryLibrary);
-    }
+    if (memoryLibrary.length > 0 && dbInstance) persistLibraryToDB(memoryLibrary);
   }
 
   function persistLibraryToDB(lib) {
@@ -1879,21 +2065,12 @@
       try {
         const tx = dbInstance.transaction(DB_STORE, 'readwrite');
         tx.objectStore(DB_STORE).put({ key: 'library', data: lib });
-      } catch (e) {
-        console.warn('IndexedDB write failed:', e);
-      }
+      } catch (e) {}
     }
-    try {
-      localStorage.setItem('matching_app_library', JSON.stringify(lib));
-    } catch (e) {
-      // 當包含大量高畫質圖片超過 localStorage 5MB 時，仍可完整保存在 IndexedDB 中
-    }
+    try { localStorage.setItem('matching_app_library', JSON.stringify(lib)); } catch (e) {}
   }
 
-  function getLibrary() {
-    return memoryLibrary;
-  }
-
+  function getLibrary() { return memoryLibrary; }
   function saveLibrary(lib) {
     memoryLibrary = lib.map(normalizeLesson).filter(l => l && l.questions.length > 0);
     persistLibraryToDB(memoryLibrary);
@@ -1902,11 +2079,8 @@
   // ==================== 音效與 TTS 語音引擎 ====================
   let audioCtx = null;
   let cachedVoices = [];
-
   function refreshVoices() {
-    if ('speechSynthesis' in window) {
-      cachedVoices = window.speechSynthesis.getVoices() || [];
-    }
+    if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
   }
   if ('speechSynthesis' in window) {
     refreshVoices();
@@ -1916,22 +2090,18 @@
   function pickBestVoice(lang) {
     if (cachedVoices.length === 0) refreshVoices();
     if (cachedVoices.length === 0) return null;
-
     if (lang === 'yue') {
       return cachedVoices.find(v => /zh[-_]HK|yue/i.test(v.lang) && /sinji|tracy|hiumaan|hiugaai|wanlung|cantonese/i.test(v.name))
         || cachedVoices.find(v => /zh[-_]HK|yue/i.test(v.lang))
-        || cachedVoices.find(v => /cantonese|香港|粵語/i.test(v.name))
-        || null;
+        || cachedVoices.find(v => /cantonese|香港|粵語/i.test(v.name)) || null;
     }
     if (lang === 'cmn') {
       return cachedVoices.find(v => /zh[-_]CN/i.test(v.lang) && /tingting|xiaoxiao|yunxi|google/i.test(v.name))
-        || cachedVoices.find(v => /zh[-_]CN|zh[-_]TW/i.test(v.lang))
-        || null;
+        || cachedVoices.find(v => /zh[-_]CN|zh[-_]TW/i.test(v.lang)) || null;
     }
     if (lang === 'en') {
       return cachedVoices.find(v => /en[-_]US|en[-_]GB/i.test(v.lang) && /samantha|daniel|google|alex|karen/i.test(v.name))
-        || cachedVoices.find(v => /^en/i.test(v.lang))
-        || null;
+        || cachedVoices.find(v => /^en/i.test(v.lang)) || null;
     }
     return null;
   }
@@ -1948,9 +2118,7 @@
     try {
       const ctx = getAudioContext();
       if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(450, now);
       osc.frequency.exponentialRampToValueAtTime(750, now + 0.07);
@@ -1967,9 +2135,7 @@
       const ctx = getAudioContext();
       if (!ctx) return;
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const now = ctx.currentTime + i * 0.08;
+        const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime + i * 0.08;
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.32, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
@@ -1983,9 +2149,7 @@
     try {
       const ctx = getAudioContext();
       if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(180, now);
       osc.frequency.linearRampToValueAtTime(130, now + 0.15);
@@ -2005,7 +2169,6 @@
     try {
       const wasActive = window.speechSynthesis.speaking || window.speechSynthesis.pending;
       if (wasActive) window.speechSynthesis.cancel();
-
       const runSpeak = () => {
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = currentLang === 'en' ? 'en-US' : (currentLang === 'cmn' ? 'zh-CN' : 'zh-HK');
@@ -2013,23 +2176,13 @@
         if (voice) u.voice = voice;
         u.pitch = 1.08;
         u.rate = currentLang === 'en' ? 0.92 : 0.95;
-        if (callback) {
-          u.onend = callback;
-          u.onerror = callback;
-        }
+        if (callback) { u.onend = callback; u.onerror = callback; }
         window.__activeUtterance = u;
         window.speechSynthesis.speak(u);
       };
-
-      // Chrome/Safari 在 cancel() 後立刻 speak() 容易靜音，延遲 45ms 確保發聲
-      if (wasActive) {
-        setTimeout(runSpeak, 45);
-      } else {
-        runSpeak();
-      }
-    } catch (e) {
-      if (callback) callback();
-    }
+      if (wasActive) setTimeout(runSpeak, 45);
+      else runSpeak();
+    } catch (e) { if (callback) callback(); }
   }
 
   // ==================== 內建範例教材 ====================
@@ -2109,7 +2262,6 @@
     document.getElementById('currentLessonTitle').innerText = t('notLoaded');
   }
 
-  // 載入練習 -> 先彈出課前門檻選擇 (溫習詞彙 vs 直接開始配對)
   function loadLesson(lesson, skipGate = false) {
     const normalized = normalizeLesson(lesson);
     if (!normalized || normalized.questions.length === 0) {
@@ -2120,12 +2272,8 @@
     document.body.classList.remove('showing-guide-screen');
     document.getElementById('emptyGuideScreen').style.display = 'none';
     document.getElementById('currentLessonTitle').innerText = `${currentLesson.title} (${currentLesson.questions.length} ${t('qUnit')})`;
-
-    if (skipGate) {
-      startPairingMode();
-    } else {
-      openEntryGate();
-    }
+    if (skipGate) startPairingMode();
+    else openEntryGate();
   }
 
   function openEntryGate() {
@@ -2138,16 +2286,12 @@
 
   function cancelEntryGate() {
     document.getElementById('entryGateModal').style.display = 'none';
-    if (runtimeQuestions.length === 0) {
-      showEmptyGuide();
-    }
+    if (runtimeQuestions.length === 0) showEmptyGuide();
   }
-
   function enterVocabFromGate() {
     document.getElementById('entryGateModal').style.display = 'none';
     openVocabReview();
   }
-
   function enterMatchingFromGate() {
     document.getElementById('entryGateModal').style.display = 'none';
     startPairingMode();
@@ -2155,11 +2299,9 @@
 
   function startPairingMode() {
     if (!currentLesson || currentLesson.questions.length === 0) return;
-    if (currentLesson.questionOrder === 'random') {
-      runtimeQuestions = [...currentLesson.questions].sort(() => Math.random() - 0.5);
-    } else {
-      runtimeQuestions = [...currentLesson.questions];
-    }
+    runtimeQuestions = currentLesson.questionOrder === 'random'
+      ? [...currentLesson.questions].sort(() => Math.random() - 0.5)
+      : [...currentLesson.questions];
     currentQuestionIndex = 0;
     renderCurrentQuestion();
     startTimerIfEnabled();
@@ -2172,31 +2314,20 @@
 
   function exitCurrentLesson() {
     if (!currentLesson) return;
-    if (confirm('確定要離開目前練習嗎？')) {
-      showEmptyGuide();
-    }
+    if (confirm('確定要離開目前練習嗎？')) showEmptyGuide();
   }
 
-  // ==================== 溫習詞彙模式 (抽認卡) ====================
+  // ==================== 溫習詞彙模式 ====================
   function buildVocabList(lesson) {
     const list = [];
     if (!lesson || !Array.isArray(lesson.questions)) return list;
-
     lesson.questions.forEach((q) => {
       if (q.prompt && q.prompt.includeInVocab !== false && q.prompt.text) {
-        list.push({
-          text: q.prompt.text,
-          img: q.prompt.img || '',
-          type: 'prompt'
-        });
+        list.push({ text: q.prompt.text, img: q.prompt.img || '', type: 'prompt' });
       }
       (q.choices || []).forEach((c) => {
         if (!c.hidden && c.includeInVocab !== false && c.text) {
-          list.push({
-            text: c.text,
-            img: c.img || '',
-            type: 'choice'
-          });
+          list.push({ text: c.text, img: c.img || '', type: 'choice' });
         }
       });
     });
@@ -2219,7 +2350,6 @@
   function renderVocabGrid() {
     const grid = document.getElementById('vocabCardsGrid');
     grid.innerHTML = '';
-
     vocabList.forEach((item, idx) => {
       const card = document.createElement('div');
       card.className = 'vocab-card' + (reviewedVocabIndices.has(idx) ? ' reviewed' : '');
@@ -2235,7 +2365,6 @@
         media.appendChild(badge);
       }
 
-      // 只保留單一朗讀按鈕（移除冗餘放大按鈕）
       const audioBtn = document.createElement('button');
       audioBtn.type = 'button';
       audioBtn.className = 'vocab-audio-btn';
@@ -2255,16 +2384,12 @@
 
       card.appendChild(media);
       card.appendChild(label);
-
-      // 點擊圖卡本身即進入大抽認卡模式
       card.addEventListener('click', () => {
         playPickSound();
         openFlashcardAt(idx);
       });
-
       grid.appendChild(card);
     });
-
     updateVocabProgressBadge();
   }
 
@@ -2276,7 +2401,6 @@
     reviewedVocabIndices.add(idx);
     updateVocabProgressBadge();
     if (rerender) renderVocabGrid();
-
     if (!vocabDonePrompted && reviewedVocabIndices.size === vocabList.length && vocabList.length > 0) {
       vocabDonePrompted = true;
       setTimeout(() => {
@@ -2299,21 +2423,14 @@
   function renderFlashcardModal() {
     const item = vocabList[currentFlashcardIndex];
     if (!item) return;
-
     document.getElementById('flashcardIndexLabel').innerText = `${currentFlashcardIndex + 1} / ${vocabList.length}`;
     document.getElementById('flashcardMediaBox').innerHTML = renderCardVisualHtml(item, 'flashcard');
     document.getElementById('flashcardWordLabel').innerText = item.text;
-
     const prevBtn = document.getElementById('flashcardPrevBtn');
     prevBtn.disabled = currentFlashcardIndex === 0;
     prevBtn.style.opacity = currentFlashcardIndex === 0 ? '0.45' : '1';
-
-    const nextBtn = document.getElementById('flashcardNextBtn');
-    if (currentFlashcardIndex === vocabList.length - 1) {
-      nextBtn.innerText = '✓ 完成';
-    } else {
-      nextBtn.innerText = t('nextCard');
-    }
+    document.getElementById('flashcardNextBtn').innerText =
+      currentFlashcardIndex === vocabList.length - 1 ? '✓ 完成' : t('nextCard');
   }
 
   function speakCurrentFlashcard() {
@@ -2353,9 +2470,7 @@
   function leaveVocabReview() {
     document.getElementById('vocabReviewOverlay').style.display = 'none';
     document.getElementById('flashcardModal').style.display = 'none';
-    if (runtimeQuestions.length === 0) {
-      openEntryGate();
-    }
+    if (runtimeQuestions.length === 0) openEntryGate();
   }
 
   // ==================== 配對練習核心邏輯 ====================
@@ -2371,9 +2486,7 @@
     if (!bubble) return;
     bubble.innerText = isConnectivesVisible ? t('hideConnTip') : t('showConnTip');
     bubble.classList.add('show');
-    connectiveTipTimer = setTimeout(() => {
-      bubble.classList.remove('show');
-    }, 2500);
+    connectiveTipTimer = setTimeout(() => bubble.classList.remove('show'), 2500);
   }
 
   function toggleConnectivesVisibility() {
@@ -2381,7 +2494,6 @@
     isConnectivesVisible = !isConnectivesVisible;
     isCueModeActive = false;
     const btn = document.getElementById('toggleConnectivesBtn');
-
     if (isConnectivesVisible) {
       btn.classList.add('active');
       btn.classList.remove('lit');
@@ -2396,10 +2508,8 @@
     playPickSound();
     const q = runtimeQuestions[currentQuestionIndex];
     if (!q) return;
-
     isCueModeActive = !isCueModeActive;
     refreshCurrentDisplayConnectives();
-
     if (isCueModeActive) {
       const pInitial = (q.prompt.connective || '').trim().charAt(0);
       const firstCorrect = (q.choices || []).find(c => !c.hidden && c.isCorrect);
@@ -2414,7 +2524,6 @@
   function refreshCurrentDisplayConnectives() {
     const q = runtimeQuestions[currentQuestionIndex];
     if (!q) return;
-
     const pHeader = document.querySelector('#promptCardArea .card-connective-header');
     if (pHeader) {
       const pConn = (q.prompt.connective || '').trim();
@@ -2432,12 +2541,10 @@
     }
 
     document.querySelectorAll('#choicesGrid .card-item').forEach(cardEl => {
-      const choiceId = cardEl.dataset.id;
-      const choice = (q.choices || []).find(c => c.id === choiceId);
+      const choice = (q.choices || []).find(c => c.id === cardEl.dataset.id);
       if (!choice) return;
       const cHeader = cardEl.querySelector('.card-connective-header');
       if (!cHeader) return;
-
       const cConn = (choice.connective || '').trim();
       const isSelectedCorrect = foundCorrectChoiceIds.has(choice.id);
 
@@ -2484,7 +2591,6 @@
     fbBanner.style.display = 'none';
     fbBanner.innerText = '';
 
-    // 底部控制按鈕
     document.getElementById('btnPrevQuestion').style.display = currentQuestionIndex > 0 ? 'inline-flex' : 'none';
     document.getElementById('btnRetryQuestion').style.display = 'inline-flex';
     document.getElementById('btnCoherentDisplay').style.display = 'none';
@@ -2492,7 +2598,6 @@
     const nextBtn = document.getElementById('btnNextQuestion');
     nextBtn.innerText = currentQuestionIndex === runtimeQuestions.length - 1 ? t('finishBtn') : t('nextQ');
 
-    // 過濾掉隱藏選項
     const visibleChoices = (q.choices || []).filter(c => !c.hidden);
     const hasVisibleCorrect = visibleChoices.some(c => c.isCorrect);
     nextBtn.style.display = hasVisibleCorrect ? 'none' : 'inline-flex';
@@ -2503,13 +2608,9 @@
 
     const choicesGrid = document.getElementById('choicesGrid');
     choicesGrid.innerHTML = '';
-    displayChoices.forEach(choice => {
-      choicesGrid.appendChild(createCardElement(choice, false));
-    });
+    displayChoices.forEach(choice => choicesGrid.appendChild(createCardElement(choice, false)));
 
-    setTimeout(() => {
-      speakPromptQuestion();
-    }, 260);
+    setTimeout(() => speakPromptQuestion(), 260);
   }
 
   function speakPromptQuestion() {
@@ -2560,14 +2661,12 @@
         handleChoiceClick(cardData, el);
       });
     }
-
     return el;
   }
 
   function handleChoiceClick(choice, cardEl) {
     const q = runtimeQuestions[currentQuestionIndex];
-    const visibleCorrects = (q.choices || []).filter(c => !c.hidden && c.isCorrect);
-    const totalCorrect = visibleCorrects.length;
+    const totalCorrect = (q.choices || []).filter(c => !c.hidden && c.isCorrect).length;
 
     if (choice.isCorrect) {
       playSuccessChime();
@@ -2593,12 +2692,9 @@
         try { confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } }); } catch (e) {}
 
         document.querySelectorAll('#choicesGrid .card-item').forEach(c => {
-          if (!foundCorrectChoiceIds.has(c.dataset.id)) {
-            c.classList.add('card-dimmed');
-          }
+          if (!foundCorrectChoiceIds.has(c.dataset.id)) c.classList.add('card-dimmed');
         });
 
-        // 顯示連接詞切換按鈕（尚未開啟連接詞，點擊後會正式顯示）
         const connBtn = document.getElementById('toggleConnectivesBtn');
         connBtn.style.display = 'inline-flex';
         connBtn.classList.add('lit');
@@ -2622,9 +2718,7 @@
       playErrorBuzz();
       cardEl.classList.add('card-shake-error');
       speakText(t('wrongSpeak'));
-      setTimeout(() => {
-        cardEl.classList.remove('card-shake-error');
-      }, 500);
+      setTimeout(() => cardEl.classList.remove('card-shake-error'), 500);
     }
   }
 
@@ -2662,9 +2756,7 @@
       if (!q) return;
       const correctChoices = (q.choices || []).filter(c => !c.hidden && c.isCorrect);
       if (correctChoices.length > 0) {
-        correctChoices.forEach(choice => {
-          reviewPagesList.push({ prompt: q.prompt, choice, questionIndex: qIdx });
-        });
+        correctChoices.forEach(choice => reviewPagesList.push({ prompt: q.prompt, choice, questionIndex: qIdx }));
       } else {
         const fallback = (q.choices || []).find(c => !c.hidden) || { text: '', connective: '', img: '' };
         reviewPagesList.push({ prompt: q.prompt, choice: fallback, questionIndex: qIdx });
@@ -2689,9 +2781,7 @@
     document.getElementById('reviewModal').style.display = 'flex';
   }
 
-  function closeReviewMode() {
-    document.getElementById('reviewModal').style.display = 'none';
-  }
+  function closeReviewMode() { document.getElementById('reviewModal').style.display = 'none'; }
 
   function navigateReview(delta) {
     playPickSound();
@@ -2713,7 +2803,6 @@
     if (!pageData) return;
 
     document.getElementById('reviewPageIndicator').innerText = `${reviewCurrentPageIndex + 1} / ${totalPages}`;
-
     const prevBtn = document.getElementById('btnReviewPrev');
     const nextBtn = document.getElementById('btnReviewNext');
     prevBtn.disabled = reviewCurrentPageIndex === 0;
@@ -2777,7 +2866,6 @@
     stopTimer();
     playSuccessChime();
     try { confetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } }); } catch (e) {}
-
     const title = currentLesson ? currentLesson.title : '配對練習';
     document.getElementById('certBodyText').innerHTML = `
       <span style="color:#2563EB; font-size: 1.2rem;">${escapeHtml(title)}</span><br>
@@ -2787,25 +2875,18 @@
     speakText(t('certSpeak'));
   }
 
-  function closeCertificateModal() {
-    document.getElementById('certificateModal').style.display = 'none';
-  }
+  function closeCertificateModal() { document.getElementById('certificateModal').style.display = 'none'; }
 
   // ==================== 縮放 / 版面調整 / 計時器 / 全螢幕 ====================
   function initCornerResizerGlobal() {
     const savedW = localStorage.getItem('matching_card_custom_width');
     if (savedW) document.documentElement.style.setProperty('--card-custom-width', `${parseInt(savedW)}px`);
-
-    let activeResizer = null;
-    let startX = 0;
-    let startWidth = 0;
-    let isPromptDrag = false;
+    let activeResizer = null, startX = 0, startWidth = 0, isPromptDrag = false;
 
     window.addEventListener('pointerdown', (e) => {
       const resizer = e.target.closest('.card-corner-resizer');
       if (!resizer) return;
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       activeResizer = resizer;
       document.body.classList.add('card-resizing-active');
       resizer.classList.add('active');
@@ -2861,10 +2942,7 @@
       localStorage.setItem('matching_left_panel_w', w);
     });
     window.addEventListener('mouseup', () => {
-      if (isResizing) {
-        isResizing = false;
-        document.body.classList.remove('resizing-active');
-      }
+      if (isResizing) { isResizing = false; document.body.classList.remove('resizing-active'); }
     });
     handle.addEventListener('dblclick', () => {
       document.documentElement.style.setProperty('--left-panel-width', '45%');
@@ -2887,9 +2965,7 @@
     document.getElementById('zoomText').innerText = cardData.text || '';
     document.getElementById('zoomModal').style.display = 'flex';
   }
-  function speakCurrentZoomText() {
-    speakText(document.getElementById('zoomText').innerText);
-  }
+  function speakCurrentZoomText() { speakText(document.getElementById('zoomText').innerText); }
 
   function toggleTimerSettings() {
     const enabled = document.getElementById('timerEnableCheck').checked;
@@ -2941,13 +3017,9 @@
   }
 
   function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
-    }
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
   }
-
   function initFullscreenListener() {
     document.addEventListener('fullscreenchange', () => {
       document.getElementById('fullscreenBtn').classList.toggle('active', !!document.fullscreenElement);
@@ -2976,9 +3048,7 @@
     document.getElementById('editModal').style.display = 'flex';
   }
 
-  function closeEditModal() {
-    document.getElementById('editModal').style.display = 'none';
-  }
+  function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
 
   function createEmptyQuestion(indexNumber) {
     return {
@@ -3049,6 +3119,9 @@
   }
 
   function renderQuestionsEditList() {
+    const modalBox = document.getElementById('editModalBox');
+    const prevScroll = modalBox ? modalBox.scrollTop : 0;
+
     const container = document.getElementById('questionsEditList');
     document.getElementById('qCountBadge').innerText = editingQuestions.length;
     container.innerHTML = '';
@@ -3063,7 +3136,6 @@
       const pPresetConns = ['', '因為', '如果', '雖然'];
       const pIsCustom = pConn !== '' && !pPresetConns.includes(pConn);
 
-      // 建立次序選項下拉選單
       let orderOptionsHtml = '';
       for (let pos = 0; pos < totalQs; pos++) {
         orderOptionsHtml += `<option value="${pos}" ${pos === qIdx ? 'selected' : ''}>第 ${pos + 1} 題</option>`;
@@ -3087,8 +3159,11 @@
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px; margin-bottom:8px;">
-          <input type="text" class="paste-track-prompt-text" data-qidx="${qIdx}" value="${escapeAttr(q.prompt.text)}" placeholder="情境名稱 (如: 覺得口渴)" style="padding:5px 8px; font-size:12.5px; border:1px solid #CBD5E1; border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.text=this.value">
-          <input type="text" class="paste-track-prompt-q" data-qidx="${qIdx}" value="${escapeAttr(q.prompt.question)}" placeholder="提問句 (如: 點解要飲水？)" style="padding:5px 8px; font-size:12.5px; border:1px solid #CBD5E1; border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.question=this.value">
+          <input type="text" class="paste-track-prompt-text" value="${escapeAttr(q.prompt.text)}" placeholder="情境名稱 (如: 覺得口渴)" style="padding:5px 8px; font-size:12.5px; border:1px solid #CBD5E1; border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.text=this.value">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="text" id="promptQInput_${qIdx}" class="paste-track-prompt-q" value="${escapeAttr(q.prompt.question)}" placeholder="提問句 (如: 點解要飲水？)" style="flex:1; padding:5px 8px; font-size:12.5px; border:1px solid #CBD5E1; border-radius:6px;" oninput="editingQuestions[${qIdx}].prompt.question=this.value">
+            <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的提問句" onclick="openSentencePicker('question', ${qIdx})">🕒</button>
+          </div>
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; font-size:12px;">
@@ -3107,17 +3182,18 @@
             納入溫習詞彙
           </label>
 
-          <div style="display:flex; align-items:center; gap:6px; margin-left:auto;">
+          <div style="display:flex; align-items:center; gap:5px; margin-left:auto; flex-wrap:wrap;">
             ${q.prompt.img ? `<img src="${escapeAttr(q.prompt.img)}" class="edit-thumb-preview" title="情境圖片縮圖">` : ''}
             <button type="button" class="btn btn-outline mini-btn" onclick="selectImgForTarget('prompt', ${qIdx})">📸 設定圖片</button>
             <button type="button" class="btn btn-outline mini-btn" onclick="pasteImgFromClipboard('prompt', ${qIdx})">📋 貼上</button>
+            <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('prompt', ${qIdx})">♻️ 重用圖卡</button>
           </div>
         </div>
 
         <div style="margin-top:10px;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:bold; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
             <span>候選答案卡：</span>
-            <div style="display:flex; align-items:center; gap:6px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <label style="font-size:11.5px; color:#475569; display:flex; align-items:center; gap:3px;">
                 選項次序：
                 <select class="conn-select" style="font-size:11.5px; padding:2px 4px;" onchange="editingQuestions[${qIdx}].shuffleChoices = (this.value === 'random')">
@@ -3125,6 +3201,7 @@
                   <option value="sequential" ${q.shuffleChoices === false ? 'selected' : ''}>📋 依編輯順序</option>
                 </select>
               </label>
+              <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('choice', ${qIdx})">♻️ 重用圖卡</button>
               <button type="button" class="btn btn-outline mini-btn" onclick="addChoiceToQuestion(${qIdx})">➕ 加選項</button>
             </div>
           </div>
@@ -3133,11 +3210,13 @@
 
         <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #CBD5E1;">
           <div style="font-size:11.5px; font-weight:bold; color:#475569; margin-bottom:4px;">💬 答對過關回饋話語（選填，留空代表該題不需回饋）：</div>
-          <input type="text" value="${escapeAttr(q.feedbackText || '')}" placeholder="例：無錯啦！口渴要飲水補充水分，先至健康㗎嘛！" style="width:100%; padding:5px 8px; font-size:12px; border:1px solid #CBD5E1; border-radius:6px;" oninput="editingQuestions[${qIdx}].feedbackText=this.value">
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="text" id="promptFbInput_${qIdx}" value="${escapeAttr(q.feedbackText || '')}" placeholder="例：無錯啦！口渴要飲水補充水分，先至健康㗎嘛！" style="flex:1; padding:5px 8px; font-size:12px; border:1px solid #CBD5E1; border-radius:6px;" oninput="editingQuestions[${qIdx}].feedbackText=this.value">
+            <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的回饋話語" onclick="openSentencePicker('feedback', ${qIdx})">🕒</button>
+          </div>
         </div>
       `;
 
-      // 綁定文字欄位的 Ctrl+V 剪貼簿圖片攔截
       qDiv.querySelectorAll('.paste-track-prompt-text, .paste-track-prompt-q').forEach(inp => {
         inp.addEventListener('paste', (e) => handleInputImagePaste(e, 'prompt', qIdx));
       });
@@ -3175,7 +3254,7 @@
             正確答案
           </label>
 
-          <input type="text" class="paste-track-choice-text" value="${escapeAttr(c.text)}" placeholder="選項名稱 (如: 雨傘)" style="flex:1; min-width:90px; padding:4px 6px; font-size:12px; border:1px solid #CBD5E1; border-radius:4px;" oninput="editingQuestions[${qIdx}].choices[${cIdx}].text=this.value">
+          <input type="text" class="paste-track-choice-text" value="${escapeAttr(c.text)}" placeholder="選項名稱 (如: 雨傘)" style="flex:1; min-width:85px; padding:4px 6px; font-size:12px; border:1px solid #CBD5E1; border-radius:4px;" oninput="editingQuestions[${qIdx}].choices[${cIdx}].text=this.value">
 
           <label style="display:inline-flex; align-items:center; gap:3px; font-size:11.5px; cursor:pointer; color:#1E40AF; font-weight:600;">
             <input type="checkbox" ${c.includeInVocab !== false ? 'checked' : ''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].includeInVocab=this.checked">
@@ -3186,6 +3265,7 @@
             ${c.img ? `<img src="${escapeAttr(c.img)}" class="edit-thumb-preview" style="width:26px; height:26px;" title="選項縮圖">` : ''}
             <button type="button" class="btn btn-outline mini-btn" onclick="selectImgForTarget('choice', ${qIdx}, ${cIdx})">📷 圖片</button>
             <button type="button" class="btn btn-outline mini-btn" onclick="pasteImgFromClipboard('choice', ${qIdx}, ${cIdx})">📋 貼上</button>
+            <button type="button" class="btn btn-reuse mini-btn" title="複製此選項卡到其他題目" onclick="openSendChoiceModal(${qIdx}, ${cIdx})">↗️</button>
           </div>
           <button type="button" style="border:none; background:none; color:#EF4444; font-size:15px; cursor:pointer;" onclick="deleteChoiceFromQuestion(${qIdx}, ${cIdx})">✕</button>
         `;
@@ -3194,6 +3274,8 @@
         cList.appendChild(cRow);
       });
     });
+
+    if (modalBox) modalBox.scrollTop = prevScroll;
   }
 
   function handlePromptConnChange(qIdx, val) {
@@ -3218,13 +3300,362 @@
     }
   }
 
+  // ==================== ♻️ 圖卡素材重用盤 ====================
+  function collectReusableCards(scope = 'current') {
+    const lessonsToScan = [];
+    const curTitle = (document.getElementById('lessonTitleInput').value || '本練習').trim();
+    lessonsToScan.push({ title: curTitle, questions: editingQuestions, isCurrent: true });
+
+    if (scope === 'library') {
+      getLibrary().forEach(libLesson => {
+        if (!editingSourceLessonId || libLesson.id !== editingSourceLessonId) {
+          lessonsToScan.push({ title: libLesson.title, questions: libLesson.questions || [], isCurrent: false });
+        }
+      });
+    }
+
+    const dedupMap = new Map();
+    lessonsToScan.forEach(src => {
+      (src.questions || []).forEach((q, qIdx) => {
+        if (q.prompt && (q.prompt.text || q.prompt.img)) {
+          const key = `prompt|||${q.prompt.text}|||${q.prompt.connective}|||${q.prompt.img}|||${q.prompt.question}`;
+          if (!dedupMap.has(key)) {
+            dedupMap.set(key, {
+              key,
+              role: 'prompt',
+              sourceLabel: src.isCurrent ? `本練習 第${qIdx + 1}題` : `${src.title}`,
+              text: q.prompt.text || '',
+              connective: q.prompt.connective || '',
+              question: q.prompt.question || '',
+              feedbackText: q.feedbackText || '',
+              img: q.prompt.img || '',
+              includeInVocab: q.prompt.includeInVocab !== false,
+              isCorrect: false
+            });
+          }
+        }
+        (q.choices || []).forEach(c => {
+          if (c && (c.text || c.img)) {
+            const key = `choice|||${c.text}|||${c.connective}|||${c.img}`;
+            if (!dedupMap.has(key)) {
+              dedupMap.set(key, {
+                key,
+                role: 'choice',
+                sourceLabel: src.isCurrent ? `本練習 第${qIdx + 1}題` : `${src.title}`,
+                text: c.text || '',
+                connective: c.connective || '',
+                question: '',
+                feedbackText: '',
+                img: c.img || '',
+                includeInVocab: c.includeInVocab !== false,
+                isCorrect: !!c.isCorrect
+              });
+            }
+          }
+        });
+      });
+    });
+
+    return Array.from(dedupMap.values());
+  }
+
+  function openAssetPalette(mode, qIdx) {
+    assetPaletteMode = mode;
+    assetTargetQIdx = qIdx;
+    selectedAssetKeys.clear();
+
+    document.getElementById('assetScopeSelect').value = 'current';
+    document.getElementById('assetRoleSelect').value = 'all';
+    document.getElementById('assetSearchInput').value = '';
+
+    if (mode === 'prompt') {
+      document.getElementById('assetPaletteTitle').innerText = `♻️ 選取圖卡套用至「第 ${qIdx + 1} 題情境」`;
+      document.getElementById('assetPromptModeBar').style.display = 'block';
+      document.getElementById('assetConfirmInsertBtn').style.display = 'none';
+      document.getElementById('assetChoiceModeHint').innerText = '點擊任一張圖卡即直接套用至本題情境（建立獨立複本）。';
+    } else {
+      document.getElementById('assetPaletteTitle').innerText = `♻️ 選取圖卡加入「第 ${qIdx + 1} 題候選答案」`;
+      document.getElementById('assetPromptModeBar').style.display = 'none';
+      document.getElementById('assetConfirmInsertBtn').style.display = 'inline-flex';
+      document.getElementById('assetChoiceModeHint').innerText = '點擊可多選勾選；帶入後為獨立複本，修改不會影響原題。';
+    }
+
+    updateAssetConfirmButton();
+    renderAssetPaletteGrid();
+    document.getElementById('assetPaletteModal').style.display = 'flex';
+  }
+
+  function closeAssetPalette() {
+    document.getElementById('assetPaletteModal').style.display = 'none';
+  }
+
+  function renderAssetPaletteGrid() {
+    const scope = document.getElementById('assetScopeSelect').value;
+    const roleFilter = document.getElementById('assetRoleSelect').value;
+    const keyword = (document.getElementById('assetSearchInput').value || '').trim().toLowerCase();
+
+    const allCards = collectReusableCards(scope);
+    currentAssetList = allCards.filter(item => {
+      if (roleFilter !== 'all' && item.role !== roleFilter) return false;
+      if (keyword) {
+        const hay = `${item.text} ${item.connective} ${item.question} ${item.sourceLabel}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('assetPaletteGrid');
+    grid.innerHTML = '';
+
+    if (currentAssetList.length === 0) {
+      grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:26px; color:#64748B;">目前篩選條件下沒有可重用的圖卡，可切換上方來源為「全部練習庫」試試看！</div>';
+      return;
+    }
+
+    currentAssetList.forEach((asset) => {
+      const card = document.createElement('div');
+      const isSelected = selectedAssetKeys.has(asset.key);
+      card.className = 'asset-card' + (isSelected ? ' selected' : '');
+
+      card.innerHTML = `
+        <div class="asset-media">
+          ${renderCardVisualHtml(asset, 'mini')}
+          <span class="asset-role-badge ${asset.role}">${asset.role === 'prompt' ? '情境' : '選項'}</span>
+          <span class="asset-check-badge">✓</span>
+        </div>
+        <div class="asset-info">
+          <div class="asset-text" title="${escapeAttr(asset.text)}">${escapeHtml(asset.text || '(無文字)')}</div>
+          <div class="asset-meta">${asset.connective ? `[${escapeHtml(asset.connective)}] ` : ''}${escapeHtml(asset.sourceLabel)}</div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        if (assetPaletteMode === 'prompt') {
+          applyAssetToPrompt(asset);
+        } else {
+          if (selectedAssetKeys.has(asset.key)) selectedAssetKeys.delete(asset.key);
+          else selectedAssetKeys.add(asset.key);
+          card.classList.toggle('selected');
+          updateAssetConfirmButton();
+        }
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function updateAssetConfirmButton() {
+    const btn = document.getElementById('assetConfirmInsertBtn');
+    const count = selectedAssetKeys.size;
+    btn.innerText = `➕ 加入已選的 ${count} 張圖卡`;
+    btn.disabled = count === 0;
+    btn.style.opacity = count === 0 ? '0.5' : '1';
+  }
+
+  function applyAssetToPrompt(asset) {
+    const q = editingQuestions[assetTargetQIdx];
+    if (!q) return;
+    q.prompt.text = asset.text;
+    q.prompt.img = asset.img;
+    if (asset.connective) q.prompt.connective = asset.connective;
+    q.prompt.includeInVocab = asset.includeInVocab !== false;
+
+    const includeQ = document.getElementById('assetIncludeQuestionCheck').checked;
+    if (includeQ && asset.role === 'prompt') {
+      if (asset.question) q.prompt.question = asset.question;
+      if (asset.feedbackText) q.feedbackText = asset.feedbackText;
+    }
+
+    closeAssetPalette();
+    renderQuestionsEditList();
+  }
+
+  function confirmInsertSelectedAssets() {
+    if (selectedAssetKeys.size === 0) return;
+    const q = editingQuestions[assetTargetQIdx];
+    if (!q) return;
+
+    const allCards = collectReusableCards('library');
+    const mapByKey = new Map(allCards.map(item => [item.key, item]));
+
+    selectedAssetKeys.forEach(key => {
+      const asset = mapByKey.get(key) || currentAssetList.find(a => a.key === key);
+      if (!asset) return;
+      q.choices.push({
+        id: uid('c'),
+        text: asset.text,
+        connective: asset.role === 'choice' ? asset.connective : '所以',
+        isCorrect: asset.role === 'choice' ? !!asset.isCorrect : false,
+        hidden: false,
+        includeInVocab: asset.includeInVocab !== false,
+        img: asset.img
+      });
+    });
+
+    closeAssetPalette();
+    renderQuestionsEditList();
+  }
+
+  // ==================== ↗️ 單張選項卡快速複製到其他題 ====================
+  function openSendChoiceModal(qIdx, cIdx) {
+    sendSourceQIdx = qIdx;
+    sendSourceCIdx = cIdx;
+    const choice = editingQuestions[qIdx].choices[cIdx];
+    if (!choice) return;
+
+    document.getElementById('sendChoicePreview').innerHTML = `
+      <div style="width:46px; height:46px; border-radius:8px; overflow:hidden; border:1px solid #CBD5E1; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#FFF;">
+        ${renderCardVisualHtml(choice, 'mini')}
+      </div>
+      <div style="flex:1;">
+        <div style="font-weight:900; font-size:0.95rem; color:#1E293B;">${escapeHtml(choice.text)}</div>
+        <div style="font-size:0.78rem; color:#64748B;">
+          連接詞：${escapeHtml(choice.connective || '無')} · ${choice.isCorrect ? '✅ 正確答案' : '干擾選項'}
+        </div>
+      </div>
+    `;
+
+    const list = document.getElementById('sendChoiceTargetList');
+    list.innerHTML = '';
+
+    const otherQs = editingQuestions
+      .map((q, idx) => ({ q, idx }))
+      .filter(item => item.idx !== qIdx);
+
+    if (otherQs.length === 0) {
+      list.innerHTML = '<div style="text-align:center; padding:14px; color:#64748B; font-size:0.88rem;">目前只有第 1 題！你可以按下方「➕ 新增一題並貼入」直接建立第 2 題並帶入此卡。</div>';
+      document.getElementById('btnConfirmSendChoice').style.display = 'none';
+    } else {
+      document.getElementById('btnConfirmSendChoice').style.display = 'inline-flex';
+      otherQs.forEach(({ q, idx }) => {
+        const row = document.createElement('label');
+        row.style.cssText = 'display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #E2E8F0; border-radius:8px; margin-bottom:6px; cursor:pointer; background:#FFF;';
+        row.innerHTML = `
+          <input type="checkbox" class="send-target-check" value="${idx}" style="width:16px; height:16px;">
+          <div style="flex:1; font-size:0.88rem;">
+            <b>第 ${idx + 1} 題：</b>${escapeHtml(q.prompt.text)}
+            <span style="color:#64748B; font-size:0.78rem;">(${escapeHtml(q.prompt.question || '')})</span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('sendChoiceModal').style.display = 'flex';
+  }
+
+  function closeSendChoiceModal() {
+    document.getElementById('sendChoiceModal').style.display = 'none';
+  }
+
+  function toggleSelectAllTargetQuestions() {
+    const checks = Array.from(document.querySelectorAll('.send-target-check'));
+    const allChecked = checks.length > 0 && checks.every(c => c.checked);
+    checks.forEach(c => { c.checked = !allChecked; });
+  }
+
+  function confirmSendChoiceToTargets() {
+    const selected = Array.from(document.querySelectorAll('.send-target-check:checked')).map(c => parseInt(c.value));
+    if (selected.length === 0) {
+      alert('請先勾選至少一個目標題目！');
+      return;
+    }
+    const sourceChoice = editingQuestions[sendSourceQIdx].choices[sendSourceCIdx];
+    selected.forEach(targetIdx => {
+      const clone = JSON.parse(JSON.stringify(sourceChoice));
+      clone.id = uid('c');
+      editingQuestions[targetIdx].choices.push(clone);
+    });
+    closeSendChoiceModal();
+    renderQuestionsEditList();
+    alert(`✅ 已成功將「${sourceChoice.text}」複製到 ${selected.length} 題！`);
+  }
+
+  function duplicateAndSendToNewQuestion() {
+    const sourceChoice = editingQuestions[sendSourceQIdx].choices[sendSourceCIdx];
+    const newQ = createEmptyQuestion(editingQuestions.length + 1);
+    const clone = JSON.parse(JSON.stringify(sourceChoice));
+    clone.id = uid('c');
+    newQ.choices.unshift(clone);
+    editingQuestions.push(newQ);
+    closeSendChoiceModal();
+    renderQuestionsEditList();
+  }
+
+  // ==================== 🕒 曾用提問句 / 回饋語重用 ====================
+  function openSentencePicker(field, qIdx) {
+    sentencePickerField = field;
+    sentencePickerQIdx = qIdx;
+    document.getElementById('sentencePickerTitle').innerText =
+      field === 'question' ? '🕒 選擇曾輸入過的「提問句」' : '🕒 選擇曾輸入過的「過關回饋」';
+    document.getElementById('sentenceScopeSelect').value = 'current';
+    document.getElementById('sentenceSearchInput').value = '';
+    renderSentencePickerList();
+    document.getElementById('sentencePickerModal').style.display = 'flex';
+  }
+
+  function renderSentencePickerList() {
+    const scope = document.getElementById('sentenceScopeSelect').value;
+    const kw = (document.getElementById('sentenceSearchInput').value || '').trim().toLowerCase();
+
+    const sources = [{ title: '本練習', questions: editingQuestions }];
+    if (scope === 'library') {
+      getLibrary().forEach(l => {
+        if (!editingSourceLessonId || l.id !== editingSourceLessonId) {
+          sources.push({ title: l.title, questions: l.questions || [] });
+        }
+      });
+    }
+
+    const seen = new Map();
+    sources.forEach(src => {
+      (src.questions || []).forEach(q => {
+        const val = sentencePickerField === 'question' ? (q.prompt?.question || '').trim() : (q.feedbackText || '').trim();
+        if (val && !seen.has(val)) {
+          seen.set(val, { text: val, source: src.title });
+        }
+      });
+    });
+
+    const items = Array.from(seen.values()).filter(it => !kw || it.text.toLowerCase().includes(kw));
+    const list = document.getElementById('sentencePickerList');
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      list.innerHTML = '<div style="text-align:center; padding:22px; color:#64748B;">沒有找到相關的曾用句子，可切換上方來源為「全部練習庫」試試看。</div>';
+      return;
+    }
+
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'sentence-item';
+      row.innerHTML = `
+        <div style="flex:1; font-size:0.9rem; font-weight:700; color:#1E293B;">${escapeHtml(it.text)}</div>
+        <span style="font-size:0.75rem; color:#64748B; background:#F1F5F9; padding:2px 8px; border-radius:10px; white-space:nowrap;">${escapeHtml(it.source)}</span>
+      `;
+      row.addEventListener('click', () => {
+        const q = editingQuestions[sentencePickerQIdx];
+        if (q) {
+          if (sentencePickerField === 'question') {
+            q.prompt.question = it.text;
+            const inp = document.getElementById(`promptQInput_${sentencePickerQIdx}`);
+            if (inp) inp.value = it.text;
+          } else {
+            q.feedbackText = it.text;
+            const inp = document.getElementById(`promptFbInput_${sentencePickerQIdx}`);
+            if (inp) inp.value = it.text;
+          }
+        }
+        document.getElementById('sentencePickerModal').style.display = 'none';
+      });
+      list.appendChild(row);
+    });
+  }
+
   // ==================== 剪貼簿圖片雙軌貼上 + 裁切 ====================
   function applyImageToTarget(type, qIdx, cIdx, imgBase64) {
-    if (type === 'prompt') {
-      editingQuestions[qIdx].prompt.img = imgBase64;
-    } else {
-      editingQuestions[qIdx].choices[cIdx].img = imgBase64;
-    }
+    if (type === 'prompt') editingQuestions[qIdx].prompt.img = imgBase64;
+    else editingQuestions[qIdx].choices[cIdx].img = imgBase64;
     renderQuestionsEditList();
   }
 
@@ -3236,9 +3667,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (evt) => {
-        openCropperModal(evt.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64));
-      };
+      reader.onload = (evt) => openCropperModal(evt.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64));
       reader.readAsDataURL(file);
     };
     input.click();
@@ -3253,9 +3682,7 @@
         const blob = items[i].getAsFile();
         if (!blob) return;
         const reader = new FileReader();
-        reader.onload = (evt) => {
-          openCropperModal(evt.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64));
-        };
+        reader.onload = (evt) => openCropperModal(evt.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64));
         reader.readAsDataURL(blob);
         return;
       }
@@ -3280,18 +3707,14 @@
         alert('剪貼簿裡目前沒有偵測到圖片！請先截圖或複製圖片再貼上。');
         return;
       }
-    } catch (err) {
-      // 權限被拒或 file:// 協議時，切換至可靠的 Ctrl+V 捕獲彈窗
-    }
+    } catch (err) {}
     openPasteCatcher(cb);
   }
 
   function openPasteCatcher(cb) {
     pasteCatcherTargetCallback = cb;
     document.getElementById('pasteCatcherModal').style.display = 'flex';
-    setTimeout(() => {
-      document.getElementById('pasteCatcherZone').focus();
-    }, 80);
+    setTimeout(() => document.getElementById('pasteCatcherZone').focus(), 80);
   }
 
   function closePasteCatcher() {
@@ -3324,25 +3747,18 @@
 
   // ==================== 儲存與存檔衝突處理 ====================
   function initiateSaveLesson() {
-    if (editingQuestions.length === 0) {
-      alert('請至少新增一題！');
-      return;
-    }
+    if (editingQuestions.length === 0) return alert('請至少新增一題！');
     const lib = getLibrary();
     const existsInLib = editingSourceLessonId && lib.some(l => l.id === editingSourceLessonId);
-    if (existsInLib) {
-      document.getElementById('saveConflictModal').style.display = 'flex';
-    } else {
-      confirmSaveLesson('new');
-    }
+    if (existsInLib) document.getElementById('saveConflictModal').style.display = 'flex';
+    else confirmSaveLesson('new');
   }
 
   function confirmSaveLesson(mode) {
     document.getElementById('saveConflictModal').style.display = 'none';
     const title = document.getElementById('lessonTitleInput').value.trim() || '未命名配對練習';
     const lib = [...getLibrary()];
-
-    let targetId = (mode === 'overwrite' && editingSourceLessonId) ? editingSourceLessonId : uid('lesson');
+    const targetId = (mode === 'overwrite' && editingSourceLessonId) ? editingSourceLessonId : uid('lesson');
     const lesson = normalizeLesson({
       id: targetId,
       title,
@@ -3357,32 +3773,48 @@
     } else {
       lib.unshift(lesson);
     }
-
     saveLibrary(lib);
     closeEditModal();
     loadLesson(lesson);
   }
 
-  // ==================== 表格快速批次匯入 (Excel / Sheets) ====================
+  // ==================== 表格快速批次匯入 & CSV 範本下載 ====================
   function openBatchImportModal() {
     document.getElementById('batchImportTextarea').value = '';
     document.getElementById('batchImportModal').style.display = 'flex';
   }
 
   function fillBatchImportExample() {
-    const example =
+    document.getElementById('batchImportTextarea').value =
 `情境名稱\t情境連接詞\t提問句\t正確答案\t正確連接詞\t干擾選項\t干擾連接詞\t過關回饋
 覺得口渴\t因為\t點解要飲水？\t要飲水 / 吃西瓜\t所以\t要休息 / 要開冷氣\t所以\t無錯啦！口渴要飲水補充水分！
 下雨了\t因為\t落雨出街要帶咩？\t雨傘 / 雨衣\t所以\t太陽眼鏡 / 雪糕\t所以\t好叻呀！帶雨具就唔怕淋濕！`;
-    document.getElementById('batchImportTextarea').value = example;
+  }
+
+  function downloadExcelCsvTemplate() {
+    const csvRows = [
+      ['情境名稱', '情境連接詞', '提問句', '正確答案', '正確連接詞', '干擾選項', '干擾連接詞', '過關回饋'],
+      ['覺得口渴', '因為', '覺得好口渴，應該點算好？', '要飲水', '所以', '要休息 / 要開冷氣', '所以', '無錯啦！口渴要飲水補充水分，先至健康㗎嘛！'],
+      ['下雨了', '因為', '落雨啦，出門口要帶咩啊？', '雨傘 / 雨衣', '所以', '太陽眼鏡 / 雪糕', '所以', '好叻呀！帶雨傘同雨衣就唔怕淋濕啦！'],
+      ['天氣好凍', '雖然', '出面好凍，但佢點樣做？', '照去跑步', '但係', '著羽絨 / 飲熱水', '但係', '佢雖然怕凍，但係都堅持做運動！'],
+      ['消防員', '', '消防員要用邊樣工具救火？', '滅火筒 / 消防喉', '', '聽診器 / 粉筆', '', '答啱啦！消防員會用滅火筒同消防喉救火！'],
+      ['好肚餓', '因為', '個肚咕咕聲，要做咩呢？', '食麵包 / 食生果', '所以', '刷牙 / 瞓覺', '所以', '']
+    ];
+    const escapeCsv = (cell) => `"${String(cell).replace(/"/g, '""')}"`;
+    const csvContent = '\uFEFF' + csvRows.map(r => r.map(escapeCsv).join(',')).join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '配對練習匯入範本.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
   }
 
   function executeBatchImport() {
     const raw = document.getElementById('batchImportTextarea').value.trim();
-    if (!raw) {
-      alert('請先貼上表格內容！');
-      return;
-    }
+    if (!raw) return alert('請先貼上表格內容！');
 
     const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
     const parsedQuestions = [];
@@ -3391,7 +3823,6 @@
       const cols = line.includes('\t') ? line.split('\t') : line.split('|');
       const c0 = (cols[0] || '').trim();
       if (!c0) return;
-      // 自動跳過標題列
       if (idx === 0 && (c0 === '情境名稱' || c0.toLowerCase() === 'prompt' || c0 === '情境')) return;
 
       const pText = c0;
@@ -3405,29 +3836,11 @@
 
       const choices = [];
       correctRaw.split(/[/／,，]/).map(s => s.trim()).filter(Boolean).forEach(txt => {
-        choices.push({
-          id: uid('c_ok'),
-          text: txt,
-          connective: correctConn,
-          isCorrect: true,
-          hidden: false,
-          includeInVocab: true,
-          img: ''
-        });
+        choices.push({ id: uid('c_ok'), text: txt, connective: correctConn, isCorrect: true, hidden: false, includeInVocab: true, img: '' });
       });
-
       wrongRaw.split(/[/／,，]/).map(s => s.trim()).filter(Boolean).forEach(txt => {
-        choices.push({
-          id: uid('c_no'),
-          text: txt,
-          connective: wrongConn,
-          isCorrect: false,
-          hidden: false,
-          includeInVocab: true,
-          img: ''
-        });
+        choices.push({ id: uid('c_no'), text: txt, connective: wrongConn, isCorrect: false, hidden: false, includeInVocab: true, img: '' });
       });
-
       if (choices.length === 0) {
         choices.push({ id: uid('c_def'), text: '選項 1', connective: correctConn, isCorrect: true, hidden: false, includeInVocab: true, img: '' });
       }
@@ -3436,35 +3849,22 @@
         id: uid('q_imp'),
         shuffleChoices: true,
         feedbackText,
-        prompt: {
-          text: pText,
-          connective: pConn,
-          question: pQuestion,
-          img: '',
-          includeInVocab: true
-        },
+        prompt: { text: pText, connective: pConn, question: pQuestion, img: '', includeInVocab: true },
         choices
       });
     });
 
-    if (parsedQuestions.length === 0) {
-      alert('未能解析到有效題目，請檢查格式是否正確！');
-      return;
-    }
+    if (parsedQuestions.length === 0) return alert('未能解析到有效題目，請檢查格式是否正確！');
 
-    const replaceMode = document.getElementById('batchReplaceCheck').checked;
-    if (replaceMode) {
-      editingQuestions = parsedQuestions;
-    } else {
-      editingQuestions = editingQuestions.concat(parsedQuestions);
-    }
+    if (document.getElementById('batchReplaceCheck').checked) editingQuestions = parsedQuestions;
+    else editingQuestions = editingQuestions.concat(parsedQuestions);
 
     document.getElementById('batchImportModal').style.display = 'none';
     renderQuestionsEditList();
     alert(`🎉 成功生成 ${parsedQuestions.length} 題！`);
   }
 
-  // ==================== 製作並下載 A4 PDF 工作紙（圖 3 需求） ====================
+  // ==================== 製作並下載 A4 PDF 工作紙 ====================
   async function toSafePdfImage(src) {
     if (!src) return '';
     if (src.startsWith('data:')) return src;
@@ -3478,9 +3878,7 @@
           canvas.height = img.naturalHeight || 400;
           canvas.getContext('2d').drawImage(img, 0, 0);
           resolve(canvas.toDataURL('image/jpeg', 0.85));
-        } catch (e) {
-          resolve(''); // 若外部圖網域禁止 CORS，安全降級為純文字卡避免 PDF 渲染失敗
-        }
+        } catch (e) { resolve(''); }
       };
       img.onerror = () => resolve('');
       img.src = src;
@@ -3488,14 +3886,8 @@
   }
 
   async function downloadWorksheetPDF() {
-    if (!editingQuestions || editingQuestions.length === 0) {
-      alert('目前沒有題目可製作工作紙！');
-      return;
-    }
-    if (typeof html2pdf === 'undefined') {
-      alert('PDF 產生元件尚未載入完成（請確認網路連線），請稍後重試！');
-      return;
-    }
+    if (!editingQuestions || editingQuestions.length === 0) return alert('目前沒有題目可製作工作紙！');
+    if (typeof html2pdf === 'undefined') return alert('PDF 產生元件尚未載入完成（請確認網路連線），請稍後重試！');
 
     const overlay = document.getElementById('pdfStagingOverlay');
     overlay.style.display = 'flex';
@@ -3504,7 +3896,6 @@
       const title = (document.getElementById('lessonTitleInput').value || '配對練習').trim();
       const cutoutCards = [];
 
-      // 預先轉譯圖片確保 Zero-CORS 渲染
       const preparedQuestions = await Promise.all(editingQuestions.map(async (q) => {
         const pImg = await toSafePdfImage(q.prompt.img);
         const visibleChoices = (q.choices || []).filter(c => !c.hidden);
@@ -3516,7 +3907,6 @@
         return { ...q, safePromptImg: pImg, visibleChoices: pChoices };
       }));
 
-      // 打亂剪貼答案卡順序
       cutoutCards.sort(() => Math.random() - 0.5);
 
       const renderCardBox = (text, img, connective = '') => `
@@ -3568,18 +3958,10 @@
               姓名：____________　日期：____________
             </div>
           </div>
-
-          <div style="margin-bottom:18px;">
-            ${questionsHtml}
-          </div>
-
+          <div style="margin-bottom:18px;">${questionsHtml}</div>
           <div style="border-top:2.5px dotted #64748B; padding-top:14px; page-break-inside:avoid;">
-            <div style="font-size:14px; font-weight:900; color:#0F172A; margin-bottom:12px;">
-              ✂️ 剪貼圖卡區（請沿虛線剪下）：
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:14px; justify-content:flex-start;">
-              ${cutoutsHtml}
-            </div>
+            <div style="font-size:14px; font-weight:900; color:#0F172A; margin-bottom:12px;">✂️ 剪貼圖卡區（請沿虛線剪下）：</div>
+            <div style="display:flex; flex-wrap:wrap; gap:14px; justify-content:flex-start;">${cutoutsHtml}</div>
           </div>
         </div>
       `;
@@ -3652,10 +4034,7 @@
 
   function startMixedFromLibrary() {
     const checks = document.querySelectorAll('.lib-check:checked');
-    if (checks.length < 1) {
-      alert('請先勾選至少 1 套（建議 2 套以上）要進行混合挑戰的練習！');
-      return;
-    }
+    if (checks.length < 1) return alert('請先勾選至少 1 套（建議 2 套以上）要進行混合挑戰的練習！');
 
     const lib = getLibrary();
     const orderMode = document.getElementById('mixOrderSelect').value;
@@ -3666,15 +4045,11 @@
       const lesson = lib[parseInt(c.dataset.index)];
       if (lesson && Array.isArray(lesson.questions)) {
         selectedTitles.push(lesson.title);
-        const cloned = JSON.parse(JSON.stringify(lesson.questions));
-        combinedQuestions = combinedQuestions.concat(cloned);
+        combinedQuestions = combinedQuestions.concat(JSON.parse(JSON.stringify(lesson.questions)));
       }
     });
 
-    if (combinedQuestions.length === 0) {
-      alert('選取的教材中沒有可用題目！');
-      return;
-    }
+    if (combinedQuestions.length === 0) return alert('選取的教材中沒有可用題目！');
 
     const mixedLesson = normalizeLesson({
       id: uid('mixed'),
@@ -3711,10 +4086,7 @@
     a.download = `${currentLesson.title}.json`;
     document.body.appendChild(a);
     a.click();
-    setTimeout(() => {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 300);
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
   }
 
   function openImportModal() { document.getElementById('importModal').style.display = 'flex'; }
@@ -3763,9 +4135,7 @@
           saveLibrary(lib);
           closeImportModal();
           loadLesson(imported);
-        } catch (e) {
-          alert('QR Code 內容格式不相符！');
-        }
+        } catch (e) { alert('QR Code 內容格式不相符！'); }
       },
       () => {}
     );
