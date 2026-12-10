@@ -194,7 +194,6 @@
   .modal-box { background:rgba(255,255,255,0.97); border:1px solid rgba(255,255,255,0.9); border-radius:18px; padding:18px; width:100%; max-width:820px; max-height:92vh; overflow-y:auto; box-shadow:0 20px 50px rgba(15,23,42,0.2); }
   .modal-title { font-size:1.2rem; font-weight:800; margin-bottom:12px; color:#1E293B; }
 
-  /* 編輯器精簡共用類別 */
   .q-edit-box { border:1px solid #CBD5E1; background:#F8FAFC; border-radius:12px; padding:12px; margin-bottom:14px; }
   .ed-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; font-size:12px; }
   .ed-grid2 { display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-bottom:8px; }
@@ -346,7 +345,7 @@
   </div>
 </div>
 
-<!-- 詞彙溫習庫 -->
+<!-- 詞彙溫習庫 & 大抽認卡 -->
 <div class="vocab-review-overlay" id="vocabReviewOverlay">
   <div class="vocab-top-bar">
     <div class="vocab-title"><span id="vocabHeaderTitle">📖 詞彙溫習庫 (點選圖卡展開大圖朗讀)</span><span id="vocabProgressBadge" style="font-size:0.85rem;background:#DBEAFE;color:#1D4ED8;padding:3px 10px;border-radius:14px;">0 / 0</span></div>
@@ -355,7 +354,6 @@
   <div class="vocab-grid-scroll"><div class="vocab-cards-grid" id="vocabCardsGrid"></div></div>
 </div>
 
-<!-- 大抽認卡 -->
 <div class="modal-overlay" id="flashcardModal">
   <div class="flashcard-stage">
     <button type="button" class="review-close-btn" style="top:-12px;right:-12px;width:38px;height:38px;font-size:18px;background:#64748B;" onclick="closeFlashcardModal()">✕</button>
@@ -414,7 +412,8 @@
     <div style="margin-bottom:10px;"><label><b>練習名稱：</b></label><input type="text" id="lessonTitleInput" placeholder="例如：生活因果配對 / 職業工具" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;margin-top:4px;font-size:0.95rem;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;flex-wrap:wrap;gap:8px;background:#F1F5F9;padding:8px 12px;border-radius:10px;">
       <div><b>題目列表</b> (<span id="qCountBadge">0</span> 題)：</div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <label style="font-size:0.8rem;font-weight:700;color:#065F46;display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;padding:3px 9px;border-radius:8px;border:1px solid #A7F3D0;cursor:pointer;" title="選擇圖片檔時，自動將圖片檔名填入對應文字欄（仍可自由編輯）"><input type="checkbox" id="editorAutoFillNameCheck" checked onchange="isAutoFillFilenameEnabled=this.checked;localStorage.setItem('matching_autofill_name',this.checked?'true':'false');"><span>選圖自動填入檔名</span></label>
         <label style="font-size:0.8rem;font-weight:700;color:#92400E;display:inline-flex;align-items:center;gap:5px;background:#FFFBEB;padding:3px 9px;border-radius:8px;border:1px solid #FDE68A;cursor:pointer;"><input type="checkbox" id="lessonAllowStage1SkipCheck" onchange="editingAllowStage1Skip=this.checked;renderQuestionsEditList();"><span>允許未選圖前跳下一題 (整份預設)</span></label>
         <label style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;"><span>出題順序：</span><select id="lessonQuestionOrderSelect" class="conn-select" onchange="editingQuestionOrder=this.value"><option value="sequential">📋 順序出題</option><option value="random">🎲 隨機出題</option></select></label>
         <div style="display:flex;align-items:center;gap:4px;font-size:0.82rem;font-weight:700;color:#334155;"><span>增加題目 -</span><input type="number" id="bulkAddCountInput" value="1" min="1" max="30" style="width:46px;padding:2px 4px;text-align:center;border:1px solid #CBD5E1;border-radius:6px;font-weight:bold;"><span>題</span><button type="button" class="btn btn-primary mini-btn" onclick="addBulkQuestions()">➕ 增加</button></div>
@@ -425,7 +424,6 @@
   </div>
 </div>
 
-<!-- 圖卡素材重用盤 -->
 <div class="modal-overlay" id="assetPaletteModal" style="z-index:1260;">
   <div class="modal-box" style="max-width:820px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div class="modal-title" style="margin:0;" id="assetPaletteTitle">♻️ 從現有圖卡素材選取</div><button type="button" class="btn btn-outline mini-btn" onclick="closeAssetPalette()">✕ 關閉</button></div>
@@ -443,7 +441,6 @@
   </div>
 </div>
 
-<!-- 單張複製到他題 & 曾用句子 & 存檔衝突 & 批次匯入 & 貼圖 -->
 <div class="modal-overlay" id="sendChoiceModal" style="z-index:1260;">
   <div class="modal-box" style="max-width:480px;">
     <div class="modal-title">↗️ 複製此選項卡到其他題目</div>
@@ -486,7 +483,6 @@
   <div class="modal-box" style="max-width:420px;text-align:center;"><div class="modal-title">📋 貼上剪貼簿圖片</div><p style="font-size:0.88rem;color:#475569;margin-bottom:12px;">請點擊下方框內並按 <b>Ctrl + V</b>（Mac 為 <b>Cmd + V</b>）貼上圖片：</p><div id="pasteCatcherZone" tabindex="0" style="border:2px dashed #3B82F6;background:#EFF6FF;border-radius:12px;padding:28px 16px;color:#1D4ED8;font-weight:800;outline:none;cursor:text;">點此按 Ctrl+V 貼上圖片</div><div style="margin-top:12px;"><button type="button" class="btn btn-outline" onclick="closePasteCatcher()">取消</button></div></div>
 </div>
 
-<!-- 練習庫 -->
 <div class="modal-overlay" id="libModal">
   <div class="modal-box" style="max-width:720px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
@@ -502,7 +498,6 @@
   </div>
 </div>
 
-<!-- 匯入教材 -->
 <div class="modal-overlay" id="importModal">
   <div class="modal-box" style="max-width:600px;">
     <div class="modal-title">📥 匯入教材</div>
@@ -533,7 +528,6 @@
   </div>
 </div>
 
-<!-- 圖片裁切 -->
 <div class="modal-overlay" id="cropperModal" style="z-index:1350;">
   <div class="modal-box" style="max-width:620px;">
     <div class="modal-title">✂️ 選擇圖片範圍 (可自由裁切或直接使用原圖)</div>
@@ -551,6 +545,7 @@
   let isVoicePromptEnabled = localStorage.getItem('matching_voice_prompt') !== 'false';
   let isTextPromptEnabled = localStorage.getItem('matching_text_prompt') !== 'false';
   let isThinkFirstMode = localStorage.getItem('matching_think_first') !== 'false';
+  let isAutoFillFilenameEnabled = localStorage.getItem('matching_autofill_name') !== 'false';
   let isChoicesRevealed = false, hasManualCardResize = false;
 
   let currentLesson = null, runtimeQuestions = [], currentQuestionIndex = 0;
@@ -1256,6 +1251,7 @@
     }
     document.getElementById('lessonQuestionOrderSelect').value = editingQuestionOrder;
     document.getElementById('lessonAllowStage1SkipCheck').checked = editingAllowStage1Skip;
+    document.getElementById('editorAutoFillNameCheck').checked = isAutoFillFilenameEnabled;
     if (editingQuestions.length === 0) addBulkQuestions(1); else renderQuestionsEditList();
     document.getElementById('editModal').style.display = 'flex';
   }
@@ -1274,6 +1270,7 @@
   }
   function duplicateQuestion(qIdx) {
     const copy = JSON.parse(JSON.stringify(editingQuestions[qIdx])); copy.id = uid('q'); copy.prompt.text = `${copy.prompt.text} (複本)`;
+    delete copy.prompt._autoQuestionName;
     copy.choices = (copy.choices || []).map(c => ({ ...c, id:uid('c') })); editingQuestions.splice(qIdx + 1, 0, copy); renderQuestionsEditList();
   }
   function moveQuestionToPosition(fromIdx, toIdx) {
@@ -1420,6 +1417,7 @@
   function applyAssetToPrompt(asset) {
     const q = editingQuestions[assetTargetQIdx]; if (!q) return;
     q.prompt.text = asset.text; q.prompt.img = asset.img; if (asset.connective) q.prompt.connective = asset.connective; q.prompt.includeInVocab = asset.includeInVocab !== false;
+    delete q.prompt._autoQuestionName;
     if (document.getElementById('assetIncludeQuestionCheck').checked && asset.role === 'prompt') {
       if (asset.question) q.prompt.question = asset.question; if (asset.connectiveQuestion) q.connectiveQuestion = asset.connectiveQuestion; if (asset.feedbackText) q.feedbackText = asset.feedbackText;
     }
@@ -1494,20 +1492,55 @@
     });
   }
 
-  function applyImageToTarget(type, qIdx, cIdx, b64) { if (type === 'prompt') editingQuestions[qIdx].prompt.img = b64; else editingQuestions[qIdx].choices[cIdx].img = b64; renderQuestionsEditList(); }
+  // ==================== 圖片選擇與自動帶入檔名 ====================
+  const extractCleanImageName = (fname) => String(fname || '').replace(/\.[^/.]+$/, '').trim();
+  const isDefaultQuestionText = (txt) => {
+    const s = String(txt || '').trim();
+    return !s || /^(引入提問|情境題目問句|題目說明問句)\s*\d*[？?]?$/.test(s);
+  };
+
+  function applyImageToTarget(type, qIdx, cIdx, b64, suggestedName = '') {
+    const cleanName = String(suggestedName || '').trim();
+    const validName = isAutoFillFilenameEnabled && cleanName && !/^(image|blob|untitled)$/i.test(cleanName);
+
+    if (type === 'prompt') {
+      const q = editingQuestions[qIdx];
+      q.prompt.img = b64;
+      if (validName) {
+        q.prompt.text = cleanName;
+        if (isDefaultQuestionText(q.prompt.question) || q.prompt._autoQuestionName === (q.prompt.question || '').trim()) {
+          q.prompt.question = cleanName;
+          q.prompt._autoQuestionName = cleanName;
+        }
+      }
+    } else {
+      const c = editingQuestions[qIdx].choices[cIdx];
+      c.img = b64;
+      if (validName) c.text = cleanName;
+    }
+    renderQuestionsEditList();
+  }
+
   function selectImgForTarget(type, qIdx, cIdx = null) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-    inp.onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => openCropperModal(ev.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64)); r.readAsDataURL(f); };
+    inp.onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const baseName = extractCleanImageName(f.name);
+      const r = new FileReader();
+      r.onload = (ev) => openCropperModal(ev.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64, baseName));
+      r.readAsDataURL(f);
+    };
     inp.click();
   }
+
   function handleInputImagePaste(e, type, qIdx, cIdx = null) {
     const items = e.clipboardData?.items; if (!items) return;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf('image') !== -1) { e.preventDefault(); const b = items[i].getAsFile(); if (!b) return; const r = new FileReader(); r.onload = (ev) => openCropperModal(ev.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64)); r.readAsDataURL(b); return; }
+      if (items[i].type.indexOf('image') !== -1) { e.preventDefault(); const b = items[i].getAsFile(); if (!b) return; const r = new FileReader(); r.onload = (ev) => openCropperModal(ev.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64, '')); r.readAsDataURL(b); return; }
     }
   }
   async function pasteImgFromClipboard(type, qIdx, cIdx = null) {
-    const cb = (b64) => applyImageToTarget(type, qIdx, cIdx, b64);
+    const cb = (b64) => applyImageToTarget(type, qIdx, cIdx, b64, '');
     try {
       if (navigator.clipboard && navigator.clipboard.read) {
         const clip = await navigator.clipboard.read();
