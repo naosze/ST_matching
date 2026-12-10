@@ -194,6 +194,20 @@
   .modal-box { background:rgba(255,255,255,0.97); border:1px solid rgba(255,255,255,0.9); border-radius:18px; padding:18px; width:100%; max-width:820px; max-height:92vh; overflow-y:auto; box-shadow:0 20px 50px rgba(15,23,42,0.2); }
   .modal-title { font-size:1.2rem; font-weight:800; margin-bottom:12px; color:#1E293B; }
 
+  /* 批次圖卡素材區樣式 */
+  .batch-pool-panel { border:1.5px solid #CBD5E1; background:#F8FAFC; border-radius:14px; padding:10px 12px; margin:10px 0; }
+  .batch-pool-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .batch-pool-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .batch-zone { border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:8px; }
+  .batch-zone.scenario { background:#EFF6FF; border:1.5px solid #BFDBFE; }
+  .batch-zone.choice { background:#FFFBEB; border:1.5px solid #FDE68A; }
+  .batch-zone-top { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; font-weight:800; }
+  .batch-thumbs-wrap { display:flex; gap:8px; flex-wrap:wrap; min-height:54px; align-items:center; }
+  .batch-thumb-card { width:76px; background:#FFF; border:1.5px solid #CBD5E1; border-radius:9px; overflow:hidden; position:relative; cursor:pointer; display:flex; flex-direction:column; box-shadow:0 2px 6px rgba(15,23,42,0.06); }
+  .batch-thumb-card img { width:100%; height:56px; object-fit:contain; background:#FFF; display:block; }
+  .batch-thumb-del { position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%; border:none; background:rgba(239,68,68,0.88); color:#FFF; font-size:10px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  .batch-thumb-name { width:100%; border:none; border-top:1px solid #F1F5F9; padding:2px 3px; font-size:10.5px; font-weight:700; text-align:center; color:#1E293B; background:#FFF; }
+
   .q-edit-box { border:1px solid #CBD5E1; background:#F8FAFC; border-radius:12px; padding:12px; margin-bottom:14px; }
   .ed-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; font-size:12px; }
   .ed-grid2 { display:grid; grid-template-columns:1fr 2fr; gap:8px; margin-bottom:8px; }
@@ -213,8 +227,8 @@
   .asset-media { width:100%; aspect-ratio:4/3; background:#F8FAFC; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
   .asset-media img { width:100%; height:100%; object-fit:contain; pointer-events:none; }
   .asset-role-badge { position:absolute; top:4px; left:4px; font-size:10px; font-weight:800; padding:2px 6px; border-radius:8px; color:#FFF; }
-  .asset-role-badge.prompt { background:#3B82F6; }
-  .asset-role-badge.choice { background:#F59E0B; }
+  .asset-role-badge.prompt, .asset-role-badge.batch_prompt { background:#3B82F6; }
+  .asset-role-badge.choice, .asset-role-badge.batch_choice { background:#F59E0B; }
   .asset-check-badge { position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; background:#10B981; color:#FFF; font-size:12px; font-weight:900; display:none; align-items:center; justify-content:center; }
   .asset-card.selected .asset-check-badge { display:flex; }
   .asset-info { padding:6px; text-align:center; border-top:1px solid #F1F5F9; }
@@ -238,7 +252,7 @@
     .game-container.choices-hidden .left-panel { height:100% !important; }
     .resizer-handle { display:none !important; }
     .right-panel { height:56%; }
-    .gate-actions { grid-template-columns:1fr; }
+    .gate-actions, .batch-pool-grid2 { grid-template-columns:1fr; }
     .vocab-cards-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
   }
 </style>
@@ -391,17 +405,21 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="zoomModal">
-  <div class="modal-box" style="max-width:480px;text-align:center;">
+<div class="modal-overlay" id="zoomModal" style="z-index:1400;">
+  <div class="modal-box" style="max-width:520px;text-align:center;">
     <div id="zoomVisualArea" style="width:100%;border-radius:12px;overflow:hidden;margin-bottom:10px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#F8FAFC;"></div>
     <div id="zoomText" style="font-size:1.3rem;font-weight:bold;margin-bottom:12px;"></div>
-    <div style="display:flex;justify-content:center;gap:8px;"><button type="button" class="btn btn-primary" id="zoomSpeakBtn" onclick="speakCurrentZoomText()">🔊 朗讀</button><button type="button" class="btn btn-outline" id="zoomCloseBtn" onclick="document.getElementById('zoomModal').style.display='none'">關閉</button></div>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-secondary" id="zoomCropBtn" style="display:none;" onclick="cropCurrentZoomedBatchCard()">✂️ 裁切圖片</button>
+      <button type="button" class="btn btn-primary" id="zoomSpeakBtn" onclick="speakCurrentZoomText()">🔊 朗讀</button>
+      <button type="button" class="btn btn-outline" id="zoomCloseBtn" onclick="document.getElementById('zoomModal').style.display='none'">關閉</button>
+    </div>
   </div>
 </div>
 
 <!-- 編輯器 -->
 <div class="modal-overlay" id="editModal">
-  <div class="modal-box" id="editModalBox" style="max-width:920px;">
+  <div class="modal-box" id="editModalBox" style="max-width:940px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
       <div class="modal-title" style="margin:0;">✏️ 製作配對練習</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -409,8 +427,40 @@
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#6D28D9;" onclick="downloadWorksheetPDF()">📄 下載 PDF 工作紙</button>
       </div>
     </div>
-    <div style="margin-bottom:10px;"><label><b>練習名稱：</b></label><input type="text" id="lessonTitleInput" placeholder="例如：生活因果配對 / 職業工具" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;margin-top:4px;font-size:0.95rem;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px;flex-wrap:wrap;gap:8px;background:#F1F5F9;padding:8px 12px;border-radius:10px;">
+    <div style="margin-bottom:8px;"><label><b>練習名稱：</b></label><input type="text" id="lessonTitleInput" placeholder="例如：生活因果配對 / 職業工具" style="width:100%;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;margin-top:4px;font-size:0.95rem;"></div>
+
+    <!-- 批次圖片設定區（一次多選情境圖 & 候選答案卡） -->
+    <div class="batch-pool-panel" id="batchPoolPanel">
+      <div class="batch-pool-head">
+        <div>
+          <b style="font-size:0.92rem;color:#1E293B;">🖼️ 批次設定圖片區</b>
+          <span style="font-size:11.5px;color:#64748B;">（選好後點擊縮圖可放大 Preview／裁切；情境圖會自動加入下方各題，候選卡可於各題自由插入）</span>
+        </div>
+        <button type="button" class="btn btn-outline mini-btn" id="btnToggleBatchPool" onclick="toggleBatchPoolPanel()">▲ 收合</button>
+      </div>
+      <div class="batch-pool-grid2" id="batchPoolBody">
+        <!-- 🟦 情境圖卡區 -->
+        <div class="batch-zone scenario">
+          <div class="batch-zone-top">
+            <span style="color:#1E40AF;">🟦 情境圖卡區 (<span id="batchScenarioCount">0</span>)</span>
+            <button type="button" class="btn btn-primary mini-btn" onclick="document.getElementById('batchScenarioFileInput').click()">📸 批次選取情境圖</button>
+            <input type="file" id="batchScenarioFileInput" accept="image/*" multiple style="display:none;" onchange="handleBatchImageSelect('scenario', event)">
+          </div>
+          <div class="batch-thumbs-wrap" id="batchScenarioGrid"></div>
+        </div>
+        <!-- 🟧 候選答案卡區 -->
+        <div class="batch-zone choice">
+          <div class="batch-zone-top">
+            <span style="color:#92400E;">🟧 候選答案卡區 (<span id="batchChoiceCount">0</span>)</span>
+            <button type="button" class="btn btn-outline mini-btn" style="border-color:#F59E0B;color:#B45309;" onclick="document.getElementById('batchChoiceFileInput').click()">📷 批次選取候選圖</button>
+            <input type="file" id="batchChoiceFileInput" accept="image/*" multiple style="display:none;" onchange="handleBatchImageSelect('choice', event)">
+          </div>
+          <div class="batch-thumbs-wrap" id="batchChoiceGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;flex-wrap:wrap;gap:8px;background:#F1F5F9;padding:8px 12px;border-radius:10px;">
       <div><b>題目列表</b> (<span id="qCountBadge">0</span> 題)：</div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <label style="font-size:0.8rem;font-weight:700;color:#065F46;display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;padding:3px 9px;border-radius:8px;border:1px solid #A7F3D0;cursor:pointer;" title="選擇圖片檔時，自動將圖片檔名填入對應文字欄（仍可自由編輯）"><input type="checkbox" id="editorAutoFillNameCheck" checked onchange="isAutoFillFilenameEnabled=this.checked;localStorage.setItem('matching_autofill_name',this.checked?'true':'false');"><span>選圖自動填入檔名</span></label>
@@ -424,15 +474,22 @@
   </div>
 </div>
 
+<!-- 圖卡素材重用盤 -->
 <div class="modal-overlay" id="assetPaletteModal" style="z-index:1260;">
   <div class="modal-box" style="max-width:820px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div class="modal-title" style="margin:0;" id="assetPaletteTitle">♻️ 從現有圖卡素材選取</div><button type="button" class="btn btn-outline mini-btn" onclick="closeAssetPalette()">✕ 關閉</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><div class="modal-title" style="margin:0;" id="assetPaletteTitle">🖼️ 從圖卡區／現有圖卡選取</div><button type="button" class="btn btn-outline mini-btn" onclick="closeAssetPalette()">✕ 關閉</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;margin-bottom:10px;">
-      <select id="assetScopeSelect" class="conn-select" onchange="renderAssetPaletteGrid()"><option value="current">📁 僅限本練習用過的圖卡</option><option value="library">📚 全部練習庫曾用過的圖卡</option></select>
-      <select id="assetRoleSelect" class="conn-select" onchange="renderAssetPaletteGrid()"><option value="all">全部角色 (情境+答案)</option><option value="prompt">🟦 只看情境卡</option><option value="choice">🟧 只看答案卡</option></select>
+      <select id="assetScopeSelect" class="conn-select" onchange="renderAssetPaletteGrid()"><option value="current">📁 批次圖卡區 + 本練習圖卡</option><option value="library">📚 全部練習庫曾用過的圖卡</option></select>
+      <select id="assetRoleSelect" class="conn-select" onchange="renderAssetPaletteGrid()">
+        <option value="all">全部圖卡 (批次區 + 題目)</option>
+        <option value="batch_prompt">🟦 批次情境圖卡區</option>
+        <option value="batch_choice">🟧 批次候選答案卡區</option>
+        <option value="prompt">📘 題目已用情境卡</option>
+        <option value="choice">📙 題目已用答案卡</option>
+      </select>
       <input type="text" id="assetSearchInput" placeholder="🔍 搜尋文字或連接詞..." style="flex:1;min-width:140px;padding:4px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;" oninput="renderAssetPaletteGrid()">
     </div>
-    <div id="assetPromptModeBar" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:#1E3A8A;"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;"><input type="checkbox" id="assetIncludeQuestionCheck" checked>若選取來源為「情境卡」，一併帶入原本的「引入提問」、「關聯詞問句」與「過關回饋」（帶入後仍可自由修改）</label></div>
+    <div id="assetPromptModeBar" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:#1E3A8A;"><label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;"><input type="checkbox" id="assetIncludeQuestionCheck" checked>若選取來源為「題目情境卡」，一併帶入原本的「引入提問」、「關聯詞問句」與「過關回饋」（帶入後仍可自由修改）</label></div>
     <div class="asset-grid" id="assetPaletteGrid"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;border-top:1px solid #E2E8F0;padding-top:10px;">
       <div id="assetChoiceModeHint" style="font-size:12px;color:#64748B;">點擊圖卡可多選勾選；帶入後為獨立複本，修改不會影響原題。</div>
@@ -528,7 +585,7 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="cropperModal" style="z-index:1350;">
+<div class="modal-overlay" id="cropperModal" style="z-index:1450;">
   <div class="modal-box" style="max-width:620px;">
     <div class="modal-title">✂️ 選擇圖片範圍 (可自由裁切或直接使用原圖)</div>
     <div class="cropper-container-box"><img id="cropperTargetImg" style="max-width:100%;display:block;" src=""></div>
@@ -558,6 +615,7 @@
   let timerInterval = null, timerRemainingSeconds = 60;
 
   let editingQuestions = [], editingQuestionOrder = 'sequential', editingAllowStage1Skip = false, editingSourceLessonId = null;
+  let batchScenarioPool = [], batchChoicePool = [], batchPoolExpanded = true, currentZoomedBatchRef = null;
   let cropper = null, cropperCallback = null, rawSourceImageBase64 = null, pasteCatcherTargetCallback = null, html5QrScanner = null;
   let assetPaletteMode = 'choice', assetTargetQIdx = 0, currentAssetList = [], selectedAssetKeys = new Set();
   let sendSourceQIdx = 0, sendSourceCIdx = 0, sentencePickerField = 'question', sentencePickerQIdx = 0;
@@ -567,7 +625,7 @@
 
   const I18N = {
     yue:{ appTitle:'🧩 配對練習', notLoaded:'尚未載入練習', guideTitle:'歡迎使用配對練習！', guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！', myLibrary:'📚 我的練習庫', importBtn:'📥 匯入教材', secUnit:'秒', showConnTip:'顯示連接詞', hideConnTip:'隱藏連接詞', scenarioHeader:'情境題目', rightHeader:'選擇相符的關聯卡片', stage1Badge:'🤔 先想一想答案（想好後按「選圖回答」）', stage2Badge:'🧩 配對進行中', revealChoicesBtn:'選圖回答', thinkFirstOption:'先隱藏答案卡（自行思考後再按「選圖回答」）', voicePromptLabel:'🔊 語音提示', textPromptLabel:'📝 文字提示', stateOn:'開', stateOff:'關', audioOnlyHint:'🎧 聆聽題目作答', initialCue:'🔤 字頭提示', prevQ:'⬅️ 上一題', retryQ:'🔄 重答此題', coherentBtn:'🖼️ 連貫展示', nextQ:'➡️ 下一題', finishBtn:'🏆 完成練習', gateSubtitle:'請選擇開始方式：', gateVocab:'溫習詞彙', gateVocabSub:'抽認卡點讀預習', gateMatch:'直接開始配對', gateMatchSub:'進入配對挑戰', cancelBack:'取消返回', vocabHeader:'📖 詞彙溫習庫 (點選圖卡展開大圖朗讀)', startMatch:'🧩 開始配對', leave:'🚪 離開', prevCard:'◀ 上一張', speakBtn:'🔊 朗讀', nextCard:'下一張 ▶', vocabDoneTitle:'所有詞彙溫習完啦！', vocabDoneDesc:'準備好進入配對練習了嗎？', vocabStay:'📖 繼續溫習', vocabStart:'🧩 開始配對練習', remainCorrect:'💡 答對了！還有其他正確答案，請繼續選擇！', allCorrect:'🎉 太棒了！已找出所有正確答案！', wrongSpeak:'唔係呢個喎，你再試下啦！', timeUpSpeak:'夠鐘啦！可以再試過！', timeUpAlert:'⏰ 夠鐘啦！挑戰結束！', certTitle:'做得好！完成練習啦！', certSpeak:'做得好！完成練習啦！', certReview:'📖 全篇重溫', certRestart:'🔄 重新挑戰', close:'✕ 關閉', reviewSpeakAll:'🔊 朗讀整句', reviewPrev:'◀ 上一頁', reviewNext:'下一頁 ▶', reviewFinishAll:'🏆 完成重溫', reviewFinishOne:'✓ 看完本題', cueSpeechPrefix:'字頭提示：', qUnit:'題', pasteBoxText:'請貼上答案卡' },
-    cmn:{ appTitle:'🧩 配对练习', notLoaded:'尚未加载练习', guideTitle:'欢迎使用配对练习！', guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！', myLibrary:'📚 我的练习库', importBtn:'📥 导入教材', secUnit:'秒', showConnTip:'显示连接词', hideConnTip:'隐藏连接词', scenarioHeader:'情境题目', rightHeader:'选择相符的关联卡片', stage1Badge:'🤔 先想一想答案（想好后按「选图回答」）', stage2Badge:'🧩 配对进行中', revealChoicesBtn:'选图回答', thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）', voicePromptLabel:'🔊 语音提示', textPromptLabel:'📝 文字提示', stateOn:'开', stateOff:'关', audioOnlyHint:'🎧 聆听题目作答', initialCue:'🔤 字头提示', prevQ:'⬅️ 上一题', retryQ:'🔄 重答此题', coherentBtn:'🖼️ 连贯展示', nextQ:'➡️ 下一题', finishBtn:'🏆 完成练习', gateSubtitle:'请选择开始方式：', gateVocab:'温习词汇', gateVocabSub:'抽认卡点读预习', gateMatch:'直接开始配对', gateMatchSub:'进入配对挑战', cancelBack:'取消返回', vocabHeader:'📖 词汇温习库 (点选图卡展开大图朗读)', startMatch:'🧩 开始配对', leave:'🚪 离开', prevCard:'◀ 上一张', speakBtn:'🔊 朗读', nextCard:'下一张 ▶', vocabDoneTitle:'所有词汇温习完啦！', vocabDoneDesc:'准备好进入配对练习了吗？', vocabStay:'📖 继续温习', vocabStart:'🧩 开始配对练习', remainCorrect:'💡 答对了！还有其他正确答案，请继续选择！', allCorrect:'🎉 太棒了！已找出所有正确答案！', wrongSpeak:'不是这个哦，再试一次吧！', timeUpSpeak:'时间到了！可以再试一次！', timeUpAlert:'⏰ 时间到了！挑战结束！', certTitle:'做得好！完成练习啦！', certSpeak:'做得好！完成练习啦！', certReview:'📖 全篇重温', certRestart:'🔄 重新挑战', close:'✕ 关闭', reviewSpeakAll:'🔊 朗读整句', reviewPrev:'◀ 上一页', reviewNext:'下一页 ▶', reviewFinishAll:'🏆 完成重温', reviewFinishOne:'✓ 看完本题', cueSpeechPrefix:'字头提示：', qUnit:'题', pasteBoxText:'请贴上答案卡' },
+    cmn:{ appTitle:'🧩 配对练习', notLoaded:'尚未加载练习', guideTitle:'欢迎使用配对练习！', guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！', myLibrary:'📚 我的练习库', importBtn:'📥 导入教材', secUnit:'秒', showConnTip:'显示连接词', hideConnTip:'隐藏连接词', scenarioHeader:'情境题目', rightHeader:'选择相符的关联卡片', stage1Badge:'🤔 先想一想答案（想好后按「选图回答」）', stage2Badge:'🧩 配对进行中', revealChoicesBtn:'选图回答', thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）', voicePromptLabel:'🔊 语音提示', textPromptLabel:'📝 文字提示', stateOn:'开', stateOff:'关', audioOnlyHint:'🎧 聆听题目作答', initialCue:'🔤 字头提示', prevQ:'⬅️ 上一题', retryQ:'🔄 重答此题', coherentBtn:'🖼️ 连贯展示', nextQ:'➡️ 下一题', finishBtn:'🏆 完成练习', gateSubtitle:'请选择开始方式：', gateVocab:'温习词汇', gateVocabSub:'抽认卡点读预习', gateMatch:'直接开始配对', gateMatchSub:'进入配对挑战', cancelBack:'取消返回', vocabHeader:'📖 词汇温习库 (点选图卡展开大图朗读)', startMatch:'🧩 开始配对', leave:'🚪 离开', prevCard:'◀ 上一张', speakBtn:'🔊 朗读', nextCard:'下一张 ▶', vocabDoneTitle:'所有词汇温习完啦！', vocabDoneDesc:'准备好进入配对练习了吗？', vocabStay:'📖 继续温习', vocabStart:'🧩 开始配对练习', remainCorrect:'💡 答对了！还有其他正确答案，请继续选择！', allCorrect:'🎉 太棒了！已找出所有正确答案！', wrongSpeak:'不是这个哦，再试一次吧！', timeUpSpeak:'时间到了！可以再试一次！', timeUpAlert:'⏰ 时间到了！挑战结束！', certTitle:'做得好！完成练习啦！', certSpeak:'做得好！完成练习啦！', certReview:'📖 全篇重溫', certRestart:'🔄 重新挑战', close:'✕ 关闭', reviewSpeakAll:'🔊 朗读整句', reviewPrev:'◀ 上一页', reviewNext:'下一页 ▶', reviewFinishAll:'🏆 完成重温', reviewFinishOne:'✓ 看完本题', cueSpeechPrefix:'字头提示：', qUnit:'题', pasteBoxText:'请贴上答案卡' },
     en:{ appTitle:'🧩 Matching Practice', notLoaded:'No practice loaded', guideTitle:'Welcome to Matching Practice!', guideDesc:'No practice is currently loaded.<br>Open your library (includes a starter example) or import a lesson to begin!', myLibrary:'📚 My Library', importBtn:'📥 Import Lesson', secUnit:'s', showConnTip:'Show Connectives', hideConnTip:'Hide Connectives', scenarioHeader:'Scenario', rightHeader:'Choose Matching Cards', stage1Badge:'🤔 Think First (Tap "Choose Picture" when ready)', stage2Badge:'🧩 Matching', revealChoicesBtn:'Choose Picture', thinkFirstOption:'Hide answer cards first (think before tapping Choose Picture)', voicePromptLabel:'🔊 Voice Prompt', textPromptLabel:'📝 Text Prompt', stateOn:'ON', stateOff:'OFF', audioOnlyHint:'🎧 Listen & Match', initialCue:'🔤 First-Word Cue', prevQ:'⬅️ Previous', retryQ:'🔄 Retry', coherentBtn:'🖼️ Story View', nextQ:'➡️ Next', finishBtn:'🏆 Finish', gateSubtitle:'Choose how to start:', gateVocab:'Review Vocabulary', gateVocabSub:'Flashcards & Audio', gateMatch:'Start Matching', gateMatchSub:'Begin the Challenge', cancelBack:'Cancel', vocabHeader:'📖 Vocabulary Review (Tap card to enlarge & listen)', startMatch:'🧩 Start Matching', leave:'🚪 Leave', prevCard:'◀ Prev', speakBtn:'🔊 Speak', nextCard:'Next ▶', vocabDoneTitle:'All Vocabulary Reviewed!', vocabDoneDesc:'Ready to start the matching practice?', vocabStay:'📖 Keep Reviewing', vocabStart:'🧩 Start Matching', remainCorrect:'💡 Correct! There are more matching cards—keep going!', allCorrect:'🎉 Great job! You found all correct answers!', wrongSpeak:'Not quite, try again!', timeUpSpeak:"Time's up! Give it another try!", timeUpAlert:"⏰ Time's up!", certTitle:'Well Done! Practice Complete!', certSpeak:'Great job! You completed the practice!', certReview:'📖 Review All', certRestart:'🔄 Play Again', close:'✕ Close', reviewSpeakAll:'🔊 Read Sentence', reviewPrev:'◀ Prev', reviewNext:'Next ▶', reviewFinishAll:'🏆 Finish Review', reviewFinishOne:'✓ Done', cueSpeechPrefix:'Cue: ', qUnit:'Qs', pasteBoxText:'Paste Answer Card' }
   };
 
@@ -1203,7 +1261,14 @@
     window.addEventListener('touchend', () => { isResizing = false; });
   }
 
-  function zoomCard(cardData, e) { if (e) e.stopPropagation(); document.getElementById('zoomVisualArea').innerHTML = renderCardVisualHtml(cardData, 'flashcard'); document.getElementById('zoomText').innerText = cardData.text || ''; document.getElementById('zoomModal').style.display = 'flex'; }
+  function zoomCard(cardData, e) {
+    if (e) e.stopPropagation();
+    currentZoomedBatchRef = null;
+    document.getElementById('zoomCropBtn').style.display = 'none';
+    document.getElementById('zoomVisualArea').innerHTML = renderCardVisualHtml(cardData, 'flashcard');
+    document.getElementById('zoomText').innerText = cardData.text || '';
+    document.getElementById('zoomModal').style.display = 'flex';
+  }
   const speakCurrentZoomText = () => speakText(document.getElementById('zoomText').innerText);
 
   function toggleTimerSettings() {
@@ -1238,8 +1303,137 @@
     document.addEventListener('fullscreenchange', syncFs); document.addEventListener('webkitfullscreenchange', syncFs);
   }
 
+  // ==================== 批次圖卡設定區（情境圖卡區 & 候選答案卡區） ====================
+  function toggleBatchPoolPanel() {
+    batchPoolExpanded = !batchPoolExpanded;
+    document.getElementById('batchPoolBody').style.display = batchPoolExpanded ? 'grid' : 'none';
+    document.getElementById('btnToggleBatchPool').innerText = batchPoolExpanded ? '▲ 收合' : '▼ 展開';
+  }
+
+  function readAndCompressImageFile(file) {
+    return new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = (ev) => compressImageBase64(ev.target.result, (b64) => resolve({ name:extractCleanImageName(file.name) || '圖片', img:b64 }));
+      r.onerror = () => resolve(null);
+      r.readAsDataURL(file);
+    });
+  }
+
+  function isUntouchedDefaultQuestion(q) {
+    if (!q || !q.prompt || q.prompt.img) return false;
+    const pt = (q.prompt.text || '').trim();
+    if (!/^情境\s*1$/.test(pt) || !isDefaultQuestionText(q.prompt.question)) return false;
+    return (q.choices || []).every(c => !c.img && /^(正確選項|干擾選項|新選項)\s*\d*$/.test((c.text || '').trim()));
+  }
+
+  async function handleBatchImageSelect(poolType, e) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const results = (await Promise.all(files.map(readAndCompressImageFile))).filter(Boolean);
+    if (results.length === 0) return;
+
+    if (poolType === 'scenario') {
+      const shouldReplaceStarter = editingQuestions.length === 1 && isUntouchedDefaultQuestion(editingQuestions[0]);
+      if (shouldReplaceStarter) editingQuestions = [];
+
+      results.forEach((item) => {
+        const qId = uid('q');
+        const nextNum = editingQuestions.length + 1;
+        const useName = isAutoFillFilenameEnabled && item.name && !/^(image|blob|untitled)$/i.test(item.name);
+        const qObj = createEmptyQuestion(nextNum);
+        qObj.id = qId;
+        qObj.prompt.img = item.img;
+        if (useName) {
+          qObj.prompt.text = item.name;
+          qObj.prompt.question = item.name;
+          qObj.prompt._autoQuestionName = item.name;
+        }
+        editingQuestions.push(qObj);
+        batchScenarioPool.push({ id:uid('bs'), text:item.name, img:item.img, linkedQId:qId });
+      });
+
+      renderBatchPools();
+      renderQuestionsEditList();
+    } else {
+      results.forEach((item) => {
+        batchChoicePool.push({ id:uid('bc'), text:item.name, img:item.img });
+      });
+      renderBatchPools();
+    }
+  }
+
+  function renderBatchPools() {
+    document.getElementById('batchScenarioCount').innerText = batchScenarioPool.length;
+    document.getElementById('batchChoiceCount').innerText = batchChoicePool.length;
+
+    const renderZone = (pool, containerId, poolType) => {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      if (pool.length === 0) {
+        wrap.innerHTML = `<div style="font-size:11.5px;color:#64748B;">${poolType==='scenario'?'尚未選取情境圖；選圖後將自動加入下方題目列表':'尚未選取候選圖；選好後可在下方各題自由插入'}</div>`;
+        return;
+      }
+      pool.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'batch-thumb-card';
+        card.innerHTML = `
+          <button type="button" class="batch-thumb-del" title="移除此圖卡">✕</button>
+          <img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.text)}" title="點擊放大 Preview / 裁切">
+          <input type="text" class="batch-thumb-name" value="${escapeAttr(item.text)}" title="可直接修改圖卡名稱">
+        `;
+        card.querySelector('img').addEventListener('click', () => zoomBatchPoolCard(poolType, idx));
+        card.querySelector('.batch-thumb-del').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          pool.splice(idx, 1);
+          renderBatchPools();
+        });
+        card.querySelector('.batch-thumb-name').addEventListener('input', (ev) => {
+          item.text = ev.target.value;
+        });
+        wrap.appendChild(card);
+      });
+    };
+
+    renderZone(batchScenarioPool, 'batchScenarioGrid', 'scenario');
+    renderZone(batchChoicePool, 'batchChoiceGrid', 'choice');
+  }
+
+  function zoomBatchPoolCard(poolType, idx) {
+    const pool = poolType === 'scenario' ? batchScenarioPool : batchChoicePool;
+    const item = pool[idx]; if (!item) return;
+    currentZoomedBatchRef = { poolType, idx };
+    document.getElementById('zoomCropBtn').style.display = 'inline-flex';
+    document.getElementById('zoomVisualArea').innerHTML = renderCardVisualHtml({ text:item.text, img:item.img }, 'flashcard');
+    document.getElementById('zoomText').innerText = item.text || '';
+    document.getElementById('zoomModal').style.display = 'flex';
+  }
+
+  function cropCurrentZoomedBatchCard() {
+    if (!currentZoomedBatchRef) return;
+    const { poolType, idx } = currentZoomedBatchRef;
+    const pool = poolType === 'scenario' ? batchScenarioPool : batchChoicePool;
+    const item = pool[idx]; if (!item || !item.img) return;
+    document.getElementById('zoomModal').style.display = 'none';
+    openCropperModal(item.img, (newB64) => {
+      item.img = newB64;
+      if (poolType === 'scenario' && item.linkedQId) {
+        const linkedQ = editingQuestions.find(q => q.id === item.linkedQId);
+        if (linkedQ && linkedQ.prompt) { linkedQ.prompt.img = newB64; renderQuestionsEditList(); }
+      }
+      renderBatchPools();
+    });
+  }
+
   function openEditModal(lessonToEdit = null) {
     const target = lessonToEdit ? normalizeLesson(lessonToEdit) : currentLesson;
+    batchScenarioPool = [];
+    batchChoicePool = [];
+    batchPoolExpanded = true;
+    document.getElementById('batchPoolBody').style.display = 'grid';
+    document.getElementById('btnToggleBatchPool').innerText = '▲ 收合';
+
     if (target && !target.isMixedMode) {
       editingSourceLessonId = target.id; document.getElementById('lessonTitleInput').value = target.title;
       editingQuestionOrder = target.questionOrder || 'sequential'; editingAllowStage1Skip = !!target.allowStage1Skip;
@@ -1252,6 +1446,7 @@
     document.getElementById('lessonQuestionOrderSelect').value = editingQuestionOrder;
     document.getElementById('lessonAllowStage1SkipCheck').checked = editingAllowStage1Skip;
     document.getElementById('editorAutoFillNameCheck').checked = isAutoFillFilenameEnabled;
+    renderBatchPools();
     if (editingQuestions.length === 0) addBulkQuestions(1); else renderQuestionsEditList();
     document.getElementById('editModal').style.display = 'flex';
   }
@@ -1316,7 +1511,7 @@
             ${q.prompt.img ? `<img src="${escapeAttr(q.prompt.img)}" class="edit-thumb-preview">` : ''}
             <button type="button" class="btn btn-outline mini-btn" onclick="selectImgForTarget('prompt',${qIdx})">📸 設定圖片</button>
             <button type="button" class="btn btn-outline mini-btn" onclick="pasteImgFromClipboard('prompt',${qIdx})">📋 貼上</button>
-            <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('prompt',${qIdx})">♻️ 重用圖卡</button>
+            <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('prompt',${qIdx})">🖼️ 圖卡區 / 重用</button>
           </div>
         </div>
         <div class="ed-connq-bar">
@@ -1329,7 +1524,7 @@
             <span>候選答案卡：</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <label style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:3px;">選項次序：<select class="conn-select" style="font-size:11.5px;padding:2px 4px;" onchange="editingQuestions[${qIdx}].shuffleChoices=(this.value==='random')"><option value="random" ${q.shuffleChoices!==false?'selected':''}>🎲 隨機打亂</option><option value="sequential" ${q.shuffleChoices===false?'selected':''}>📋 依編輯順序</option></select></label>
-              <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('choice',${qIdx})">♻️ 重用圖卡</button>
+              <button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('choice',${qIdx})">🖼️ 從圖卡區插入</button>
               <button type="button" class="btn btn-outline mini-btn" onclick="addChoiceToQuestion(${qIdx})">➕ 加選項</button>
             </div>
           </div>
@@ -1368,18 +1563,29 @@
   function handleChoiceConnChange(qIdx, cIdx, val) { const inp = document.getElementById(`choiceCustomInput_${qIdx}_${cIdx}`); if (val === '__custom__') { inp.style.display = 'inline-block'; editingQuestions[qIdx].choices[cIdx].connective = inp.value.trim() || '自訂'; } else { inp.style.display = 'none'; editingQuestions[qIdx].choices[cIdx].connective = val; } }
 
   function collectReusableCards(scope = 'current') {
+    const map = new Map();
+    // 1. 優先放入上方「批次情境圖卡區」與「批次候選答案卡區」
+    batchScenarioPool.forEach((b, i) => {
+      const k = `batch_prompt|||${b.text}|||${b.img}`;
+      if (!map.has(k)) map.set(k, { key:k, role:'batch_prompt', badge:'批次情境', sourceLabel:`情境圖卡區 #${i+1}`, text:b.text||'', connective:'', question:'', connectiveQuestion:'', feedbackText:'', img:b.img||'', includeInVocab:true, isCorrect:false });
+    });
+    batchChoicePool.forEach((b, i) => {
+      const k = `batch_choice|||${b.text}|||${b.img}`;
+      if (!map.has(k)) map.set(k, { key:k, role:'batch_choice', badge:'批次候選', sourceLabel:`候選答案區 #${i+1}`, text:b.text||'', connective:'所以', question:'', connectiveQuestion:'', feedbackText:'', img:b.img||'', includeInVocab:true, isCorrect:false });
+    });
+
+    // 2. 掃描目前編輯中的題目與（選用）題庫
     const scan = [{ title:(document.getElementById('lessonTitleInput').value || '本練習').trim(), questions:editingQuestions, isCurrent:true }];
     if (scope === 'library') getLibrary().forEach(l => { if (!editingSourceLessonId || l.id !== editingSourceLessonId) scan.push({ title:l.title, questions:l.questions || [], isCurrent:false }); });
-    const map = new Map();
     scan.forEach(src => (src.questions || []).forEach((q, qIdx) => {
       if (q.prompt && (q.prompt.text || q.prompt.img)) {
         const k = `prompt|||${q.prompt.text}|||${q.prompt.connective}|||${q.prompt.img}|||${q.prompt.question}`;
-        if (!map.has(k)) map.set(k, { key:k, role:'prompt', sourceLabel:src.isCurrent?`本練習 第${qIdx+1}題`:src.title, text:q.prompt.text||'', connective:q.prompt.connective||'', question:q.prompt.question||'', connectiveQuestion:q.connectiveQuestion||'', feedbackText:q.feedbackText||'', img:q.prompt.img||'', includeInVocab:q.prompt.includeInVocab!==false, isCorrect:false });
+        if (!map.has(k)) map.set(k, { key:k, role:'prompt', badge:'情境', sourceLabel:src.isCurrent?`本練習 第${qIdx+1}題`:src.title, text:q.prompt.text||'', connective:q.prompt.connective||'', question:q.prompt.question||'', connectiveQuestion:q.connectiveQuestion||'', feedbackText:q.feedbackText||'', img:q.prompt.img||'', includeInVocab:q.prompt.includeInVocab!==false, isCorrect:false });
       }
       (q.choices || []).forEach(c => {
         if (c && (c.text || c.img)) {
           const k = `choice|||${c.text}|||${c.connective}|||${c.img}`;
-          if (!map.has(k)) map.set(k, { key:k, role:'choice', sourceLabel:src.isCurrent?`本練習 第${qIdx+1}題`:src.title, text:c.text||'', connective:c.connective||'', question:'', connectiveQuestion:'', feedbackText:'', img:c.img||'', includeInVocab:c.includeInVocab!==false, isCorrect:!!c.isCorrect });
+          if (!map.has(k)) map.set(k, { key:k, role:'choice', badge:'選項', sourceLabel:src.isCurrent?`本練習 第${qIdx+1}題`:src.title, text:c.text||'', connective:c.connective||'', question:'', connectiveQuestion:'', feedbackText:'', img:c.img||'', includeInVocab:c.includeInVocab!==false, isCorrect:!!c.isCorrect });
         }
       });
     }));
@@ -1390,10 +1596,10 @@
     assetPaletteMode = mode; assetTargetQIdx = qIdx; selectedAssetKeys.clear();
     document.getElementById('assetScopeSelect').value = 'current'; document.getElementById('assetRoleSelect').value = 'all'; document.getElementById('assetSearchInput').value = '';
     const isP = mode === 'prompt';
-    document.getElementById('assetPaletteTitle').innerText = isP ? `♻️ 選取圖卡套用至「第 ${qIdx+1} 題情境」` : `♻️ 選取圖卡加入「第 ${qIdx+1} 題候選答案」`;
+    document.getElementById('assetPaletteTitle').innerText = isP ? `🖼️ 選取圖卡套用至「第 ${qIdx+1} 題情境」` : `🖼️ 從情境圖 / 候選圖卡區插入「第 ${qIdx+1} 題候選答案」`;
     document.getElementById('assetPromptModeBar').style.display = isP ? 'block' : 'none';
     document.getElementById('assetConfirmInsertBtn').style.display = isP ? 'none' : 'inline-flex';
-    document.getElementById('assetChoiceModeHint').innerText = isP ? '點擊任一張圖卡即直接套用至本題情境（建立獨立複本）。' : '點擊可多選勾選；帶入後為獨立複本，修改不會影響原題。';
+    document.getElementById('assetChoiceModeHint').innerText = isP ? '點擊任一張圖卡即直接套用至本題情境（建立獨立複本）。' : '點擊可多選勾選（可自由混選情境圖卡區與候選答案卡區）；帶入後為獨立複本。';
     updateAssetConfirmButton(); renderAssetPaletteGrid(); document.getElementById('assetPaletteModal').style.display = 'flex';
   }
   const closeAssetPalette = () => { document.getElementById('assetPaletteModal').style.display = 'none'; };
@@ -1402,10 +1608,10 @@
     const scope = document.getElementById('assetScopeSelect').value, roleF = document.getElementById('assetRoleSelect').value, kw = (document.getElementById('assetSearchInput').value || '').trim().toLowerCase();
     currentAssetList = collectReusableCards(scope).filter(it => (roleF === 'all' || it.role === roleF) && (!kw || `${it.text} ${it.connective} ${it.question} ${it.connectiveQuestion} ${it.sourceLabel}`.toLowerCase().includes(kw)));
     const grid = document.getElementById('assetPaletteGrid'); grid.innerHTML = '';
-    if (currentAssetList.length === 0) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:26px;color:#64748B;">目前篩選條件下沒有可重用的圖卡，可切換上方來源為「全部練習庫」試試看！</div>'; return; }
+    if (currentAssetList.length === 0) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:26px;color:#64748B;">目前沒有可選取的圖卡，請先在上方「批次設定圖片區」選圖，或切換為「全部練習庫」！</div>'; return; }
     currentAssetList.forEach(asset => {
       const card = document.createElement('div'); card.className = 'asset-card' + (selectedAssetKeys.has(asset.key) ? ' selected' : '');
-      card.innerHTML = `<div class="asset-media">${renderCardVisualHtml(asset,'mini')}<span class="asset-role-badge ${asset.role}">${asset.role==='prompt'?'情境':'選項'}</span><span class="asset-check-badge">✓</span></div><div class="asset-info"><div class="asset-text" title="${escapeAttr(asset.text)}">${escapeHtml(asset.text||'(無文字)')}</div><div class="asset-meta">${asset.connective?`[${escapeHtml(asset.connective)}] `:''}${escapeHtml(asset.sourceLabel)}</div></div>`;
+      card.innerHTML = `<div class="asset-media">${renderCardVisualHtml(asset,'mini')}<span class="asset-role-badge ${asset.role}">${escapeHtml(asset.badge)}</span><span class="asset-check-badge">✓</span></div><div class="asset-info"><div class="asset-text" title="${escapeAttr(asset.text)}">${escapeHtml(asset.text||'(無文字)')}</div><div class="asset-meta">${asset.connective?`[${escapeHtml(asset.connective)}] `:''}${escapeHtml(asset.sourceLabel)}</div></div>`;
       card.addEventListener('click', () => {
         if (assetPaletteMode === 'prompt') applyAssetToPrompt(asset);
         else { if (selectedAssetKeys.has(asset.key)) selectedAssetKeys.delete(asset.key); else selectedAssetKeys.add(asset.key); card.classList.toggle('selected'); updateAssetConfirmButton(); }
@@ -1492,7 +1698,6 @@
     });
   }
 
-  // ==================== 圖片選擇與自動帶入檔名 ====================
   const extractCleanImageName = (fname) => String(fname || '').replace(/\.[^/.]+$/, '').trim();
   const isDefaultQuestionText = (txt) => {
     const s = String(txt || '').trim();
@@ -1502,20 +1707,16 @@
   function applyImageToTarget(type, qIdx, cIdx, b64, suggestedName = '') {
     const cleanName = String(suggestedName || '').trim();
     const validName = isAutoFillFilenameEnabled && cleanName && !/^(image|blob|untitled)$/i.test(cleanName);
-
     if (type === 'prompt') {
-      const q = editingQuestions[qIdx];
-      q.prompt.img = b64;
+      const q = editingQuestions[qIdx]; q.prompt.img = b64;
       if (validName) {
         q.prompt.text = cleanName;
         if (isDefaultQuestionText(q.prompt.question) || q.prompt._autoQuestionName === (q.prompt.question || '').trim()) {
-          q.prompt.question = cleanName;
-          q.prompt._autoQuestionName = cleanName;
+          q.prompt.question = cleanName; q.prompt._autoQuestionName = cleanName;
         }
       }
     } else {
-      const c = editingQuestions[qIdx].choices[cIdx];
-      c.img = b64;
+      const c = editingQuestions[qIdx].choices[cIdx]; c.img = b64;
       if (validName) c.text = cleanName;
     }
     renderQuestionsEditList();
@@ -1526,9 +1727,7 @@
     inp.onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
       const baseName = extractCleanImageName(f.name);
-      const r = new FileReader();
-      r.onload = (ev) => openCropperModal(ev.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64, baseName));
-      r.readAsDataURL(f);
+      const r = new FileReader(); r.onload = (ev) => openCropperModal(ev.target.result, (b64) => applyImageToTarget(type, qIdx, cIdx, b64, baseName)); r.readAsDataURL(f);
     };
     inp.click();
   }
