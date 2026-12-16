@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>ST配對練習</title>
+<title>配對練習</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
   body.hide-text-prompts .card-item.has-img .card-caption-box { display:none !important; }
   body.hide-text-prompts #promptAudioOnlyHint { display:inline-flex !important; }
 
-  header { position:relative; z-index:300; transform:translateZ(0); flex-shrink:0; display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap; }
+  header { position:relative; z-index:300; transform:translateZ(0); flex-shrink:0; display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:6px; flex-wrap:wrap; }
   .title-group { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
   .title-group h1 { font-size:clamp(1rem,1.6vw,1.25rem); margin:0; color:#1E293B; text-shadow:0 1px 2px rgba(255,255,255,0.8); }
   .current-lesson-tag { font-size:0.82rem; color:#64748B; font-weight:600; }
@@ -49,23 +49,32 @@
   .btn-danger { background:#EF4444; }
   .btn-outline { background:rgba(255,255,255,0.92); color:#334155; border:1px solid rgba(203,213,225,0.95); }
 
-  @keyframes fingerTapBounce { 0%,100%{transform:translateY(0) scale(1) rotate(-8deg);} 50%{transform:translateY(-5px) scale(1.24) rotate(5deg);} }
-  .btn-reveal-choices { background:linear-gradient(135deg,#FB923C 0%,#F59E0B 50%,#EA580C 100%); color:#FFF; height:54px; padding:0 30px; border-radius:30px; font-size:1.25rem; font-weight:900; letter-spacing:1px; box-shadow:0 8px 22px rgba(234,88,12,0.38),inset 0 2px 3px rgba(255,255,255,0.45); border:3px solid #FEF3C7; gap:10px; }
+  @keyframes fingerTapBounce { 0%,100%{transform:translateY(0) scale(1) rotate(-8deg);} 50%{transform:translateY(-4px) scale(1.2) rotate(5deg);} }
+  .btn-reveal-choices { background:linear-gradient(135deg,#FB923C 0%,#F59E0B 50%,#EA580C 100%); color:#FFF; height:48px; padding:0 24px; border-radius:26px; font-size:1.15rem; font-weight:900; letter-spacing:1px; box-shadow:0 8px 22px rgba(234,88,12,0.42),inset 0 2px 3px rgba(255,255,255,0.45); border:3px solid #FEF3C7; gap:8px; }
   .btn-reveal-choices:hover { transform:translateY(-2px) scale(1.03); }
-  .finger-bounce-icon { display:inline-block; font-size:2rem; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.25)); animation:fingerTapBounce 1.2s infinite ease-in-out; }
+  .finger-bounce-icon { display:inline-block; font-size:1.7rem; line-height:1; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.25)); animation:fingerTapBounce 1.2s infinite ease-in-out; }
 
-  .stage-top-toolbar { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 6px 6px 6px; flex-wrap:wrap; }
+  /* 整合後的單列頂部舞台工具列（左：精簡狀態｜中：問題橫欄｜右：跳題棒＋語音/文字提示） */
+  .stage-top-toolbar { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 4px 6px 4px; flex-wrap:wrap; }
   body.showing-guide-screen .stage-top-toolbar { display:none !important; }
-  .stage-status-chip { font-size:0.82rem; font-weight:800; padding:4px 12px; border-radius:14px; background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; display:inline-flex; align-items:center; gap:5px; }
+  .stage-status-chip { flex-shrink:0; font-size:0.86rem; font-weight:900; padding:5px 12px; border-radius:16px; background:#FEF3C7; color:#92400E; border:1.5px solid #FDE68A; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
   .stage-status-chip.matching { background:#E0E7FF; color:#3730A3; border-color:#C7D2FE; }
 
-  .prompt-toggles-bar { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
-  .prompt-toggle-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:16px; font-size:0.8rem; font-weight:800; cursor:pointer; user-select:none; -webkit-user-select:none; border:1.5px solid #CBD5E1; background:rgba(255,255,255,0.92); color:#64748B; transition:0.15s; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+  .question-banner { flex:1 1 240px; min-width:200px; margin:0; background:#FFF; border:1.5px solid #BFDBFE; border-radius:16px; padding:4px 10px; min-height:34px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 8px rgba(59,130,246,0.08); }
+  .question-text { font-size:clamp(0.92rem,1.25vw,1.15rem); font-weight:800; color:#1E3A8A; line-height:1.28; }
+  .audio-only-hint { display:none; align-items:center; gap:5px; font-size:0.86rem; font-weight:700; color:#64748B; }
+  .btn-initial-cue { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; height:26px; padding:0 9px; font-size:11.5px; font-weight:800; border-radius:13px; cursor:pointer; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
+
+  .prompt-toggles-bar { flex-shrink:0; display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .prompt-toggle-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:16px; font-size:0.8rem; font-weight:800; cursor:pointer; user-select:none; -webkit-user-select:none; border:1.5px solid #CBD5E1; background:rgba(255,255,255,0.92); color:#64748B; transition:0.15s; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
   .prompt-toggle-pill.active-voice { background:#EFF6FF; border-color:#60A5FA; color:#1D4ED8; }
   .prompt-toggle-pill.active-text { background:#ECFDF5; border-color:#34D399; color:#047857; }
   .prompt-toggle-state { font-size:0.7rem; padding:1px 5px; border-radius:8px; background:rgba(148,163,184,0.22); }
   .prompt-toggle-pill.active-voice .prompt-toggle-state { background:#3B82F6; color:#FFF; }
   .prompt-toggle-pill.active-text .prompt-toggle-state { background:#10B981; color:#FFF; }
+
+  .question-jump-pill { display:none; align-items:center; gap:4px; padding:4px 10px; border-radius:16px; background:rgba(255,255,255,0.94); border:1.5px solid #A5B4FC; color:#312E81; font-size:0.8rem; font-weight:800; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+  .question-jump-select { border:none; background:transparent; color:#1E3A8A; font-size:0.8rem; font-weight:800; max-width:165px; outline:none; cursor:pointer; }
 
   @keyframes connectiveGlow { 0%,100%{box-shadow:0 0 6px rgba(245,158,11,0.4);transform:scale(1);} 50%{box-shadow:0 0 16px rgba(245,158,11,0.85);transform:scale(1.06);} }
   .connective-control-wrapper { position:relative; display:inline-flex; align-items:center; }
@@ -84,10 +93,13 @@
   .game-container { flex:1 1 0; min-height:0; z-index:1; display:flex; flex-direction:column; background:rgba(255,255,255,0.55); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.7); padding:6px; border-radius:16px; box-shadow:0 8px 30px rgba(79,70,229,0.06); overflow:hidden; position:relative; }
   .stage-split-row { flex:1 1 0; min-height:0; width:100%; display:flex; flex-direction:row; overflow:hidden; }
   .stage-split-row.layout-swapped { flex-direction:row-reverse; }
+
   .game-container.choices-hidden .stage-split-row { justify-content:center; }
-  .game-container.choices-hidden .left-panel { width:min(100%,960px) !important; max-width:100% !important; }
+  .game-container.choices-hidden .left-panel { width:100% !important; max-width:100% !important; padding:4px 6px; }
+  .game-container.choices-hidden .scenario-stage-area { padding:0; overflow:hidden; }
   .game-container.choices-hidden .resizer-handle, .game-container.choices-hidden .right-panel { display:none !important; }
-  .game-container.choices-hidden #stage1BottomBar { display:flex !important; }
+  .game-container.choices-hidden #stage1BottomBar { display:flex !important; position:absolute; right:16px; bottom:14px; z-index:30; margin:0; padding:0; gap:10px; align-items:center; pointer-events:none; }
+  .game-container.choices-hidden #stage1BottomBar .btn { pointer-events:auto; box-shadow:0 6px 20px rgba(15,23,42,0.22); }
 
   .empty-guide-screen { position:absolute; inset:0; background:rgba(255,255,255,0.98); backdrop-filter:blur(14px); display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px; text-align:center; z-index:100; }
   .guide-icon { font-size:clamp(3rem,6vw,4.5rem); margin-bottom:12px; }
@@ -95,17 +107,9 @@
   .guide-desc { font-size:clamp(0.85rem,1.2vw,1rem); color:#64748B; max-width:520px; line-height:1.5; margin-bottom:24px; }
   .guide-actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
 
-  .left-panel { flex:0 0 auto; width:var(--left-panel-width,45%); min-width:240px; max-width:65vw; background:rgba(255,255,255,0.72); border:1px solid rgba(255,255,255,0.9); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; height:100%; padding:8px 12px; }
-  .panel-header-row { display:flex; align-items:center; justify-content:center; margin-bottom:6px; flex-shrink:0; min-height:24px; gap:8px; flex-wrap:wrap; }
-  .panel-title { font-size:0.92rem; font-weight:800; color:#1E293B; text-align:center; }
-
-  .question-banner { width:100%; max-width:860px; margin:0 auto 8px auto; background:#FFF; border:1.5px solid #BFDBFE; border-radius:12px; padding:6px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; box-shadow:0 2px 8px rgba(59,130,246,0.08); }
-  .question-text { font-size:clamp(0.95rem,1.35vw,1.2rem); font-weight:800; color:#1E3A8A; line-height:1.35; }
-  .audio-only-hint { display:none; align-items:center; gap:5px; font-size:0.88rem; font-weight:700; color:#64748B; }
-  .btn-initial-cue { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; height:28px; padding:0 9px; font-size:11.5px; font-weight:800; border-radius:14px; cursor:pointer; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; }
-
-  .scenario-stage-area { flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:4px; overflow:auto; }
-  #promptCard.card-item { width:auto; max-width:98%; max-height:98%; display:flex; flex-direction:column; box-shadow:0 8px 24px rgba(15,23,42,0.1); }
+  .left-panel { position:relative; flex:0 0 auto; width:var(--left-panel-width,45%); min-width:240px; max-width:65vw; background:rgba(255,255,255,0.72); border:1px solid rgba(255,255,255,0.9); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; height:100%; padding:5px 8px; }
+  .scenario-stage-area { flex:1 1 0; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:2px; overflow:hidden; }
+  #promptCard.card-item { width:auto; max-width:99%; max-height:99%; display:flex; flex-direction:column; box-shadow:0 8px 24px rgba(15,23,42,0.1); }
   #promptCard .card-img-container { flex:1 1 0; min-height:80px; width:100%; aspect-ratio:auto; display:flex; align-items:center; justify-content:center; }
   #promptCard .card-img { width:100%; height:100%; object-fit:contain; }
   #stage1BottomBar { display:none; flex-shrink:0; margin-top:8px; padding-top:4px; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; }
@@ -115,10 +119,9 @@
   .resizer-line { position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); width:2.5px; background:linear-gradient(180deg,rgba(203,213,225,0.2) 0%,rgba(203,213,225,0.85) 50%,rgba(203,213,225,0.2) 100%); border-radius:2px; }
   .resizer-micro-arrow { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:8px; color:#94A3B8; background:rgba(255,255,255,0.9); border:1px solid rgba(203,213,225,0.8); border-radius:6px; padding:3px 2px; pointer-events:none; letter-spacing:-1px; }
 
-  .right-panel { flex:1 1 0; min-width:0; background:rgba(254,252,232,0.72); border:1px solid rgba(254,240,138,0.55); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; padding:8px 14px; animation:fadeIn 0.25s ease; }
-  .choices-grid-canvas { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(var(--card-custom-width,160px),1fr)); gap:16px; align-content:center; justify-items:center; padding:10px; overflow-y:auto !important; overflow-x:hidden; }
+  .right-panel { flex:1 1 0; min-width:0; background:rgba(254,252,232,0.72); border:1px solid rgba(254,240,138,0.55); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; padding:6px 10px; animation:fadeIn 0.25s ease; }
+  .choices-grid-canvas { flex:1 1 0; min-height:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(var(--card-custom-width,160px),1fr)); gap:16px; align-content:center; justify-items:center; padding:8px; overflow-y:auto !important; overflow-x:hidden; }
 
-  /* 答對後：正解放大至最大高度 + 錯誤圖卡收合樣式 */
   .choices-grid-canvas.answered-focus { padding:4px; gap:14px; overflow:hidden !important; align-content:center; justify-content:center; }
   .choices-grid-canvas.answered-focus .card-item.card-minimized-hidden { display:none !important; }
   .choices-grid-canvas.answered-focus .card-item.card-selected-correct { transform:none !important; max-width:98%; max-height:98%; display:flex; flex-direction:column; border:3px solid #10B981 !important; box-shadow:0 10px 26px rgba(16,185,129,0.34) !important; }
@@ -163,11 +166,11 @@
   .card-quick-zoom-btn, .card-quick-audio-btn { position:absolute; right:5px; background:rgba(15,23,42,0.68); color:white; border:none; border-radius:50%; width:26px; height:26px; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:4; }
   .card-quick-zoom-btn { top:5px; }
   .card-quick-audio-btn { top:35px; }
-  .card-caption-box { padding:7px 6px; text-align:center; font-size:clamp(12.5px,1.1vw,15px); font-weight:800; color:#1E293B; background:#FFF; line-height:1.25; min-height:30px; flex-shrink:0; border-top:1px solid #F1F5F9; }
+  .card-caption-box { padding:6px 6px; text-align:center; font-size:clamp(12.5px,1.1vw,15px); font-weight:800; color:#1E293B; background:#FFF; line-height:1.25; min-height:28px; flex-shrink:0; border-top:1px solid #F1F5F9; }
 
-  .feedback-toast-banner { display:none; background:#ECFDF5; border:1.5px solid #10B981; border-radius:12px; padding:8px 14px; margin-bottom:8px; font-size:0.92rem; font-weight:800; color:#065F46; animation:fadeIn 0.3s; flex-shrink:0; }
+  .feedback-toast-banner { display:none; background:#ECFDF5; border:1.5px solid #10B981; border-radius:12px; padding:7px 12px; margin-bottom:6px; font-size:0.9rem; font-weight:800; color:#065F46; animation:fadeIn 0.3s; flex-shrink:0; }
   @keyframes fadeIn { from{opacity:0;transform:translateY(-4px);} to{opacity:1;transform:translateY(0);} }
-  .panel-bottom-bar { flex-shrink:0; margin-top:6px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+  .panel-bottom-bar { flex-shrink:0; margin-top:5px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
 
   #entryGateModal { background:rgba(15,23,42,0.7); backdrop-filter:blur(10px); z-index:1500; }
   .gate-box { background:#FFF; border-radius:24px; padding:28px 26px; max-width:540px; width:92vw; text-align:center; box-shadow:0 24px 60px rgba(15,23,42,0.35); animation:popIn 0.25s ease; }
@@ -238,8 +241,14 @@
   .bulk-field-item.checked { border-color:#818CF8; background:#EEF2FF; }
   .bulk-field-label { display:inline-flex; align-items:center; gap:5px; font-weight:800; color:#1E293B; cursor:pointer; white-space:nowrap; user-select:none; }
   .bulk-field-label input[type="checkbox"] { width:15px; height:15px; accent-color:#4F46E5; cursor:pointer; margin:0; }
+  .bulk-speech-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; padding:7px 10px; background:#FFF; border:1px solid #E2E8F0; border-radius:9px; align-items:center; font-size:11.5px; }
+  .bulk-speech-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 7px; border-radius:8px; background:#F8FAFC; border:1px solid #CBD5E1; font-weight:700; color:#334155; }
+  .bulk-speech-chip.checked { border-color:#818CF8; background:#EEF2FF; }
   .bulk-defaults-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:8px; border-top:1px dashed #CBD5E1; }
   .bulk-apply-status { font-size:12px; font-weight:800; color:#059669; display:none; }
+
+  .ed-speak-chk { display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:800; color:#1D4ED8; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 7px; border-radius:8px; cursor:pointer; white-space:nowrap; user-select:none; }
+  .ed-speak-chk input { margin:0; cursor:pointer; accent-color:#3B82F6; }
 
   .q-edit-box { border:1px solid #CBD5E1; background:#F8FAFC; border-radius:12px; padding:12px; margin-bottom:14px; }
   .ed-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; font-size:12px; }
@@ -280,11 +289,15 @@
   #pdfRenderHost { position:fixed; left:0; top:0; width:760px; background:#FFF; color:#0F172A; padding:10px 14px; z-index:-10; pointer-events:none; opacity:0; }
 
   @media (max-width:768px) {
+    .stage-top-toolbar { gap:5px; padding:2px 2px 4px 2px; }
+    .question-banner { flex:1 0 100%; order:3; padding:4px 8px; }
     .stage-split-row, .stage-split-row.layout-swapped { flex-direction:column; }
-    .left-panel { width:100% !important; max-width:100% !important; min-width:0; height:44%; }
-    .game-container.choices-hidden .left-panel { height:100% !important; }
+    .left-panel { width:100% !important; max-width:100% !important; min-width:0; height:44%; padding:4px 6px; }
+    .game-container.choices-hidden .left-panel { height:100% !important; padding:4px 6px; }
+    .game-container.choices-hidden #stage1BottomBar { right:10px; bottom:10px; gap:6px; }
+    .btn-reveal-choices { height:44px; padding:0 18px; font-size:1rem; }
     .resizer-handle { display:none !important; }
-    .right-panel { height:56%; }
+    .right-panel { height:56%; padding:4px 6px; }
     .gate-actions, .batch-pool-grid2, .bulk-defaults-grid { grid-template-columns:1fr; }
     .vocab-cards-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
   }
@@ -336,9 +349,22 @@
     </div>
   </div>
 
+  <!-- 整合後的單列工具列：左狀態｜中問題橫欄｜右跳題棒＋語音/文字提示 -->
   <div class="stage-top-toolbar" id="stageTopToolbar">
-    <div class="stage-status-chip" id="stageStatusChip">🤔 先想一想答案（想好後按「選圖回答」）</div>
+    <div class="stage-status-chip" id="stageStatusChip">🤔 1/1</div>
+    <div class="question-banner" id="questionBanner">
+      <div class="question-text" id="promptQuestionText"></div>
+      <div class="audio-only-hint" id="promptAudioOnlyHint">🎧 聆聽題目作答</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" class="btn-initial-cue" id="btnInitialCue" onclick="triggerInitialCue()">🔤 字頭提示</button>
+        <button type="button" class="btn btn-outline" style="height:26px;padding:0 8px;font-size:12px;" onclick="speakPromptQuestion()" title="朗讀引入提問">🔊</button>
+      </div>
+    </div>
     <div class="prompt-toggles-bar">
+      <div class="question-jump-pill" id="stageQuestionJumpWrapper" title="跳轉至指定題目">
+        <span>📋</span>
+        <select id="stageQuestionJumpSelect" class="question-jump-select" onchange="jumpToQuestion(parseInt(this.value))"></select>
+      </div>
       <button type="button" class="prompt-toggle-pill active-voice" id="btnToggleVoicePrompt" onclick="toggleVoicePrompt()"><span id="lblVoicePrompt">🔊 語音提示</span><span class="prompt-toggle-state" id="stateVoicePrompt">開</span></button>
       <button type="button" class="prompt-toggle-pill active-text" id="btnToggleTextPrompt" onclick="toggleTextPrompt()"><span id="lblTextPrompt">📝 文字提示</span><span class="prompt-toggle-state" id="stateTextPrompt">開</span></button>
     </div>
@@ -346,25 +372,15 @@
 
   <div class="stage-split-row" id="stageSplitRow">
     <div class="left-panel" id="leftPanel">
-      <div class="panel-header-row"><div class="panel-title" id="scenarioPanelTitle">情境題目 (1/1)</div></div>
-      <div class="question-banner">
-        <div class="question-text" id="promptQuestionText"></div>
-        <div class="audio-only-hint" id="promptAudioOnlyHint">🎧 聆聽題目作答</div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button type="button" class="btn-initial-cue" id="btnInitialCue" onclick="triggerInitialCue()">🔤 字頭提示</button>
-          <button type="button" class="btn btn-outline" style="height:28px;padding:0 9px;font-size:12px;" onclick="speakPromptQuestion()" title="朗讀引入提問">🔊</button>
-        </div>
-      </div>
       <div class="scenario-stage-area" id="promptCardArea"></div>
       <div id="stage1BottomBar">
-        <button type="button" class="btn btn-outline" id="btnStage1Prev" style="display:none;height:40px;padding:0 16px;font-size:0.95rem;" onclick="prevQuestion()">⬅️ 上一題</button>
+        <button type="button" class="btn btn-outline" id="btnStage1Prev" style="display:none;height:38px;padding:0 14px;font-size:0.9rem;" onclick="prevQuestion()">⬅️ 上一題</button>
         <button type="button" class="btn btn-reveal-choices" id="btnRevealChoices" onclick="revealChoicesStage()"><span class="finger-bounce-icon">👆</span><span id="revealChoicesText">選圖回答</span></button>
-        <button type="button" class="btn btn-success" id="btnStage1Next" style="display:none;height:40px;padding:0 18px;font-size:0.95rem;" onclick="nextQuestion()">➡️ 下一題</button>
+        <button type="button" class="btn btn-success" id="btnStage1Next" style="display:none;height:38px;padding:0 15px;font-size:0.9rem;" onclick="nextQuestion()">➡️ 下一題</button>
       </div>
     </div>
     <div class="resizer-handle" id="resizerHandle" title="左右拖動自訂比例 (雙擊還原 4.5:5.5)"><div class="resizer-line"></div><div class="resizer-micro-arrow">◂▸</div></div>
     <div class="right-panel" id="rightPanel">
-      <div class="panel-header-row"><div class="panel-title" id="rightPanelTitle">選擇相符的關聯卡片</div></div>
       <div id="feedbackBanner" class="feedback-toast-banner"></div>
       <div class="choices-grid-canvas" id="choicesGrid"></div>
       <div id="distractorMiniBar" class="distractor-mini-bar"></div>
@@ -532,6 +548,19 @@
             <input type="text" id="bulkFeedbackInput" class="ed-inp" style="flex:1;min-width:130px;" placeholder="例：無錯啦！帶雨具就唔會淋濕！" oninput="autoCheckBulkField('Feedback')">
             <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的回饋話語" onclick="openSentencePicker('bulk_feedback', -1)">🕒</button>
           </div>
+          <div class="bulk-field-item" id="bulkItemWrongFeedback" style="grid-column:1/-1;">
+            <label class="bulk-field-label"><input type="checkbox" id="bulkChkWrongFeedback" onchange="syncBulkItemHighlight('WrongFeedback')"><span>自選答錯提示：</span></label>
+            <input type="text" id="bulkWrongFeedbackInput" class="ed-inp" style="flex:1;min-width:180px;" placeholder="選填，留空則用系統預設（唔係呢個喎，你再試下啦！）" oninput="autoCheckBulkField('WrongFeedback')">
+            <button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的答錯提示" onclick="openSentencePicker('bulk_wrongFeedback', -1)">🕒</button>
+          </div>
+        </div>
+        <div class="bulk-speech-row">
+          <b style="color:#312E81;">🔊 語音播報統一設定：</b>
+          <label class="bulk-speech-chip" id="bulkItemSpeakQ"><input type="checkbox" id="bulkChkSpeakQ" onchange="syncBulkItemHighlight('SpeakQ')"><span>引入提問</span><select id="bulkSpeakQVal" class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="autoCheckBulkField('SpeakQ')"><option value="1">🔊 讀出</option><option value="0">🔇 不讀</option></select></label>
+          <label class="bulk-speech-chip" id="bulkItemSpeakConnQ"><input type="checkbox" id="bulkChkSpeakConnQ" onchange="syncBulkItemHighlight('SpeakConnQ')"><span>關聯詞問句</span><select id="bulkSpeakConnQVal" class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="autoCheckBulkField('SpeakConnQ')"><option value="1">🔊 讀出</option><option value="0">🔇 不讀</option></select></label>
+          <label class="bulk-speech-chip" id="bulkItemSpeakMatch"><input type="checkbox" id="bulkChkSpeakMatch" onchange="syncBulkItemHighlight('SpeakMatch')"><span>配對完整句</span><select id="bulkSpeakMatchVal" class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="autoCheckBulkField('SpeakMatch')"><option value="1">🔊 讀出</option><option value="0">🔇 不讀</option></select></label>
+          <label class="bulk-speech-chip" id="bulkItemSpeakFb"><input type="checkbox" id="bulkChkSpeakFb" onchange="syncBulkItemHighlight('SpeakFb')"><span>過關回饋</span><select id="bulkSpeakFbVal" class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="autoCheckBulkField('SpeakFb')"><option value="1">🔊 讀出</option><option value="0">🔇 不讀</option></select></label>
+          <label class="bulk-speech-chip" id="bulkItemSpeakWrong"><input type="checkbox" id="bulkChkSpeakWrong" onchange="syncBulkItemHighlight('SpeakWrong')"><span>答錯提示</span><select id="bulkSpeakWrongVal" class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="autoCheckBulkField('SpeakWrong')"><option value="1">🔊 讀出</option><option value="0">🔇 不讀</option></select></label>
         </div>
         <div class="bulk-defaults-footer">
           <label style="font-size:0.82rem;font-weight:700;color:#1E3A8A;display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="bulkAutoApplyNewCheck" checked style="width:16px;height:16px;accent-color:#4F46E5;cursor:pointer;"><span>新增題目 / 批次加情境圖時自動預設帶入以上已勾選資料</span></label>
@@ -545,6 +574,7 @@
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <label style="font-size:0.8rem;font-weight:700;color:#065F46;display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;padding:3px 9px;border-radius:8px;border:1px solid #A7F3D0;cursor:pointer;"><input type="checkbox" id="editorAutoFillNameCheck" checked onchange="isAutoFillFilenameEnabled=this.checked;localStorage.setItem('matching_autofill_name',this.checked?'true':'false');"><span>選圖自動填入檔名</span></label>
         <label style="font-size:0.8rem;font-weight:700;color:#92400E;display:inline-flex;align-items:center;gap:5px;background:#FFFBEB;padding:3px 9px;border-radius:8px;border:1px solid #FDE68A;cursor:pointer;"><input type="checkbox" id="lessonAllowStage1SkipCheck" onchange="editingAllowStage1Skip=this.checked;renderQuestionsEditList();"><span>允許未選圖前跳下一題 (整份預設)</span></label>
+        <label style="font-size:0.8rem;font-weight:700;color:#3730A3;display:inline-flex;align-items:center;gap:5px;background:#EEF2FF;padding:3px 9px;border-radius:8px;border:1px solid #C7D2FE;cursor:pointer;"><input type="checkbox" id="lessonShowJumpBarCheck" onchange="editingShowQuestionJumpBar=this.checked;"><span>顯示「題目選擇棒」</span></label>
         <label style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;"><span>出題順序：</span><select id="lessonQuestionOrderSelect" class="conn-select" onchange="editingQuestionOrder=this.value"><option value="sequential">📋 順序出題</option><option value="random">🎲 隨機出題</option></select></label>
         <label style="font-size:0.82rem;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;"><span>版面位置：</span><select id="lessonLayoutDirectionSelect" class="conn-select" onchange="editingLayoutDirection=this.value"><option value="prompt-left">🖼️ 情境在左</option><option value="choices-left">🧩 答案在左</option></select></label>
         <div style="display:flex;align-items:center;gap:4px;font-size:0.82rem;font-weight:700;color:#334155;"><span>增加題目 -</span><input type="number" id="bulkAddCountInput" value="1" min="1" max="30" style="width:46px;padding:2px 4px;text-align:center;border:1px solid #CBD5E1;border-radius:6px;font-weight:bold;"><span>題</span><button type="button" class="btn btn-primary mini-btn" onclick="addBulkQuestions()">➕ 增加</button></div>
@@ -555,7 +585,7 @@
   </div>
 </div>
 
-<!-- PDF 選項小視窗 -->
+<!-- PDF 設定小視窗 -->
 <div class="modal-overlay" id="pdfOptionsModal" style="z-index:1350;">
   <div class="modal-box" style="max-width:540px;">
     <div class="modal-title">📄 PDF 工作紙設定</div>
@@ -601,6 +631,7 @@
     </div>
   </div>
 </div>
+
 <!-- 圖卡素材重用盤 -->
 <div class="modal-overlay" id="assetPaletteModal" style="z-index:1260;">
   <div class="modal-box" style="max-width:820px;">
@@ -721,16 +752,16 @@
   let currentLang=localStorage.getItem('matching_app_lang')||'yue',isVoicePromptEnabled=localStorage.getItem('matching_voice_prompt')!=='false',isTextPromptEnabled=localStorage.getItem('matching_text_prompt')!=='false',isThinkFirstMode=localStorage.getItem('matching_think_first')!=='false',isAutoFillFilenameEnabled=localStorage.getItem('matching_autofill_name')!=='false',isChoicesRevealed=false,hasManualCardResize=false;
   let currentLesson=null,runtimeQuestions=[],currentQuestionIndex=0,isAnsweredCorrectly=false,isDistractorsExpanded=false,isConnectivesVisible=false,isCueModeActive=false,foundCorrectChoiceIds=new Set(),connectiveTipTimer=null,delayedMatchTimer=null,delayedFeedbackTimer=null,feedbackSpeakSessionId=0;
   let vocabList=[],reviewedVocabIndices=new Set(),currentFlashcardIndex=0,vocabDonePrompted=false,reviewCurrentPageIndex=0,reviewPagesList=[],currentReviewMode='all',timerInterval=null,timerRemainingSeconds=60;
-  let editingQuestions=[],editingQuestionOrder='sequential',editingLayoutDirection='prompt-left',editingAllowStage1Skip=false,editingSourceLessonId=null,batchScenarioPool=[],batchChoicePool=[],batchPoolExpanded=true,bulkDefaultsExpanded=true,currentZoomedBatchRef=null;
+  let editingQuestions=[],editingQuestionOrder='sequential',editingLayoutDirection='prompt-left',editingAllowStage1Skip=false,editingShowQuestionJumpBar=false,editingSourceLessonId=null,batchScenarioPool=[],batchChoicePool=[],batchPoolExpanded=true,bulkDefaultsExpanded=true,currentZoomedBatchRef=null;
   let cropper=null,cropperCallback=null,rawSourceImageBase64=null,pasteCatcherTargetCallback=null,html5QrScanner=null,assetPaletteMode='choice',assetTargetQIdx=0,currentAssetList=[],selectedAssetKeys=new Set(),sendSourceQIdx=0,sendSourceCIdx=0,sentencePickerField='question',sentencePickerQIdx=0;
 
   const DB_NAME='MatchingPracticeDB',DB_STORE='lessons';
   let dbInstance=null,memoryLibrary=[];
 
   const I18N={
-    yue:{appTitle:'🧩 配對練習',notLoaded:'尚未載入練習',guideTitle:'歡迎使用配對練習！',guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！',myLibrary:'📚 我的練習庫',importBtn:'📥 匯入教材',secUnit:'秒',showConnTip:'顯示連接詞',hideConnTip:'隱藏連接詞',scenarioHeader:'情境題目',rightHeader:'選擇相符的關聯卡片',stage1Badge:'🤔 先想一想答案（想好後按「選圖回答」）',stage2Badge:'🧩 配對進行中',revealChoicesBtn:'選圖回答',thinkFirstOption:'先隱藏答案卡（自行思考後再按「選圖回答」）',voicePromptLabel:'🔊 語音提示',textPromptLabel:'📝 文字提示',stateOn:'開',stateOff:'關',audioOnlyHint:'🎧 聆聽題目作答',initialCue:'🔤 字頭提示',prevQ:'⬅️ 上一題',retryQ:'🔄 重答此題',coherentBtn:'🖼️ 連貫展示',nextQ:'➡️ 下一題',finishBtn:'🏆 完成練習',gateSubtitle:'請選擇開始方式：',gateVocab:'溫習詞彙',gateVocabSub:'抽認卡點讀預習',gateMatch:'直接開始配對',gateMatchSub:'進入配對挑戰',cancelBack:'取消返回',vocabHeader:'📖 詞彙溫習庫 (點選圖卡展開大圖朗讀)',startMatch:'🧩 開始配對',leave:'🚪 離開',prevCard:'◀ 上一張',speakBtn:'🔊 朗讀',nextCard:'下一張 ▶',vocabDoneTitle:'所有詞彙溫習完啦！',vocabDoneDesc:'準備好進入配對練習了嗎？',vocabStay:'📖 繼續溫習',vocabStart:'🧩 開始配對練習',remainCorrect:'💡 答對了！還有其他正確答案，請繼續選擇！',allCorrect:'🎉 太棒了！已找出所有正確答案！',wrongSpeak:'唔係呢個喎，你再試下啦！',timeUpSpeak:'夠鐘啦！可以再試過！',timeUpAlert:'⏰ 夠鐘啦！挑戰結束！',certTitle:'做得好！完成練習啦！',certSpeak:'做得好！完成練習啦！',certReview:'📖 全篇重溫',certRestart:'🔄 重新挑戰',close:'✕ 關閉',reviewSpeakAll:'🔊 朗讀整句',reviewPrev:'◀ 上一頁',reviewNext:'下一頁 ▶',reviewFinishAll:'🏆 完成重溫',reviewFinishOne:'✓ 看完本題',cueSpeechPrefix:'字頭提示：',qUnit:'題',pasteBoxText:'請貼上答案卡',showWrongCards:'錯誤選項',hideWrongCards:'收起錯誤選項',tapToShow:'按此展開'},
-    cmn:{appTitle:'🧩 配对练习',notLoaded:'尚未加载练习',guideTitle:'欢迎使用配对练习！',guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！',myLibrary:'📚 我的练习库',importBtn:'📥 导入教材',secUnit:'秒',showConnTip:'显示连接词',hideConnTip:'隐藏连接词',scenarioHeader:'情境题目',rightHeader:'选择相符的关联卡片',stage1Badge:'🤔 先想一想答案（想好后按「选图回答」）',stage2Badge:'🧩 配对进行中',revealChoicesBtn:'选图回答',thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）',voicePromptLabel:'🔊 语音提示',textPromptLabel:'📝 文字提示',stateOn:'开',stateOff:'关',audioOnlyHint:'🎧 聆听题目作答',initialCue:'🔤 字头提示',prevQ:'⬅️ 上一题',retryQ:'🔄 重答此题',coherentBtn:'🖼️ 连贯展示',nextQ:'➡️ 下一题',finishBtn:'🏆 完成练习',gateSubtitle:'请选择开始方式：',gateVocab:'温习词汇',gateVocabSub:'抽认卡点读预习',gateMatch:'直接开始配对',gateMatchSub:'进入配对挑战',cancelBack:'取消返回',vocabHeader:'📖 词汇温习库 (点选图卡展开大图朗读)',startMatch:'🧩 开始配对',leave:'🚪 离开',prevCard:'◀ 上一张',speakBtn:'🔊 朗读',nextCard:'下一张 ▶',vocabDoneTitle:'所有词汇温习完啦！',vocabDoneDesc:'准备好进入配对练习了吗？',vocabStay:'📖 继续温习',vocabStart:'🧩 开始配对练习',remainCorrect:'💡 答对了！还有其他正确答案，请继续选择！',allCorrect:'🎉 太棒了！已找出所有正确答案！',wrongSpeak:'不是这个哦，再试一次吧！',timeUpSpeak:'时间到了！可以再试一次！',timeUpAlert:'⏰ 时间到了！挑战结束！',certTitle:'做得好！完成练习啦！',certSpeak:'做得好！完成练习啦！',certReview:'📖 全篇重溫',certRestart:'🔄 重新挑战',close:'✕ 关闭',reviewSpeakAll:'🔊 朗读整句',reviewPrev:'◀ 上一页',reviewNext:'下一页 ▶',reviewFinishAll:'🏆 完成重温',reviewFinishOne:'✓ 看完本题',cueSpeechPrefix:'字头提示：',qUnit:'题',pasteBoxText:'请贴上答案卡',showWrongCards:'错误选项',hideWrongCards:'收起错误选项',tapToShow:'按此展开'},
-    en:{appTitle:'🧩 Matching Practice',notLoaded:'No practice loaded',guideTitle:'Welcome to Matching Practice!',guideDesc:'No practice is currently loaded.<br>Open your library (includes a starter example) or import a lesson to begin!',myLibrary:'📚 My Library',importBtn:'📥 Import Lesson',secUnit:'s',showConnTip:'Show Connectives',hideConnTip:'Hide Connectives',scenarioHeader:'Scenario',rightHeader:'Choose Matching Cards',stage1Badge:'🤔 Think First (Tap "Choose Picture" when ready)',stage2Badge:'🧩 Matching',revealChoicesBtn:'Choose Picture',thinkFirstOption:'Hide answer cards first (think before tapping Choose Picture)',voicePromptLabel:'🔊 Voice Prompt',textPromptLabel:'📝 Text Prompt',stateOn:'ON',stateOff:'OFF',audioOnlyHint:'🎧 Listen & Match',initialCue:'🔤 First-Word Cue',prevQ:'⬅️ Previous',retryQ:'🔄 Retry',coherentBtn:'🖼️ Story View',nextQ:'➡️ Next',finishBtn:'🏆 Finish',gateSubtitle:'Choose how to start:',gateVocab:'Review Vocabulary',gateVocabSub:'Flashcards & Audio',gateMatch:'Start Matching',gateMatchSub:'Begin the Challenge',cancelBack:'Cancel',vocabHeader:'📖 Vocabulary Review (Tap card to enlarge & listen)',startMatch:'🧩 Start Matching',leave:'🚪 Leave',prevCard:'◀ Prev',speakBtn:'🔊 Speak',nextCard:'Next ▶',vocabDoneTitle:'All Vocabulary Reviewed!',vocabDoneDesc:'Ready to start the matching practice?',vocabStay:'📖 Keep Reviewing',vocabStart:'🧩 Start Matching',remainCorrect:'💡 Correct! There are more matching cards—keep going!',allCorrect:'🎉 Great job! You found all correct answers!',wrongSpeak:'Not quite, try again!',timeUpSpeak:"Time's up! Give it another try!",timeUpAlert:"⏰ Time's up!",certTitle:'Well Done! Practice Complete!',certSpeak:'Great job! You completed the practice!',certReview:'📖 Review All',certRestart:'🔄 Play Again',close:'✕ Close',reviewSpeakAll:'🔊 Read Sentence',reviewPrev:'◀ Prev',reviewNext:'Next ▶',reviewFinishAll:'🏆 Finish Review',reviewFinishOne:'✓ Done',cueSpeechPrefix:'Cue: ',qUnit:'Qs',pasteBoxText:'Paste Answer Card',showWrongCards:'Wrong Cards',hideWrongCards:'Hide Wrong Cards',tapToShow:'Tap to view'}
+    yue:{appTitle:'🧩 配對練習',notLoaded:'尚未載入練習',guideTitle:'歡迎使用配對練習！',guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！',myLibrary:'📚 我的練習庫',importBtn:'📥 匯入教材',secUnit:'秒',showConnTip:'顯示連接詞',hideConnTip:'隱藏連接詞',scenarioHeader:'情境題目',rightHeader:'選擇相符的關聯卡片',stage1Badge:'先想一想答案（想好後按「選圖回答」）',stage2Badge:'配對進行中',revealChoicesBtn:'選圖回答',thinkFirstOption:'先隱藏答案卡（自行思考後再按「選圖回答」）',voicePromptLabel:'🔊 語音提示',textPromptLabel:'📝 文字提示',stateOn:'開',stateOff:'關',audioOnlyHint:'🎧 聆聽題目作答',initialCue:'🔤 字頭提示',prevQ:'⬅️ 上一題',retryQ:'🔄 重答此題',coherentBtn:'🖼️ 連貫展示',nextQ:'➡️ 下一題',finishBtn:'🏆 完成練習',gateSubtitle:'請選擇開始方式：',gateVocab:'溫習詞彙',gateVocabSub:'抽認卡點讀預習',gateMatch:'直接開始配對',gateMatchSub:'進入配對挑戰',cancelBack:'取消返回',vocabHeader:'📖 詞彙溫習庫 (點選圖卡展開大圖朗讀)',startMatch:'🧩 開始配對',leave:'🚪 離開',prevCard:'◀ 上一張',speakBtn:'🔊 朗讀',nextCard:'下一張 ▶',vocabDoneTitle:'所有詞彙溫習完啦！',vocabDoneDesc:'準備好進入配對練習了嗎？',vocabStay:'📖 繼續溫習',vocabStart:'🧩 開始配對練習',remainCorrect:'💡 答對了！還有其他正確答案，請繼續選擇！',allCorrect:'🎉 太棒了！已找出所有正確答案！',wrongSpeak:'唔係呢個喎，你再試下啦！',timeUpSpeak:'夠鐘啦！可以再試過！',timeUpAlert:'⏰ 夠鐘啦！挑戰結束！',certTitle:'做得好！完成練習啦！',certSpeak:'做得好！完成練習啦！',certReview:'📖 全篇重溫',certRestart:'🔄 重新挑戰',close:'✕ 關閉',reviewSpeakAll:'🔊 朗讀整句',reviewPrev:'◀ 上一頁',reviewNext:'下一頁 ▶',reviewFinishAll:'🏆 完成重溫',reviewFinishOne:'✓ 看完本題',cueSpeechPrefix:'字頭提示：',qUnit:'題',pasteBoxText:'請貼上答案卡',showWrongCards:'錯誤選項',hideWrongCards:'收起錯誤選項',tapToShow:'按此展開',qJumpLabel:'第 {n} 題'},
+    cmn:{appTitle:'🧩 配对练习',notLoaded:'尚未加载练习',guideTitle:'欢迎使用配对练习！',guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！',myLibrary:'📚 我的练习库',importBtn:'📥 导入教材',secUnit:'秒',showConnTip:'显示连接词',hideConnTip:'隐藏连接词',scenarioHeader:'情境题目',rightHeader:'选择相符的关联卡片',stage1Badge:'先想一想答案（想好后按「选图回答」）',stage2Badge:'配对进行中',revealChoicesBtn:'选图回答',thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）',voicePromptLabel:'🔊 语音提示',textPromptLabel:'📝 文字提示',stateOn:'开',stateOff:'关',audioOnlyHint:'🎧 聆听题目作答',initialCue:'🔤 字头提示',prevQ:'⬅️ 上一题',retryQ:'🔄 重答此题',coherentBtn:'🖼️ 连贯展示',nextQ:'➡️ 下一题',finishBtn:'🏆 完成练习',gateSubtitle:'请选择开始方式：',gateVocab:'温习词汇',gateVocabSub:'抽认卡点读预习',gateMatch:'直接开始配对',gateMatchSub:'进入配对挑战',cancelBack:'取消返回',vocabHeader:'📖 词汇温习库 (点选图卡展开大图朗读)',startMatch:'🧩 开始配对',leave:'🚪 离开',prevCard:'◀ 上一张',speakBtn:'🔊 朗读',nextCard:'下一张 ▶',vocabDoneTitle:'所有词汇温习完啦！',vocabDoneDesc:'准备好进入配对练习了吗？',vocabStay:'📖 继续温习',vocabStart:'🧩 开始配对练习',remainCorrect:'💡 答对了！还有其他正确答案，请继续选择！',allCorrect:'🎉 太棒了！已找出所有正确答案！',wrongSpeak:'不是这个哦，再试一次吧！',timeUpSpeak:'时间到了！可以再试一次！',timeUpAlert:'⏰ 时间到了！挑战结束！',certTitle:'做得好！完成练习啦！',certSpeak:'做得好！完成练习啦！',certReview:'📖 全篇重溫',certRestart:'🔄 重新挑战',close:'✕ 关闭',reviewSpeakAll:'🔊 朗读整句',reviewPrev:'◀ 上一页',reviewNext:'下一页 ▶',reviewFinishAll:'🏆 完成重温',reviewFinishOne:'✓ 看完本题',cueSpeechPrefix:'字头提示：',qUnit:'题',pasteBoxText:'请贴上答案卡',showWrongCards:'错误选项',hideWrongCards:'收起错误选项',tapToShow:'按此展开',qJumpLabel:'第 {n} 题'},
+    en:{appTitle:'🧩 Matching Practice',notLoaded:'No practice loaded',guideTitle:'Welcome to Matching Practice!',guideDesc:'No practice is currently loaded.<br>Open your library (includes a starter example) or import a lesson to begin!',myLibrary:'📚 My Library',importBtn:'📥 Import Lesson',secUnit:'s',showConnTip:'Show Connectives',hideConnTip:'Hide Connectives',scenarioHeader:'Scenario',rightHeader:'Choose Matching Cards',stage1Badge:'Think First (Tap "Choose Picture" when ready)',stage2Badge:'Matching',revealChoicesBtn:'Choose Picture',thinkFirstOption:'Hide answer cards first (think before tapping Choose Picture)',voicePromptLabel:'🔊 Voice Prompt',textPromptLabel:'📝 Text Prompt',stateOn:'ON',stateOff:'OFF',audioOnlyHint:'🎧 Listen & Match',initialCue:'🔤 First-Word Cue',prevQ:'⬅️ Previous',retryQ:'🔄 Retry',coherentBtn:'🖼️ Story View',nextQ:'➡️ Next',finishBtn:'🏆 Finish',gateSubtitle:'Choose how to start:',gateVocab:'Review Vocabulary',gateVocabSub:'Flashcards & Audio',gateMatch:'Start Matching',gateMatchSub:'Begin the Challenge',cancelBack:'Cancel',vocabHeader:'📖 Vocabulary Review (Tap card to enlarge & listen)',startMatch:'🧩 Start Matching',leave:'🚪 Leave',prevCard:'◀ Prev',speakBtn:'🔊 Speak',nextCard:'Next ▶',vocabDoneTitle:'All Vocabulary Reviewed!',vocabDoneDesc:'Ready to start the matching practice?',vocabStay:'📖 Keep Reviewing',vocabStart:'🧩 Start Matching',remainCorrect:'💡 Correct! There are more matching cards—keep going!',allCorrect:'🎉 Great job! You found all correct answers!',wrongSpeak:'Not quite, try again!',timeUpSpeak:"Time's up! Give it another try!",timeUpAlert:"⏰ Time's up!",certTitle:'Well Done! Practice Complete!',certSpeak:'Great job! You completed the practice!',certReview:'📖 Review All',certRestart:'🔄 Play Again',close:'✕ Close',reviewSpeakAll:'🔊 Read Sentence',reviewPrev:'◀ Prev',reviewNext:'Next ▶',reviewFinishAll:'🏆 Finish Review',reviewFinishOne:'✓ Done',cueSpeechPrefix:'Cue: ',qUnit:'Qs',pasteBoxText:'Paste Answer Card',showWrongCards:'Wrong Cards',hideWrongCards:'Hide Wrong Cards',tapToShow:'Tap to view',qJumpLabel:'Q{n}'}
   };
 
   const t=(k)=>(I18N[currentLang]&&I18N[currentLang][k])||I18N.yue[k]||k;
@@ -751,14 +782,13 @@
     document.getElementById('guideTitleText').innerText=t('guideTitle');document.getElementById('guideDescText').innerHTML=t('guideDesc');
     document.getElementById('btnGuideLib').innerText=t('myLibrary');document.getElementById('btnGuideImport').innerText=t('importBtn');
     document.getElementById('timerSecUnit').innerText=t('secUnit');document.getElementById('connectiveTipBubble').innerText=isConnectivesVisible?t('hideConnTip'):t('showConnTip');
-    document.getElementById('rightPanelTitle').innerText=t('rightHeader');document.getElementById('promptAudioOnlyHint').innerText=t('audioOnlyHint');
+    document.getElementById('promptAudioOnlyHint').innerText=t('audioOnlyHint');
     document.getElementById('btnInitialCue').innerText=t('initialCue');document.getElementById('btnStage1Prev').innerText=t('prevQ');
     document.getElementById('revealChoicesText').innerText=t('revealChoicesBtn');document.getElementById('btnPrevQuestion').innerText=t('prevQ');
     document.getElementById('btnRetryQuestion').innerText=t('retryQ');document.getElementById('btnCoherentDisplay').innerText=t('coherentBtn');
     const isLast=runtimeQuestions.length>0&&currentQuestionIndex===runtimeQuestions.length-1;
     document.getElementById('btnNextQuestion').innerText=isLast?t('finishBtn'):t('nextQ');document.getElementById('btnStage1Next').innerText=isLast?t('finishBtn'):t('nextQ');
-    if(runtimeQuestions.length>0)document.getElementById('scenarioPanelTitle').innerText=`${t('scenarioHeader')} (${currentQuestionIndex+1}/${runtimeQuestions.length})`;
-    syncStageUI();syncPromptTogglesUI();
+    syncStageUI();syncPromptTogglesUI();renderQuestionJumpBar();
     if(isAnsweredCorrectly)renderDistractorControls();
     document.getElementById('gateLessonSubtitle').innerText=t('gateSubtitle');document.getElementById('gateVocabLabel').innerText=t('gateVocab');
     document.getElementById('gateVocabCount').innerText=t('gateVocabSub');document.getElementById('gateMatchLabel').innerText=t('gateMatch');
@@ -776,12 +806,33 @@
   }
   function cancelPendingFeedbackSpeech(){feedbackSpeakSessionId++;if(delayedMatchTimer){clearTimeout(delayedMatchTimer);delayedMatchTimer=null;}if(delayedFeedbackTimer){clearTimeout(delayedFeedbackTimer);delayedFeedbackTimer=null;}}
   const isStage1SkipAllowed=(lesson,q)=>q?.stage1SkipMode==='allow'?true:(q?.stage1SkipMode==='deny'?false:!!(lesson&&lesson.allowStage1Skip));
-  function syncStageUI(){const gc=document.getElementById('gameContainer'),chip=document.getElementById('stageStatusChip');gc.classList.toggle('choices-hidden',!isChoicesRevealed);chip.classList.toggle('matching',isChoicesRevealed);chip.innerText=isChoicesRevealed?t('stage2Badge'):t('stage1Badge');}
+  function syncStageUI(){
+    const gc=document.getElementById('gameContainer'),chip=document.getElementById('stageStatusChip');
+    gc.classList.toggle('choices-hidden',!isChoicesRevealed);chip.classList.toggle('matching',isChoicesRevealed);
+    const qCounter=runtimeQuestions.length>0?`${currentQuestionIndex+1}/${runtimeQuestions.length}`:'';
+    chip.innerText=isChoicesRevealed?(qCounter?`🧩 ${qCounter}`:'🧩'):(qCounter?`🤔 ${qCounter}`:'🤔');
+    chip.title=isChoicesRevealed?t('stage2Badge'):t('stage1Badge');
+  }
   function applyLessonLayoutDirection(){const splitRow=document.getElementById('stageSplitRow');if(splitRow)splitRow.classList.toggle('layout-swapped',!!(currentLesson&&currentLesson.layoutDirection==='choices-left'));}
 
+  function renderQuestionJumpBar(){
+    const wrap=document.getElementById('stageQuestionJumpWrapper'),sel=document.getElementById('stageQuestionJumpSelect');
+    if(!wrap||!sel)return;
+    if(!currentLesson||!currentLesson.showQuestionJumpBar||runtimeQuestions.length===0){wrap.style.display='none';return;}
+    sel.innerHTML='';
+    runtimeQuestions.forEach((q,i)=>{
+      const opt=document.createElement('option');opt.value=i;
+      const baseLbl=t('qJumpLabel').replace('{n}',i+1),txt=(q.prompt?.text||'').trim();
+      opt.innerText=(isTextPromptEnabled&&txt)?`${baseLbl}：${txt.length>12?txt.slice(0,12)+'…':txt}`:baseLbl;
+      if(i===currentQuestionIndex)opt.selected=true;
+      sel.appendChild(opt);
+    });
+    sel.value=String(currentQuestionIndex);wrap.style.display='inline-flex';
+  }
+  function jumpToQuestion(idx){if(isNaN(idx)||idx<0||idx>=runtimeQuestions.length||idx===currentQuestionIndex)return;cancelPendingFeedbackSpeech();playPickSound();currentQuestionIndex=idx;renderCurrentQuestion();}
+
   function buildPairedSentence(promptCard,choiceCard,forcedLayout=null){
-    const dir=forcedLayout||(currentLesson?currentLesson.layoutDirection:'prompt-left');
-    const isSwapped=(dir==='choices-left');
+    const dir=forcedLayout||(currentLesson?currentLesson.layoutDirection:'prompt-left'),isSwapped=(dir==='choices-left');
     const first=isSwapped?choiceCard:promptCard,second=isSwapped?promptCard:choiceCard;
     const fConn=(first.connective||'').trim(),fText=(first.text||'').trim(),sConn=(second.connective||'').trim(),sText=(second.text||'').trim();
     const p1=fConn?`${fConn} ${fText}`.trim():fText,p2=sConn?`${sConn} ${sText}`.trim():sText;
@@ -790,9 +841,9 @@
 
   function autoFitPromptCardSize(){
     const area=document.getElementById('promptCardArea'),card=document.getElementById('promptCard');if(!area||!card)return;
-    const availW=area.clientWidth-10,availH=area.clientHeight-10;if(availW<=60||availH<=60)return;
+    const pad=!isChoicesRevealed?4:6,availW=area.clientWidth-pad,availH=area.clientHeight-pad;if(availW<=60||availH<=60)return;
     const ch=card.querySelector('.card-connective-header'),cb=card.querySelector('.card-caption-box');
-    const extraH=((ch&&getComputedStyle(ch).display!=='none')?ch.offsetHeight:0)+((cb&&getComputedStyle(cb).display!=='none')?cb.offsetHeight:0)+6;
+    const extraH=((ch&&getComputedStyle(ch).display!=='none')?ch.offsetHeight:0)+((cb&&getComputedStyle(cb).display!=='none')?cb.offsetHeight:0)+2;
     const maxImgW=Math.max(100,availW),maxImgH=Math.max(100,availH-extraH),imgEl=card.querySelector('img.card-img');
     let ratio=1;if(imgEl&&imgEl.complete&&imgEl.naturalWidth>0&&imgEl.naturalHeight>0)ratio=imgEl.naturalWidth/imgEl.naturalHeight;else if(!imgEl)ratio=Math.min(1.4,maxImgW/maxImgH);
     const fitImgW=Math.min(maxImgW,maxImgH*ratio),fitImgH=fitImgW/ratio,scale=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--prompt-scale'))||1;
@@ -804,7 +855,7 @@
     if(isAnsweredCorrectly){autoFitCorrectCardsMaxHeight();return;}
     const count=grid.querySelectorAll('.card-item').length;if(count===0)return;
     const availW=grid.clientWidth-22,availH=grid.clientHeight-22;if(availW<=60||availH<=60)return;
-    const gap=16,safetyExtraH=(isTextPromptEnabled?36:4)+18;let bestW=110,bestCols=Math.min(count,2);
+    const gap=16,safetyExtraH=(isTextPromptEnabled?34:4)+16;let bestW=110,bestCols=Math.min(count,2);
     for(let cols=1;cols<=count;cols++){const rows=Math.ceil(count/cols),cand=Math.min(Math.floor((availW-gap*(cols-1))/cols),Math.floor((availH-gap*(rows-1))/rows)-safetyExtraH);if(cand>bestW){bestW=cand;bestCols=cols;}}
     bestW=Math.max(110,Math.min(480,bestW));document.documentElement.style.setProperty('--card-custom-width',`${bestW}px`);
     grid.style.gridTemplateColumns=`repeat(${bestCols}, ${bestW}px)`;grid.style.justifyContent='center';grid.style.alignContent='center';
@@ -820,7 +871,7 @@
       let minImgH=Infinity,dims=[];
       correctEls.forEach(card=>{
         const ch=card.querySelector('.card-connective-header'),cb=card.querySelector('.card-caption-box');
-        const extraH=((ch&&getComputedStyle(ch).display!=='none')?ch.offsetHeight:0)+((cb&&getComputedStyle(cb).display!=='none')?cb.offsetHeight:0)+8;
+        const extraH=((ch&&getComputedStyle(ch).display!=='none')?ch.offsetHeight:0)+((cb&&getComputedStyle(cb).display!=='none')?cb.offsetHeight:0)+6;
         const maxImgW=Math.max(80,slotW),maxImgH=Math.max(70,slotH-extraH),imgEl=card.querySelector('img.card-img');
         let ratio=1;if(imgEl&&imgEl.complete&&imgEl.naturalWidth>0&&imgEl.naturalHeight>0)ratio=imgEl.naturalWidth/imgEl.naturalHeight;else if(!imgEl)ratio=Math.min(1.4,maxImgW/maxImgH);
         const fitImgW=Math.min(maxImgW,maxImgH*ratio),fitImgH=fitImgW/ratio;
@@ -842,33 +893,24 @@
   }
 
   function renderDistractorControls(){
-    const q=runtimeQuestions[currentQuestionIndex];
-    const miniBar=document.getElementById('distractorMiniBar'),expRow=document.getElementById('distractorExpandedRow');
+    const q=runtimeQuestions[currentQuestionIndex],miniBar=document.getElementById('distractorMiniBar'),expRow=document.getElementById('distractorExpandedRow');
     if(!miniBar||!expRow||!q||!isAnsweredCorrectly){if(miniBar)miniBar.style.display='none';if(expRow)expRow.style.display='none';return;}
     const wrongChoices=(q.choices||[]).filter(c=>!c.hidden&&!foundCorrectChoiceIds.has(c.id));
     if(wrongChoices.length===0){miniBar.style.display='none';expRow.style.display='none';return;}
-
     const thumbsHtml=wrongChoices.slice(0,4).map(c=>c.img?`<img src="${escapeAttr(c.img)}" class="distractor-mini-thumb" alt="">`:`<span class="distractor-mini-textchip">${escapeHtml(c.text)}</span>`).join('');
     miniBar.innerHTML=`<button type="button" class="distractor-toggle-pill" onclick="toggleDistractorExpand()"><span class="distractor-mini-thumbs">${thumbsHtml}</span><span>${isDistractorsExpanded?`🔼 ${t('hideWrongCards')}`:`👁️ ${t('showWrongCards')} (${wrongChoices.length}) · ${t('tapToShow')}`}</span></button>`;
-    miniBar.style.display='flex';
-
-    expRow.innerHTML='';
+    miniBar.style.display='flex';expRow.innerHTML='';
     if(isDistractorsExpanded){
       wrongChoices.forEach(c=>{
         const card=document.createElement('div');card.className=`distractor-mini-card ${c.img?'has-img':'no-img'}`;
         card.innerHTML=`<div class="distractor-mini-media">${renderCardVisualHtml(c,'mini')}<button type="button" class="distractor-mini-audio" title="${escapeAttr(t('speakBtn'))}">🔊</button></div><div class="distractor-mini-caption">${escapeHtml(c.text)}</div>`;
         card.querySelector('.distractor-mini-audio').addEventListener('click',(e)=>{e.stopPropagation();speakText(c.text);});
-        card.addEventListener('click',(e)=>zoomCard(c,e));
-        expRow.appendChild(card);
+        card.addEventListener('click',(e)=>zoomCard(c,e));expRow.appendChild(card);
       });
       expRow.style.display='flex';
     }else{expRow.style.display='none';}
   }
-
-  function toggleDistractorExpand(){
-    playPickSound();isDistractorsExpanded=!isDistractorsExpanded;renderDistractorControls();
-    if(!hasManualCardResize)requestAnimationFrame(()=>autoFitCorrectCardsMaxHeight());
-  }
+  function toggleDistractorExpand(){playPickSound();isDistractorsExpanded=!isDistractorsExpanded;renderDistractorControls();if(!hasManualCardResize)requestAnimationFrame(()=>autoFitCorrectCardsMaxHeight());}
 
   function revealChoicesStage(){playPickSound();isChoicesRevealed=true;syncStageUI();refreshCurrentDisplayConnectives();requestAnimationFrame(()=>{autoFitPromptCardSize();if(!hasManualCardResize)autoFitChoicesCardSize();});}
   function toggleThinkFirstPreference(checked){isThinkFirstMode=!!checked;localStorage.setItem('matching_think_first',isThinkFirstMode?'true':'false');}
@@ -878,8 +920,8 @@
     document.getElementById('stateVoicePrompt').innerText=isVoicePromptEnabled?t('stateOn'):t('stateOff');document.getElementById('stateTextPrompt').innerText=isTextPromptEnabled?t('stateOn'):t('stateOff');
     vBtn.classList.toggle('active-voice',isVoicePromptEnabled);tBtn.classList.toggle('active-text',isTextPromptEnabled);document.body.classList.toggle('hide-text-prompts',!isTextPromptEnabled);
   }
-  function toggleVoicePrompt(){playPickSound();isVoicePromptEnabled=!isVoicePromptEnabled;localStorage.setItem('matching_voice_prompt',isVoicePromptEnabled?'true':'false');syncPromptTogglesUI();if(!isVoicePromptEnabled){cancelPendingFeedbackSpeech();if('speechSynthesis'in window)window.speechSynthesis.cancel();}else if(runtimeQuestions.length>0&&!document.body.classList.contains('showing-guide-screen'))speakPromptQuestion();}
-  function toggleTextPrompt(){playPickSound();isTextPromptEnabled=!isTextPromptEnabled;localStorage.setItem('matching_text_prompt',isTextPromptEnabled?'true':'false');syncPromptTogglesUI();requestAnimationFrame(()=>{autoFitPromptCardSize();if(!hasManualCardResize&&isChoicesRevealed)autoFitChoicesCardSize();});}
+  function toggleVoicePrompt(){playPickSound();isVoicePromptEnabled=!isVoicePromptEnabled;localStorage.setItem('matching_voice_prompt',isVoicePromptEnabled?'true':'false');syncPromptTogglesUI();if(!isVoicePromptEnabled){cancelPendingFeedbackSpeech();if('speechSynthesis'in window)window.speechSynthesis.cancel();}else if(runtimeQuestions.length>0&&!document.body.classList.contains('showing-guide-screen'))speakPromptQuestion(true);}
+  function toggleTextPrompt(){playPickSound();isTextPromptEnabled=!isTextPromptEnabled;localStorage.setItem('matching_text_prompt',isTextPromptEnabled?'true':'false');syncPromptTogglesUI();renderQuestionJumpBar();requestAnimationFrame(()=>{autoFitPromptCardSize();if(!hasManualCardResize&&isChoicesRevealed)autoFitChoicesCardSize();});}
 
   function normalizeLesson(raw){
     if(!raw||typeof raw!=='object')return null;
@@ -887,11 +929,17 @@
     const bsPool=Array.isArray(raw.batchScenarioPool)?raw.batchScenarioPool.map(b=>({id:b.id||uid('bs'),text:String(b.text||''),img:String(b.img||''),linkedQId:b.linkedQId?String(b.linkedQId):''})).filter(b=>b.img||b.text):[];
     const bcPool=Array.isArray(raw.batchChoicePool)?raw.batchChoicePool.map(b=>({id:b.id||uid('bc'),text:String(b.text||''),img:String(b.img||'')})).filter(b=>b.img||b.text):[];
     return{
-      id:raw.id||uid('lesson'),title:String(raw.title||'未命名配對練習'),questionOrder:raw.questionOrder==='random'?'random':'sequential',layoutDirection:raw.layoutDirection==='choices-left'?'choices-left':'prompt-left',allowStage1Skip:!!raw.allowStage1Skip,isMixedMode:!!raw.isMixedMode,
+      id:raw.id||uid('lesson'),title:String(raw.title||'未命名配對練習'),questionOrder:raw.questionOrder==='random'?'random':'sequential',layoutDirection:raw.layoutDirection==='choices-left'?'choices-left':'prompt-left',allowStage1Skip:!!raw.allowStage1Skip,showQuestionJumpBar:!!raw.showQuestionJumpBar,isMixedMode:!!raw.isMixedMode,
       batchScenarioPool:bsPool,batchChoicePool:bcPool,
       questions:qs.map((q,idx)=>{
         const p=q.prompt||{},choices=Array.isArray(q.choices)?q.choices:[];
-        return{id:q.id||uid(`q${idx}`),shuffleChoices:q.shuffleChoices!==false,stage1SkipMode:(q.stage1SkipMode==='allow'||q.stage1SkipMode==='deny')?q.stage1SkipMode:'inherit',connectiveQuestion:String(q.connectiveQuestion||''),feedbackText:String(q.feedbackText||''),prompt:{text:String(p.text||''),connective:String(p.connective??''),question:String(p.question||''),img:String(p.img||''),includeInVocab:p.includeInVocab!==false},choices:choices.map((c,cIdx)=>({id:c.id||uid(`c${idx}_${cIdx}`),text:String(c.text||''),connective:String(c.connective??''),isCorrect:!!c.isCorrect,hidden:!!c.hidden,includeInVocab:c.includeInVocab!==false,img:String(c.img||'')}))};
+        return{
+          id:q.id||uid(`q${idx}`),shuffleChoices:q.shuffleChoices!==false,stage1SkipMode:(q.stage1SkipMode==='allow'||q.stage1SkipMode==='deny')?q.stage1SkipMode:'inherit',
+          connectiveQuestion:String(q.connectiveQuestion||''),feedbackText:String(q.feedbackText||''),wrongFeedbackText:String(q.wrongFeedbackText||''),
+          speakConnectiveQuestion:q.speakConnectiveQuestion!==false,speakMatchSentence:q.speakMatchSentence!==false,speakFeedbackText:q.speakFeedbackText!==false,speakWrongFeedback:q.speakWrongFeedback!==false,
+          prompt:{text:String(p.text||''),connective:String(p.connective??''),question:String(p.question||''),img:String(p.img||''),includeInVocab:p.includeInVocab!==false,speakQuestion:p.speakQuestion!==false},
+          choices:choices.map((c,cIdx)=>({id:c.id||uid(`c${idx}_${cIdx}`),text:String(c.text||''),connective:String(c.connective??''),isCorrect:!!c.isCorrect,hidden:!!c.hidden,includeInVocab:c.includeInVocab!==false,img:String(c.img||'')}))
+        };
       })
     };
   }
@@ -939,15 +987,15 @@
 
   function getPresetDemoLesson(){
     return normalizeLesson({
-      id:'demo_preset_conn_1',title:'生活因果認知配對',questionOrder:'sequential',layoutDirection:'prompt-left',allowStage1Skip:false,
+      id:'demo_preset_conn_1',title:'生活因果認知配對',questionOrder:'sequential',layoutDirection:'prompt-left',allowStage1Skip:false,showQuestionJumpBar:false,
       questions:[
-        {id:'q_demo_1',shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:'點解落雨要帶雨具呀？',feedbackText:'無錯啦！落雨出門口帶雨具就唔會淋濕啦！',prompt:{text:'下雨了',connective:'因為',question:'落雨啦，出門口要帶咩啊？',img:'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=600&auto=format&fit=crop&q=80',includeInVocab:true},choices:[
+        {id:'q_demo_1',shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:'點解落雨要帶雨具呀？',feedbackText:'無錯啦！落雨出門口帶雨具就唔會淋濕啦！',wrongFeedbackText:'',speakConnectiveQuestion:true,speakMatchSentence:true,speakFeedbackText:true,speakWrongFeedback:true,prompt:{text:'下雨了',connective:'因為',question:'落雨啦，出門口要帶咩啊？',img:'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=600&auto=format&fit=crop&q=80',includeInVocab:true,speakQuestion:true},choices:[
           {id:'c1_1',text:'雨傘',connective:'所以',isCorrect:true,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop&q=80'},
           {id:'c1_2',text:'雨衣',connective:'所以',isCorrect:true,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1544923246-77307dd654cb?w=400&auto=format&fit=crop&q=80'},
           {id:'c1_3',text:'太陽眼鏡',connective:'所以',isCorrect:false,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=400&auto=format&fit=crop&q=80'},
           {id:'c1_4',text:'雪糕',connective:'所以',isCorrect:false,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=400&auto=format&fit=crop&q=80'}
         ]},
-        {id:'q_demo_2',shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:'點解肚餓要食嘢呀？',feedbackText:'好叻呀！肚餓嘅時候食麵包同水果就可以補充體力！',prompt:{text:'肚餓了',connective:'因為',question:'肚餓啦，應該做咩啊？',img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=600&auto=format&fit=crop&q=80',includeInVocab:true},choices:[
+        {id:'q_demo_2',shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:'點解肚餓要食嘢呀？',feedbackText:'好叻呀！肚餓嘅時候食麵包同水果就可以補充體力！',wrongFeedbackText:'',speakConnectiveQuestion:true,speakMatchSentence:true,speakFeedbackText:true,speakWrongFeedback:true,prompt:{text:'肚餓了',connective:'因為',question:'肚餓啦，應該做咩啊？',img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=600&auto=format&fit=crop&q=80',includeInVocab:true,speakQuestion:true},choices:[
           {id:'c2_1',text:'吃麵包',connective:'所以',isCorrect:true,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&auto=format&fit=crop&q=80'},
           {id:'c2_2',text:'吃水果',connective:'所以',isCorrect:true,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400&auto=format&fit=crop&q=80'},
           {id:'c2_3',text:'刷牙',connective:'所以',isCorrect:false,hidden:false,includeInVocab:true,img:'https://images.unsplash.com/photo-1559591937-e62fb3397985?w=400&auto=format&fit=crop&q=80'},
@@ -966,6 +1014,7 @@
   function showEmptyGuide(){
     cancelPendingFeedbackSpeech();stopTimer();currentLesson=null;runtimeQuestions=[];
     const splitRow=document.getElementById('stageSplitRow');if(splitRow)splitRow.classList.remove('layout-swapped');
+    const jw=document.getElementById('stageQuestionJumpWrapper');if(jw)jw.style.display='none';
     document.body.classList.add('showing-guide-screen');document.getElementById('emptyGuideScreen').style.display='flex';
     document.getElementById('vocabReviewOverlay').style.display='none';document.getElementById('entryGateModal').style.display='none';
     document.getElementById('currentLessonTitle').innerText=t('notLoaded');
@@ -1039,16 +1088,10 @@
 
   function hideConnectiveTip(){if(connectiveTipTimer)clearTimeout(connectiveTipTimer);const b=document.getElementById('connectiveTipBubble');if(b)b.classList.remove('show');}
   function showConnectiveTip(){hideConnectiveTip();const b=document.getElementById('connectiveTipBubble');if(!b)return;b.innerText=isConnectivesVisible?t('hideConnTip'):t('showConnTip');b.classList.add('show');connectiveTipTimer=setTimeout(()=>b.classList.remove('show'),2500);}
-  function toggleConnectivesVisibility(){
-    playPickSound();isConnectivesVisible=!isConnectivesVisible;isCueModeActive=false;
-    const btn=document.getElementById('toggleConnectivesBtn');btn.classList.toggle('active',isConnectivesVisible);btn.classList.toggle('lit',!isConnectivesVisible);
-    refreshCurrentDisplayConnectives();
-    requestAnimationFrame(()=>{autoFitPromptCardSize();if(isAnsweredCorrectly&&!hasManualCardResize)autoFitCorrectCardsMaxHeight();});
-  }
+  function toggleConnectivesVisibility(){playPickSound();isConnectivesVisible=!isConnectivesVisible;isCueModeActive=false;const btn=document.getElementById('toggleConnectivesBtn');btn.classList.toggle('active',isConnectivesVisible);btn.classList.toggle('lit',!isConnectivesVisible);refreshCurrentDisplayConnectives();requestAnimationFrame(()=>{autoFitPromptCardSize();if(isAnsweredCorrectly&&!hasManualCardResize)autoFitCorrectCardsMaxHeight();});}
   function triggerInitialCue(){
     playPickSound();const q=runtimeQuestions[currentQuestionIndex];if(!q)return;
-    isCueModeActive=!isCueModeActive;refreshCurrentDisplayConnectives();
-    requestAnimationFrame(()=>{autoFitPromptCardSize();if(isAnsweredCorrectly&&!hasManualCardResize)autoFitCorrectCardsMaxHeight();});
+    isCueModeActive=!isCueModeActive;refreshCurrentDisplayConnectives();requestAnimationFrame(()=>{autoFitPromptCardSize();if(isAnsweredCorrectly&&!hasManualCardResize)autoFitCorrectCardsMaxHeight();});
     if(isCueModeActive&&isVoicePromptEnabled){
       const pI=(q.prompt.connective||'').trim().charAt(0),fc=(q.choices||[]).find(c=>!c.hidden&&c.isCorrect),cI=(fc?fc.connective:'').trim().charAt(0);
       const isSwapped=!!(currentLesson&&currentLesson.layoutDirection==='choices-left');
@@ -1070,9 +1113,8 @@
     const q=runtimeQuestions[currentQuestionIndex];if(!q)return;
     isAnsweredCorrectly=false;isDistractorsExpanded=false;isConnectivesVisible=false;isCueModeActive=false;hasManualCardResize=false;
     document.documentElement.style.setProperty('--prompt-scale','1');foundCorrectChoiceIds.clear();hideConnectiveTip();
-    isChoicesRevealed=!isThinkFirstMode;syncStageUI();applyLessonLayoutDirection();
+    isChoicesRevealed=!isThinkFirstMode;syncStageUI();applyLessonLayoutDirection();renderQuestionJumpBar();
     const connBtn=document.getElementById('toggleConnectivesBtn');connBtn.style.display='none';connBtn.classList.remove('lit','active');
-    document.getElementById('scenarioPanelTitle').innerText=`${t('scenarioHeader')} (${currentQuestionIndex+1}/${runtimeQuestions.length})`;
     document.getElementById('promptQuestionText').innerText=(q.prompt.question||q.prompt.text||'').trim();
     const promptArea=document.getElementById('promptCardArea');promptArea.innerHTML='';const promptCardEl=createCardElement(q.prompt,true);promptArea.appendChild(promptCardEl);
     const pImgEl=promptCardEl.querySelector('img.card-img');if(pImgEl)pImgEl.addEventListener('load',()=>autoFitPromptCardSize());
@@ -1091,9 +1133,13 @@
     const displayChoices=(q.shuffleChoices===false)?[...visibleChoices]:[...visibleChoices].sort(()=>Math.random()-0.5);
     displayChoices.forEach(c=>choicesGrid.appendChild(createCardElement(c,false)));
     requestAnimationFrame(()=>{autoFitPromptCardSize();if(isChoicesRevealed)autoFitChoicesCardSize();});
-    if(isVoicePromptEnabled)setTimeout(()=>speakPromptQuestion(),260);
+    if(isVoicePromptEnabled)setTimeout(()=>speakPromptQuestion(true),260);
   }
-  function speakPromptQuestion(){const q=runtimeQuestions[currentQuestionIndex];if(!q||!q.prompt)return;const txt=(q.prompt.question||'').trim()||(q.prompt.text||'').trim();if(txt)speakText(txt);}
+  function speakPromptQuestion(isAuto=false){
+    const q=runtimeQuestions[currentQuestionIndex];if(!q||!q.prompt)return;
+    if(isAuto&&q.prompt.speakQuestion===false)return;
+    const txt=(q.prompt.question||'').trim()||(q.prompt.text||'').trim();if(txt)speakText(txt);
+  }
 
   function createCardElement(cardData,isPrompt=false){
     const el=document.createElement('div'),hasImg=!!(cardData.img&&cardData.img.trim());
@@ -1115,26 +1161,41 @@
     const q=runtimeQuestions[currentQuestionIndex],totalCorrect=(q.choices||[]).filter(c=>!c.hidden&&c.isCorrect).length;
     if(choice.isCorrect){
       playSuccessChime();foundCorrectChoiceIds.add(choice.id);cardEl.classList.add('card-selected-correct');
-      const connQ=(q.connectiveQuestion||'').trim(),matchSentence=buildPairedSentence(q.prompt,choice);
+      const connQ=(q.connectiveQuestion||'').trim(),matchSentence=buildPairedSentence(q.prompt,choice),customFb=(q.feedbackText||'').trim();
+      const doConnQ=!!(connQ&&q.speakConnectiveQuestion!==false),doMatch=(q.speakMatchSentence!==false),doCustomFb=!!(customFb&&q.speakFeedbackText!==false);
       const remainingCount=totalCorrect-foundCorrectChoiceIds.size,fbBanner=document.getElementById('feedbackBanner');
       cancelPendingFeedbackSpeech();const mySession=feedbackSpeakSessionId;
+
       if(remainingCount>0){
         try{confetti({particleCount:40,spread:45,origin:{y:0.6}});}catch(e){}
         fbBanner.innerHTML=(connQ?`<div style="font-size:0.84rem;color:#4338CA;margin-bottom:2px;">💬 ${escapeHtml(connQ)}</div>`:'')+t('remainCorrect');fbBanner.style.display='block';
-        if(isVoicePromptEnabled){if(connQ)speakText(connQ,()=>{if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)delayedMatchTimer=setTimeout(()=>{delayedMatchTimer=null;if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)speakText(matchSentence);},350);});else speakText(matchSentence);}
+        if(isVoicePromptEnabled){
+          if(doConnQ&&doMatch)speakText(connQ,()=>{if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)delayedMatchTimer=setTimeout(()=>{delayedMatchTimer=null;if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)speakText(matchSentence);},350);});
+          else if(doConnQ)speakText(connQ);
+          else if(doMatch)speakText(matchSentence);
+        }
       }else{
         isAnsweredCorrectly=true;try{confetti({particleCount:90,spread:75,origin:{y:0.6}});}catch(e){}
         const connBtn=document.getElementById('toggleConnectivesBtn');connBtn.style.display='inline-flex';connBtn.classList.add('lit');connBtn.classList.remove('active');showConnectiveTip();
-        const customFb=(q.feedbackText||'').trim();
         fbBanner.innerHTML=(connQ?`<div style="font-size:0.84rem;color:#4338CA;margin-bottom:3px;">💬 ${escapeHtml(connQ)}</div>`:'')+(customFb?`🎉 ${escapeHtml(customFb)}`:t('allCorrect'));fbBanner.style.display='block';
         document.getElementById('btnCoherentDisplay').style.display='inline-flex';document.getElementById('btnNextQuestion').style.display='inline-flex';
         enterAnsweredFocusMode();
         if(isVoicePromptEnabled){
-          const speakMatchThenFeedback=()=>{if(mySession!==feedbackSpeakSessionId||!isVoicePromptEnabled)return;if(customFb)speakText(matchSentence,()=>{if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)delayedFeedbackTimer=setTimeout(()=>{delayedFeedbackTimer=null;if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)speakText(customFb);},2000);});else speakText(matchSentence);};
-          if(connQ)speakText(connQ,()=>{if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)delayedMatchTimer=setTimeout(()=>{delayedMatchTimer=null;speakMatchThenFeedback();},350);});else speakMatchThenFeedback();
+          const speakMatchAndFb=()=>{
+            if(mySession!==feedbackSpeakSessionId||!isVoicePromptEnabled)return;
+            if(doMatch&&doCustomFb)speakText(matchSentence,()=>{if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)delayedFeedbackTimer=setTimeout(()=>{delayedFeedbackTimer=null;if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)speakText(customFb);},2000);});
+            else if(doMatch)speakText(matchSentence);
+            else if(doCustomFb)speakText(customFb);
+          };
+          if(doConnQ)speakText(connQ,()=>{if(mySession===feedbackSpeakSessionId&&isVoicePromptEnabled)delayedMatchTimer=setTimeout(()=>{delayedMatchTimer=null;speakMatchAndFb();},350);});
+          else speakMatchAndFb();
         }
       }
-    }else{playErrorBuzz();cardEl.classList.add('card-shake-error');if(isVoicePromptEnabled)speakText(t('wrongSpeak'));setTimeout(()=>cardEl.classList.remove('card-shake-error'),500);}
+    }else{
+      playErrorBuzz();cardEl.classList.add('card-shake-error');
+      if(isVoicePromptEnabled&&q.speakWrongFeedback!==false){const wTxt=(q.wrongFeedbackText||'').trim()||t('wrongSpeak');speakText(wTxt);}
+      setTimeout(()=>cardEl.classList.remove('card-shake-error'),500);
+    }
   }
 
   function prevQuestion(){cancelPendingFeedbackSpeech();if(currentQuestionIndex>0){playPickSound();currentQuestionIndex--;renderCurrentQuestion();}}
@@ -1255,17 +1316,26 @@
   function autoCheckBulkField(s){const chk=document.getElementById(`bulkChk${s}`);if(chk&&!chk.checked)chk.checked=true;syncBulkItemHighlight(s);}
   function handleBulkConnSelect(p,val){const c=document.getElementById(`bulk${p}ConnCustom`);if(c)c.style.display=val==='__custom__'?'inline-block':'none';autoCheckBulkField(`${p}Conn`);}
   function resetBulkDefaultsUI(){
-    ['PromptConn','CorrectConn','WrongConn','Question','ConnQuestion','Feedback'].forEach(s=>{const chk=document.getElementById(`bulkChk${s}`);if(chk)chk.checked=false;syncBulkItemHighlight(s);});
+    ['PromptConn','CorrectConn','WrongConn','Question','ConnQuestion','Feedback','WrongFeedback','SpeakQ','SpeakConnQ','SpeakMatch','SpeakFb','SpeakWrong'].forEach(s=>{const chk=document.getElementById(`bulkChk${s}`);if(chk)chk.checked=false;syncBulkItemHighlight(s);});
     ['Prompt','Correct','Wrong'].forEach(p=>{const sel=document.getElementById(`bulk${p}ConnSelect`),cust=document.getElementById(`bulk${p}ConnCustom`);if(sel)sel.value='';if(cust){cust.value='';cust.style.display='none';}});
-    ['bulkQuestionInput','bulkConnQuestionInput','bulkFeedbackInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    ['bulkQuestionInput','bulkConnQuestionInput','bulkFeedbackInput','bulkWrongFeedbackInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    ['bulkSpeakQVal','bulkSpeakConnQVal','bulkSpeakMatchVal','bulkSpeakFbVal','bulkSpeakWrongVal'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='1';});
     const autoNew=document.getElementById('bulkAutoApplyNewCheck');if(autoNew)autoNew.checked=true;
     const st=document.getElementById('bulkApplyStatusMsg');if(st){st.style.display='none';st.innerText='';}
   }
   function getBulkDefaultsState(){
     const readConn=(p,s)=>{const chk=document.getElementById(`bulkChk${s}`),sel=document.getElementById(`bulk${p}ConnSelect`),cust=document.getElementById(`bulk${p}ConnCustom`);return{checked:!!(chk&&chk.checked),value:sel?(sel.value==='__custom__'?(cust?cust.value.trim():''):sel.value):''};};
     const readTxt=(cId,iId)=>{const c=document.getElementById(cId),i=document.getElementById(iId);return{checked:!!(c&&c.checked),value:i?i.value.trim():''};};
+    const readBool=(cId,sId)=>{const c=document.getElementById(cId),s=document.getElementById(sId);return{checked:!!(c&&c.checked),value:s?s.value!=='0':true};};
     const autoNewEl=document.getElementById('bulkAutoApplyNewCheck');
-    return{promptConn:readConn('Prompt','PromptConn'),correctConn:readConn('Correct','CorrectConn'),wrongConn:readConn('Wrong','WrongConn'),question:readTxt('bulkChkQuestion','bulkQuestionInput'),connectiveQuestion:readTxt('bulkChkConnQuestion','bulkConnQuestionInput'),feedbackText:readTxt('bulkChkFeedback','bulkFeedbackInput'),autoApplyNew:!!(autoNewEl&&autoNewEl.checked)};
+    return{
+      promptConn:readConn('Prompt','PromptConn'),correctConn:readConn('Correct','CorrectConn'),wrongConn:readConn('Wrong','WrongConn'),
+      question:readTxt('bulkChkQuestion','bulkQuestionInput'),connectiveQuestion:readTxt('bulkChkConnQuestion','bulkConnQuestionInput'),
+      feedbackText:readTxt('bulkChkFeedback','bulkFeedbackInput'),wrongFeedbackText:readTxt('bulkChkWrongFeedback','bulkWrongFeedbackInput'),
+      speakQ:readBool('bulkChkSpeakQ','bulkSpeakQVal'),speakConnQ:readBool('bulkChkSpeakConnQ','bulkSpeakConnQVal'),
+      speakMatch:readBool('bulkChkSpeakMatch','bulkSpeakMatchVal'),speakFb:readBool('bulkChkSpeakFb','bulkSpeakFbVal'),speakWrong:readBool('bulkChkSpeakWrong','bulkSpeakWrongVal'),
+      autoApplyNew:!!(autoNewEl&&autoNewEl.checked)
+    };
   }
   function applyBulkDefaultsToQuestion(q,d){
     if(!q||!d)return;
@@ -1275,16 +1345,22 @@
     if(d.question.checked){q.prompt.question=d.question.value;delete q.prompt._autoQuestionName;}
     if(d.connectiveQuestion.checked)q.connectiveQuestion=d.connectiveQuestion.value;
     if(d.feedbackText.checked)q.feedbackText=d.feedbackText.value;
+    if(d.wrongFeedbackText.checked)q.wrongFeedbackText=d.wrongFeedbackText.value;
+    if(d.speakQ.checked)q.prompt.speakQuestion=d.speakQ.value;
+    if(d.speakConnQ.checked)q.speakConnectiveQuestion=d.speakConnQ.value;
+    if(d.speakMatch.checked)q.speakMatchSentence=d.speakMatch.value;
+    if(d.speakFb.checked)q.speakFeedbackText=d.speakFb.value;
+    if(d.speakWrong.checked)q.speakWrongFeedback=d.speakWrong.value;
   }
   function applyBulkDefaultsToAllQuestions(){
     const d=getBulkDefaultsState();
-    if(!(d.promptConn.checked||d.correctConn.checked||d.wrongConn.checked||d.question.checked||d.connectiveQuestion.checked||d.feedbackText.checked))return alert('請先勾選至少一個要統一套用的欄位！');
+    const anyOn=d.promptConn.checked||d.correctConn.checked||d.wrongConn.checked||d.question.checked||d.connectiveQuestion.checked||d.feedbackText.checked||d.wrongFeedbackText.checked||d.speakQ.checked||d.speakConnQ.checked||d.speakMatch.checked||d.speakFb.checked||d.speakWrong.checked;
+    if(!anyOn)return alert('請先勾選至少一個要統一套用的欄位！');
     if(!editingQuestions||editingQuestions.length===0)return alert('目前沒有題目可套用！');
     editingQuestions.forEach(q=>applyBulkDefaultsToQuestion(q,d));renderQuestionsEditList();
     const st=document.getElementById('bulkApplyStatusMsg');if(st){st.innerText=`✅ 已成功套用到全部 ${editingQuestions.length} 題！`;st.style.display='inline-block';setTimeout(()=>{if(st)st.style.display='none';},3500);}
   }
-
-  function openEditModal(lessonToEdit=null){
+function openEditModal(lessonToEdit=null){
     const target=lessonToEdit?normalizeLesson(lessonToEdit):currentLesson;
     batchPoolExpanded=true;bulkDefaultsExpanded=true;
     document.getElementById('batchPoolBody').style.display='grid';document.getElementById('btnToggleBatchPool').innerText='▲ 收合';
@@ -1292,22 +1368,25 @@
     resetBulkDefaultsUI();
     if(target&&!target.isMixedMode){
       editingSourceLessonId=target.id;document.getElementById('lessonTitleInput').value=target.title;
-      editingQuestionOrder=target.questionOrder||'sequential';editingLayoutDirection=target.layoutDirection==='choices-left'?'choices-left':'prompt-left';editingAllowStage1Skip=!!target.allowStage1Skip;
+      editingQuestionOrder=target.questionOrder||'sequential';editingLayoutDirection=target.layoutDirection==='choices-left'?'choices-left':'prompt-left';
+      editingAllowStage1Skip=!!target.allowStage1Skip;editingShowQuestionJumpBar=!!target.showQuestionJumpBar;
       batchScenarioPool=JSON.parse(JSON.stringify(target.batchScenarioPool||[]));batchChoicePool=JSON.parse(JSON.stringify(target.batchChoicePool||[]));editingQuestions=JSON.parse(JSON.stringify(target.questions));
     }else{
       editingSourceLessonId=null;document.getElementById('lessonTitleInput').value=target?target.title:'生活因果認知配對';
-      editingQuestionOrder='sequential';editingLayoutDirection=(target&&target.layoutDirection==='choices-left')?'choices-left':'prompt-left';editingAllowStage1Skip=!!(target&&target.allowStage1Skip);
+      editingQuestionOrder='sequential';editingLayoutDirection=(target&&target.layoutDirection==='choices-left')?'choices-left':'prompt-left';
+      editingAllowStage1Skip=!!(target&&target.allowStage1Skip);editingShowQuestionJumpBar=!!(target&&target.showQuestionJumpBar);
       batchScenarioPool=target?JSON.parse(JSON.stringify(target.batchScenarioPool||[])):[];batchChoicePool=target?JSON.parse(JSON.stringify(target.batchChoicePool||[])):[];editingQuestions=target?JSON.parse(JSON.stringify(target.questions)):[];
     }
     document.getElementById('lessonQuestionOrderSelect').value=editingQuestionOrder;document.getElementById('lessonLayoutDirectionSelect').value=editingLayoutDirection;
-    document.getElementById('lessonAllowStage1SkipCheck').checked=editingAllowStage1Skip;document.getElementById('editorAutoFillNameCheck').checked=isAutoFillFilenameEnabled;
+    document.getElementById('lessonAllowStage1SkipCheck').checked=editingAllowStage1Skip;document.getElementById('lessonShowJumpBarCheck').checked=editingShowQuestionJumpBar;
+    document.getElementById('editorAutoFillNameCheck').checked=isAutoFillFilenameEnabled;
     renderBatchPools();if(editingQuestions.length===0)addBulkQuestions(1);else renderQuestionsEditList();
     document.getElementById('editModal').style.display='flex';
   }
   const closeEditModal=()=>{document.getElementById('editModal').style.display='none';};
 
   function createEmptyQuestion(n){
-    const q={id:uid('q'),shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:'',feedbackText:'',prompt:{text:`情境 ${n}`,connective:'因為',question:`引入提問 ${n}？`,img:'',includeInVocab:true},choices:[{id:uid('c1'),text:'正確選項 1',connective:'所以',isCorrect:true,hidden:false,includeInVocab:true,img:''},{id:uid('c2'),text:'干擾選項 2',connective:'所以',isCorrect:false,hidden:false,includeInVocab:true,img:''}]};
+    const q={id:uid('q'),shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:'',feedbackText:'',wrongFeedbackText:'',speakConnectiveQuestion:true,speakMatchSentence:true,speakFeedbackText:true,speakWrongFeedback:true,prompt:{text:`情境 ${n}`,connective:'因為',question:`引入提問 ${n}？`,img:'',includeInVocab:true,speakQuestion:true},choices:[{id:uid('c1'),text:'正確選項 1',connective:'所以',isCorrect:true,hidden:false,includeInVocab:true,img:''},{id:uid('c2'),text:'干擾選項 2',connective:'所以',isCorrect:false,hidden:false,includeInVocab:true,img:''}]};
     const d=getBulkDefaultsState();if(d.autoApplyNew)applyBulkDefaultsToQuestion(q,d);return q;
   }
   function addBulkQuestions(forced=null){const count=forced!==null?forced:Math.max(1,Math.min(30,parseInt(document.getElementById('bulkAddCountInput').value)||1));for(let i=0;i<count;i++)editingQuestions.push(createEmptyQuestion(editingQuestions.length+1));renderQuestionsEditList();}
@@ -1327,18 +1406,21 @@
       let orderOpts='';for(let pos=0;pos<totalQs;pos++)orderOpts+=`<option value="${pos}" ${pos===qIdx?'selected':''}>第 ${pos+1} 題</option>`;
       qDiv.innerHTML=`
         <div class="ed-row" style="justify-content:space-between;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><b>第 ${qIdx+1} 題情境設定</b><label class="ed-pill">調動次序：<select class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="moveQuestionToPosition(${qIdx},parseInt(this.value))">${orderOpts}</select></label><label class="ed-pill" style="color:#3730A3;background:#EEF2FF;border:1px solid #C7D2FE;">未選圖跳題：<select class="conn-select" style="font-size:11px;padding:1px 4px;" onchange="editingQuestions[${qIdx}].stage1SkipMode=this.value"><option value="inherit" ${skipMode==='inherit'?'selected':''}>跟隨整份 (${inheritedSkipLabel})</option><option value="allow" ${skipMode==='allow'?'selected':''}>✅ 允許直接下一題</option><option value="deny" ${skipMode==='deny'?'selected':''}>🚫 必須選圖回答</option></select></label></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline mini-btn" style="color:#2563EB;border-color:#BFDBFE;" onclick="duplicateQuestion(${qIdx})">📄 複製此題</button><button type="button" class="btn btn-outline mini-btn" style="color:var(--danger);border-color:#FECACA;" onclick="deleteQuestion(${qIdx})">刪除此題</button></div></div>
-        <div class="ed-grid2"><input type="text" class="ed-inp paste-track-prompt-text" value="${escapeAttr(q.prompt.text)}" placeholder="情境名稱 (如: 覺得口渴)" oninput="editingQuestions[${qIdx}].prompt.text=this.value"><div style="display:flex;gap:4px;align-items:center;"><input type="text" id="promptQInput_${qIdx}" class="ed-inp paste-track-prompt-q" style="flex:1;" value="${escapeAttr(q.prompt.question)}" placeholder="引入提問 (如: 落雨啦，出門口要帶咩啊？)" oninput="editingQuestions[${qIdx}].prompt.question=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的引入提問" onclick="openSentencePicker('question',${qIdx})">🕒</button></div></div>
+        <div class="ed-grid2"><input type="text" class="ed-inp paste-track-prompt-text" value="${escapeAttr(q.prompt.text)}" placeholder="情境名稱 (如: 覺得口渴)" oninput="editingQuestions[${qIdx}].prompt.text=this.value"><div style="display:flex;gap:4px;align-items:center;"><input type="text" id="promptQInput_${qIdx}" class="ed-inp paste-track-prompt-q" style="flex:1;" value="${escapeAttr(q.prompt.question)}" placeholder="引入提問 (如: 落雨啦，出門口要帶咩啊？)" oninput="editingQuestions[${qIdx}].prompt.question=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的引入提問" onclick="openSentencePicker('question',${qIdx})">🕒</button><label class="ed-speak-chk" title="載入此題時是否自動讀出引入提問"><input type="checkbox" ${q.prompt.speakQuestion!==false?'checked':''} onchange="editingQuestions[${qIdx}].prompt.speakQuestion=this.checked">🔊 讀出</label></div></div>
         <div class="ed-row"><span style="font-weight:bold;color:#1E3A8A;">情境連接詞：</span><select class="conn-select" onchange="handlePromptConnChange(${qIdx},this.value)"><option value="" ${pConn===''?'selected':''}>(留空 / 無)</option><option value="因為" ${pConn==='因為'?'selected':''}>因為</option><option value="如果" ${pConn==='如果'?'selected':''}>如果</option><option value="雖然" ${pConn==='雖然'?'selected':''}>雖然</option><option value="__custom__" ${pIsCustom?'selected':''}>(自訂...)</option></select><input type="text" id="promptCustomInput_${qIdx}" class="conn-custom-input" placeholder="打字自訂" style="display:${pIsCustom?'inline-block':'none'};" value="${escapeAttr(pIsCustom?pConn:'')}" oninput="editingQuestions[${qIdx}].prompt.connective=this.value"><label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:#334155;font-weight:600;margin-left:4px;"><input type="checkbox" ${q.prompt.includeInVocab!==false?'checked':''} onchange="editingQuestions[${qIdx}].prompt.includeInVocab=this.checked">納入溫習詞彙</label><div style="display:flex;align-items:center;gap:5px;margin-left:auto;flex-wrap:wrap;">${q.prompt.img?`<img src="${escapeAttr(q.prompt.img)}" class="edit-thumb-preview">`:''}<button type="button" class="btn btn-outline mini-btn" onclick="selectImgForTarget('prompt',${qIdx})">📸 設定圖片</button><button type="button" class="btn btn-outline mini-btn" onclick="pasteImgFromClipboard('prompt',${qIdx})">📋 貼上</button><button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('prompt',${qIdx})">🖼️ 圖卡區 / 重用</button></div></div>
-        <div class="ed-connq-bar"><span style="font-size:12px;font-weight:bold;color:#3730A3;white-space:nowrap;">❓ 關聯詞問句：</span><input type="text" id="promptConnQInput_${qIdx}" class="ed-inp" style="flex:1;min-width:200px;border-color:#C7D2FE;" value="${escapeAttr(q.connectiveQuestion||'')}" placeholder="選填，如：點解落雨要帶雨傘？（選對圖卡後立即播放，於正確配對句回饋前播出）" oninput="editingQuestions[${qIdx}].connectiveQuestion=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的關聯詞問句" onclick="openSentencePicker('connectiveQuestion',${qIdx})">🕒</button></div>
+        <div class="ed-connq-bar"><span style="font-size:12px;font-weight:bold;color:#3730A3;white-space:nowrap;">❓ 關聯詞問句：</span><input type="text" id="promptConnQInput_${qIdx}" class="ed-inp" style="flex:1;min-width:180px;border-color:#C7D2FE;" value="${escapeAttr(q.connectiveQuestion||'')}" placeholder="選填，如：點解落雨要帶雨傘？（選對後播出）" oninput="editingQuestions[${qIdx}].connectiveQuestion=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的關聯詞問句" onclick="openSentencePicker('connectiveQuestion',${qIdx})">🕒</button><label class="ed-speak-chk" title="答對後是否讀出此關聯詞問句"><input type="checkbox" ${q.speakConnectiveQuestion!==false?'checked':''} onchange="editingQuestions[${qIdx}].speakConnectiveQuestion=this.checked">🔊 讀出</label></div>
         <div style="margin-top:8px;"><div class="ed-row" style="justify-content:space-between;font-weight:bold;margin-bottom:6px;"><span>候選答案卡：</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><label style="font-size:11.5px;color:#475569;display:flex;align-items:center;gap:3px;">選項次序：<select class="conn-select" style="font-size:11.5px;padding:2px 4px;" onchange="editingQuestions[${qIdx}].shuffleChoices=(this.value==='random')"><option value="random" ${q.shuffleChoices!==false?'selected':''}>🎲 隨機打亂</option><option value="sequential" ${q.shuffleChoices===false?'selected':''}>📋 依編輯順序</option></select></label><button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('choice',${qIdx})">🖼️ 從圖卡區插入</button><button type="button" class="btn btn-outline mini-btn" onclick="addChoiceToQuestion(${qIdx})">➕ 加選項</button></div></div><div id="choicesList_${qIdx}"></div></div>
-        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #CBD5E1;"><div style="font-size:11.5px;font-weight:bold;color:#475569;margin-bottom:4px;">💬 答對過關回饋話語（選填，於播放正確配對句後隔 2 秒播出；留空代表不需回饋）：</div><div style="display:flex;gap:4px;align-items:center;"><input type="text" id="promptFbInput_${qIdx}" class="ed-inp" style="flex:1;" value="${escapeAttr(q.feedbackText||'')}" placeholder="例：無錯啦！口渴要飲水補充水分，先至健康㗎嘛！" oninput="editingQuestions[${qIdx}].feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的回饋話語" onclick="openSentencePicker('feedback',${qIdx})">🕒</button></div></div>`;
+        <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #CBD5E1;display:flex;flex-direction:column;gap:6px;">
+          <div><div style="font-size:11.5px;font-weight:bold;color:#475569;margin-bottom:3px;">💬 答對過關回饋話語（選填，於配對句後隔 2 秒播出）：</div><div style="display:flex;gap:4px;align-items:center;"><input type="text" id="promptFbInput_${qIdx}" class="ed-inp" style="flex:1;" value="${escapeAttr(q.feedbackText||'')}" placeholder="例：無錯啦！口渴要飲水補充水分，先至健康㗎嘛！" oninput="editingQuestions[${qIdx}].feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的回饋話語" onclick="openSentencePicker('feedback',${qIdx})">🕒</button><label class="ed-speak-chk" title="答對後是否讀出此過關回饋"><input type="checkbox" ${q.speakFeedbackText!==false?'checked':''} onchange="editingQuestions[${qIdx}].speakFeedbackText=this.checked">🔊 讀出</label></div></div>
+          <div><div style="font-size:11.5px;font-weight:bold;color:#991B1B;margin-bottom:3px;">❌ 自選答錯提示語音（選填，留空則用系統預設）：</div><div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;"><input type="text" id="promptWrongFbInput_${qIdx}" class="ed-inp" style="flex:1;min-width:180px;" value="${escapeAttr(q.wrongFeedbackText||'')}" placeholder="留空則讀系統預設（唔係呢個喎，你再試下啦！）" oninput="editingQuestions[${qIdx}].wrongFeedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" title="帶入曾輸入過的答錯提示" onclick="openSentencePicker('wrongFeedback',${qIdx})">🕒</button><label class="ed-speak-chk" style="background:#FEF2F2;border-color:#FECACA;color:#991B1B;" title="答錯時是否播出提示語音"><input type="checkbox" ${q.speakWrongFeedback!==false?'checked':''} onchange="editingQuestions[${qIdx}].speakWrongFeedback=this.checked">🔊 讀出</label><label class="ed-speak-chk" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;" title="答對時是否自動讀出配對完整句（如：因為…所以…）"><input type="checkbox" ${q.speakMatchSentence!==false?'checked':''} onchange="editingQuestions[${qIdx}].speakMatchSentence=this.checked">🔊 讀出配對句</label></div></div>
+        </div>`;
       qDiv.querySelectorAll('.paste-track-prompt-text,.paste-track-prompt-q').forEach(inp=>inp.addEventListener('paste',(e)=>handleInputImagePaste(e,'prompt',qIdx)));
       container.appendChild(qDiv);
       const cList=qDiv.querySelector(`#choicesList_${qIdx}`);
       q.choices.forEach((c,cIdx)=>{
         const cRow=document.createElement('div');cRow.className='choice-chip-row';
         const cConn=c.connective||'',cIsCustom=cConn!==''&&!['','所以','就','但係','或者','同埋'].includes(cConn);
-        cRow.innerHTML=`<label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;color:#64748B;font-weight:600;"><input type="checkbox" ${c.hidden?'checked':''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].hidden=this.checked">隱藏</label><select class="conn-select" style="font-size:11.5px;" onchange="handleChoiceConnChange(${qIdx},${cIdx},this.value)"><option value="" ${cConn===''?'selected':''}>(留空)</option><option value="所以" ${cConn==='所以'?'selected':''}>所以</option><option value="就" ${cConn==='就'?'selected':''}>就</option><option value="但係" ${cConn==='但係'?'selected':''}>但係</option><option value="或者" ${cConn==='或者'?'selected':''}>或者</option><option value="同埋" ${cConn==='同埋'?'selected':''}>同埋</option><option value="__custom__" ${cIsCustom?'selected':''}>(自訂...)</option></select><input type="text" id="choiceCustomInput_${qIdx}_${cIdx}" class="conn-custom-input" placeholder="自訂" style="display:${cIsCustom?'inline-block':'none'};width:55px;" value="${escapeAttr(cIsCustom?cConn:'')}" oninput="editingQuestions[${qIdx}].choices[${cIdx}].connective=this.value"><label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;color:#065F46;font-weight:bold;"><input type="checkbox" ${c.isCorrect?'checked':''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].isCorrect=this.checked">正確答案</label><input type="text" class="ed-inp paste-track-choice-text" style="flex:1;min-width:85px;padding:4px 6px;" value="${escapeAttr(c.text)}" placeholder="選項名稱 (如: 雨傘)" oninput="editingQuestions[${qIdx}].choices[${cIdx}].text=this.value"><label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;color:#1E40AF;font-weight:600;"><input type="checkbox" ${c.includeInVocab!==false?'checked':''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].includeInVocab=this.checked">溫習卡</label><div style="display:flex;align-items:center;gap:4px;">${c.img?`<img src="${escapeAttr(c.img)}" class="edit-thumb-preview" style="width:26px;height:26px;">`:''}<button type="button" class="btn btn-outline mini-btn" onclick="selectImgForTarget('choice',${qIdx},${cIdx})">📷 圖片</button><button type="button" class="btn btn-outline mini-btn" onclick="pasteImgFromClipboard('choice',${qIdx},${cIdx})">📋 貼上</button><button type="button" class="btn btn-reuse mini-btn" title="複製此選項卡到其他題目" onclick="openSendChoiceModal(${qIdx},${cIdx})">↗️</button></div><button type="button" style="border:none;background:none;color:#EF4444;font-size:15px;cursor:pointer;" onclick="deleteChoiceFromQuestion(${qIdx},${cIdx})">✕</button>`;
+        cRow.innerHTML=`<label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;color:#64748B;font-weight:600;"><input type="checkbox" ${c.hidden?'checked':''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].hidden=this.checked">隱藏</label><select class="conn-select" style="font-size:11.5px;" onchange="handleChoiceConnChange(${qIdx},${cIdx},this.value)"><option value="" ${cConn===''?'selected':''}>(留空)</option><option value="所以" ${cConn==='所以'?'selected':''}>所以</option><option value="就" ${cConn==='就'?'selected':''}>就</option><option value="但係" ${cConn==='但係'?'selected':''}>但係</option><option value="或者" ${cConn==='或者'?'selected':''}>或者</option><option value="同埋" ${cConn==='同埋'?'selected':''}>同埋</option><option value="__custom__" ${cIsCustom?'selected':''}>(自訂...)</option></select><input type="text" id="choiceCustomInput_${qIdx}_${cIdx}" class="conn-custom-input" placeholder="自訂" style="display:${cIsCustom?'inline-block':'none'};width:55px;" value="${escapeAttr(cIsCustom?cConn:'')}" oninput="editingQuestions[${qIdx}].choices[${cIdx}].connective=this.value"><label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;color:#065F46;font-weight:bold;"><input type="checkbox" ${c.isCorrect?'checked':''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].isCorrect=this.checked">正確答案</label><input type="text" class="ed-inp paste-track-choice-text" style="flex:1;min-width:85px;padding:4px 6px;" value="${escapeAttr(c.text)}" placeholder="選項名稱 (如: 雨傘)" oninput="editingQuestions[${qIdx}].choices[${cIdx}].text=this.value"><label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;color:#1E40AF;font-weight:600;"><input type="checkbox" ${c.includeInVocab!==false?'checked':''} onchange="editingQuestions[${qIdx}].choices[${cIdx}].includeInVocab=this.checked">溫習卡</label><div style="display:flex;align-items:center;gap:4px;">${c.img?`<img src="${escapeAttr(c.img)}" class="edit-thumb-preview" style="width:26px;height:26px;">`:''}<button type="button" class="btn btn-outline mini-btn" onclick="selectImgForTarget('choice',${qIdx},${cIdx})">📷 圖片</button><button type="button" class="btn btn-outline mini-btn" onclick="pasteImgFromClipboard('choice',${qIdx},${cIdx})">📋 貼上</button><button type="button" class="btn btn-reuse mini-btn" title="複製此選項卡到其他題目" onclick="openSendChoiceModal(${qIdx},${cIdx})">↗</button></div><button type="button" style="border:none;background:none;color:#EF4444;font-size:15px;cursor:pointer;" onclick="deleteChoiceFromQuestion(${qIdx},${cIdx})">✕</button>`;
         cRow.querySelector('.paste-track-choice-text').addEventListener('paste',(e)=>handleInputImagePaste(e,'choice',qIdx,cIdx));
         cList.appendChild(cRow);
       });
@@ -1433,7 +1515,7 @@
 
   function openSentencePicker(field,qIdx){
     sentencePickerField=field;sentencePickerQIdx=qIdx;
-    const base=field.replace(/^bulk_/,''),titles={question:'🕒 選擇曾輸入過的「引入提問」',connectiveQuestion:'🕒 選擇曾輸入過的「關聯詞問句」',feedback:'🕒 選擇曾輸入過的「過關回饋」'};
+    const base=field.replace(/^bulk_/,''),titles={question:'🕒 選擇曾輸入過的「引入提問」',connectiveQuestion:'🕒 選擇曾輸入過的「關聯詞問句」',feedback:'🕒 選擇曾輸入過的「過關回饋」',wrongFeedback:'🕒 選擇曾輸入過的「答錯提示」'};
     document.getElementById('sentencePickerTitle').innerText=titles[base]||'🕒 選擇曾輸入過的句子';
     document.getElementById('sentenceScopeSelect').value=field.startsWith('bulk_')?'library':'current';
     document.getElementById('sentenceSearchInput').value='';renderSentencePickerList();document.getElementById('sentencePickerModal').style.display='flex';
@@ -1441,7 +1523,10 @@
   function renderSentencePickerList(){
     const scope=document.getElementById('sentenceScopeSelect').value,kw=(document.getElementById('sentenceSearchInput').value||'').trim().toLowerCase(),baseField=sentencePickerField.replace(/^bulk_/,'');
     const sources=[{title:'本練習',questions:editingQuestions}];if(scope==='library')getLibrary().forEach(l=>{if(!editingSourceLessonId||l.id!==editingSourceLessonId)sources.push({title:l.title,questions:l.questions||[]});});
-    const seen=new Map();sources.forEach(src=>(src.questions||[]).forEach(q=>{const val=baseField==='question'?(q.prompt?.question||'').trim():(baseField==='connectiveQuestion'?(q.connectiveQuestion||'').trim():(q.feedbackText||'').trim());if(val&&!seen.has(val))seen.set(val,{text:val,source:src.title});}));
+    const seen=new Map();sources.forEach(src=>(src.questions||[]).forEach(q=>{
+      const val=baseField==='question'?(q.prompt?.question||'').trim():(baseField==='connectiveQuestion'?(q.connectiveQuestion||'').trim():(baseField==='wrongFeedback'?(q.wrongFeedbackText||'').trim():(q.feedbackText||'').trim()));
+      if(val&&!seen.has(val))seen.set(val,{text:val,source:src.title});
+    }));
     const items=Array.from(seen.values()).filter(it=>!kw||it.text.toLowerCase().includes(kw)),list=document.getElementById('sentencePickerList');list.innerHTML='';
     if(items.length===0){list.innerHTML='<div style="text-align:center;padding:22px;color:#64748B;">沒有找到相關的曾用句子，可切換上方來源為「全部練習庫」試試看。</div>';return;}
     items.forEach(it=>{
@@ -1451,7 +1536,8 @@
         if(sentencePickerField==='bulk_question'){document.getElementById('bulkQuestionInput').value=it.text;autoCheckBulkField('Question');}
         else if(sentencePickerField==='bulk_connectiveQuestion'){document.getElementById('bulkConnQuestionInput').value=it.text;autoCheckBulkField('ConnQuestion');}
         else if(sentencePickerField==='bulk_feedback'){document.getElementById('bulkFeedbackInput').value=it.text;autoCheckBulkField('Feedback');}
-        else{const q=editingQuestions[sentencePickerQIdx];if(q){if(sentencePickerField==='question'){q.prompt.question=it.text;const i=document.getElementById(`promptQInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}else if(sentencePickerField==='connectiveQuestion'){q.connectiveQuestion=it.text;const i=document.getElementById(`promptConnQInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}else{q.feedbackText=it.text;const i=document.getElementById(`promptFbInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}}}
+        else if(sentencePickerField==='bulk_wrongFeedback'){document.getElementById('bulkWrongFeedbackInput').value=it.text;autoCheckBulkField('WrongFeedback');}
+        else{const q=editingQuestions[sentencePickerQIdx];if(q){if(sentencePickerField==='question'){q.prompt.question=it.text;const i=document.getElementById(`promptQInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}else if(sentencePickerField==='connectiveQuestion'){q.connectiveQuestion=it.text;const i=document.getElementById(`promptConnQInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}else if(sentencePickerField==='wrongFeedback'){q.wrongFeedbackText=it.text;const i=document.getElementById(`promptWrongFbInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}else{q.feedbackText=it.text;const i=document.getElementById(`promptFbInput_${sentencePickerQIdx}`);if(i)i.value=it.text;}}}
         document.getElementById('sentencePickerModal').style.display='none';
       });
       list.appendChild(row);
@@ -1483,7 +1569,7 @@
   function confirmSaveLesson(mode){
     document.getElementById('saveConflictModal').style.display='none';
     const title=document.getElementById('lessonTitleInput').value.trim()||'未命名配對練習',lib=[...getLibrary()],tid=(mode==='overwrite'&&editingSourceLessonId)?editingSourceLessonId:uid('lesson');
-    const lesson=normalizeLesson({id:tid,title,questionOrder:editingQuestionOrder,layoutDirection:editingLayoutDirection,allowStage1Skip:editingAllowStage1Skip,batchScenarioPool:JSON.parse(JSON.stringify(batchScenarioPool)),batchChoicePool:JSON.parse(JSON.stringify(batchChoicePool)),questions:editingQuestions});
+    const lesson=normalizeLesson({id:tid,title,questionOrder:editingQuestionOrder,layoutDirection:editingLayoutDirection,allowStage1Skip:editingAllowStage1Skip,showQuestionJumpBar:editingShowQuestionJumpBar,batchScenarioPool:JSON.parse(JSON.stringify(batchScenarioPool)),batchChoicePool:JSON.parse(JSON.stringify(batchChoicePool)),questions:editingQuestions});
     if(mode==='overwrite'){const idx=lib.findIndex(l=>l.id===tid);if(idx>=0)lib[idx]=lesson;else lib.unshift(lesson);}else lib.unshift(lesson);
     saveLibrary(lib);closeEditModal();loadLesson(lesson);
   }
@@ -1505,15 +1591,14 @@
       okRaw.split(/[/／,，]/).map(s=>s.trim()).filter(Boolean).forEach(txt=>choices.push({id:uid('c_ok'),text:txt,connective:okConn,isCorrect:true,hidden:false,includeInVocab:true,img:''}));
       noRaw.split(/[/／,，]/).map(s=>s.trim()).filter(Boolean).forEach(txt=>choices.push({id:uid('c_no'),text:txt,connective:noConn,isCorrect:false,hidden:false,includeInVocab:true,img:''}));
       if(choices.length===0)choices.push({id:uid('c_def'),text:'選項 1',connective:okConn,isCorrect:true,hidden:false,includeInVocab:true,img:''});
-      parsed.push({id:uid('q_imp'),shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:cq,feedbackText:fb,prompt:{text:pText,connective:pConn,question:pQuestion,img:'',includeInVocab:true},choices});
+      parsed.push({id:uid('q_imp'),shuffleChoices:true,stage1SkipMode:'inherit',connectiveQuestion:cq,feedbackText:fb,wrongFeedbackText:'',speakConnectiveQuestion:true,speakMatchSentence:true,speakFeedbackText:true,speakWrongFeedback:true,prompt:{text:pText,connective:pConn,question:pQuestion,img:'',includeInVocab:true,speakQuestion:true},choices});
     });
     if(parsed.length===0)return alert('未能解析到有效題目，請檢查格式是否正確！');
     editingQuestions=document.getElementById('batchReplaceCheck').checked?parsed:editingQuestions.concat(parsed);
     document.getElementById('batchImportModal').style.display='none';renderQuestionsEditList();alert(`🎉 成功生成 ${parsed.length} 題！`);
   }
 
-  // ==================== 新版 PDF 工作紙（依附圖 1 & 2） ====================
-const PDF_THEMES=[
+  const PDF_THEMES=[
     {id:'classic',label:'🤍 純白省墨',pageBg:'#FFFFFF',accent:'#3B82F6',headerBg:'#EFF6FF',headerText:'#1E3A8A',qRowBg:'#F8FAFC',tableBorder:'#475569',boxBorder:'#94A3B8',pasteBg:'#F8FAFC'},
     {id:'sky',label:'🩵 晴空粉藍',pageBg:'#F0F7FF',accent:'#2563EB',headerBg:'#DBEAFE',headerText:'#1E3A8A',qRowBg:'#EFF6FF',tableBorder:'#60A5FA',boxBorder:'#93C5FD',pasteBg:'#F8FBFF'},
     {id:'mint',label:'💚 嫩綠薄荷',pageBg:'#F0FDF4',accent:'#059669',headerBg:'#D1FAE5',headerText:'#065F46',qRowBg:'#ECFDF5',tableBorder:'#34D399',boxBorder:'#6EE7B7',pasteBg:'#F7FEFA'},
@@ -1521,19 +1606,11 @@ const PDF_THEMES=[
     {id:'lavender',label:'💜 柔紫薰衣草',pageBg:'#F8F5FF',accent:'#7C3AED',headerBg:'#EDE9FE',headerText:'#5B21B6',qRowBg:'#F5F3FF',tableBorder:'#A78BFA',boxBorder:'#C4B5FD',pasteBg:'#FCFAFF'},
     {id:'peach',label:'🩷 櫻花粉紅',pageBg:'#FFF5F7',accent:'#E11D48',headerBg:'#FFE4E6',headerText:'#9F1239',qRowBg:'#FFF1F2',tableBorder:'#FB7185',boxBorder:'#FDA4AF',pasteBg:'#FFFAFA'}
   ];
-  let selectedPdfThemeId=localStorage.getItem('matching_pdf_theme')||'sky';
-  let customPdfBgHex=localStorage.getItem('matching_pdf_custom_bg')||'#F0F7FF';
-
-  function getActivePdfTheme(){
-    if(selectedPdfThemeId==='custom')return{...PDF_THEMES[0],id:'custom',pageBg:customPdfBgHex,qRowBg:'#FFFFFF',headerBg:'#F1F5F9',headerText:'#0F172A'};
-    return PDF_THEMES.find(t=>t.id===selectedPdfThemeId)||PDF_THEMES[1];
-  }
+  let selectedPdfThemeId=localStorage.getItem('matching_pdf_theme')||'sky',customPdfBgHex=localStorage.getItem('matching_pdf_custom_bg')||'#F0F7FF';
+  function getActivePdfTheme(){if(selectedPdfThemeId==='custom')return{...PDF_THEMES[0],id:'custom',pageBg:customPdfBgHex,qRowBg:'#FFFFFF',headerBg:'#F1F5F9',headerText:'#0F172A'};return PDF_THEMES.find(th=>th.id===selectedPdfThemeId)||PDF_THEMES[1];}
   function renderPdfThemeSwatches(){
     const wrap=document.getElementById('pdfThemeSwatches');if(!wrap)return;
-    wrap.innerHTML=PDF_THEMES.map(th=>{
-      const act=selectedPdfThemeId===th.id;
-      return `<button type="button" onclick="selectPdfTheme('${th.id}')" style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:14px;font-size:11.5px;font-weight:800;cursor:pointer;background:${act?th.headerBg:'#FFF'};color:${act?th.headerText:'#334155'};border:${act?`2px solid ${th.accent}`:'1px solid #CBD5E1'};"><span style="width:12px;height:12px;border-radius:50%;background:${th.pageBg};border:1.5px solid ${th.accent};display:inline-block;"></span><span>${th.label.replace(/^\S+\s/,'')}</span></button>`;
-    }).join('');
+    wrap.innerHTML=PDF_THEMES.map(th=>{const act=selectedPdfThemeId===th.id;return `<button type="button" onclick="selectPdfTheme('${th.id}')" style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:14px;font-size:11.5px;font-weight:800;cursor:pointer;background:${act?th.headerBg:'#FFF'};color:${act?th.headerText:'#334155'};border:${act?`2px solid ${th.accent}`:'1px solid #CBD5E1'};"><span style="width:12px;height:12px;border-radius:50%;background:${th.pageBg};border:1.5px solid ${th.accent};display:inline-block;"></span><span>${th.label.replace(/^\S+\s/,'')}</span></button>`;}).join('');
     const cInp=document.getElementById('pdfCustomBgColor');if(cInp)cInp.value=selectedPdfThemeId==='custom'?customPdfBgHex:getActivePdfTheme().pageBg;
   }
   function selectPdfTheme(id){selectedPdfThemeId=id;localStorage.setItem('matching_pdf_theme',id);renderPdfThemeSwatches();}
@@ -1541,46 +1618,26 @@ const PDF_THEMES=[
 
   function buildPdfCutoutsRaw(dedupeWrong=false){
     const list=[],seenWrong=new Set();
-    editingQuestions.forEach(q=>{
-      (q.choices||[]).filter(c=>!c.hidden).forEach(c=>{
-        if(!c.isCorrect&&dedupeWrong){
-          const k=`${(c.text||'').trim()}|||${(c.img||'').trim()}`;
-          if(seenWrong.has(k))return;
-          seenWrong.add(k);
-        }
-        list.push({text:c.text||'',img:c.img||''});
-      });
-    });
+    editingQuestions.forEach(q=>{(q.choices||[]).filter(c=>!c.hidden).forEach(c=>{if(!c.isCorrect&&dedupeWrong){const k=`${(c.text||'').trim()}|||${(c.img||'').trim()}`;if(seenWrong.has(k))return;seenWrong.add(k);}list.push({text:c.text||'',img:c.img||''});});});
     return list;
   }
   function openPdfOptionsModal(){
     if(!editingQuestions||editingQuestions.length===0)return alert('目前沒有題目可製作工作紙！');
-    const title=(document.getElementById('lessonTitleInput').value||'配對練習').trim();
-    const q1=editingQuestions[0],vis1=q1?(q1.choices||[]).filter(c=>!c.hidden):[];
-    const q1Choice=vis1.length>0?(vis1.find(c=>c.isCorrect)||vis1[0]):null;
+    const title=(document.getElementById('lessonTitleInput').value||'配對練習').trim(),q1=editingQuestions[0],vis1=q1?(q1.choices||[]).filter(c=>!c.hidden):[],q1Choice=vis1.length>0?(vis1.find(c=>c.isCorrect)||vis1[0]):null;
     const ex=(q1&&q1Choice)?buildPairedSentence(q1.prompt,q1Choice,editingLayoutDirection):'';
     document.getElementById('pdfInstructionInput').value=`${title}：請配對圖片，並引導學生表達目標句子${ex?`，如：${ex}`:''}`;
-    const savedRows=localStorage.getItem('matching_pdf_rows')||'4';
-    const rSel=document.getElementById('pdfRowsPerPageSelect');if(rSel)rSel.value=['2','3','4','5','6'].includes(savedRows)?savedRows:'4';
-    renderPdfThemeSwatches();
-    updatePdfCutoutCountPreview();
-    document.getElementById('pdfOptionsModal').style.display='flex';
+    const savedRows=localStorage.getItem('matching_pdf_rows')||'4',rSel=document.getElementById('pdfRowsPerPageSelect');
+    if(rSel)rSel.value=['2','3','4','5','6'].includes(savedRows)?savedRows:'4';
+    renderPdfThemeSwatches();updatePdfCutoutCountPreview();document.getElementById('pdfOptionsModal').style.display='flex';
   }
   function updatePdfCutoutCountPreview(){
-    const allN=buildPdfCutoutsRaw(false).length,dedupeN=buildPdfCutoutsRaw(true).length;
-    const mode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
-    const selN=mode==='dedupe_wrong'?dedupeN:allN;
-    const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect')?.value)||4;
-    const qPages=Math.max(1,Math.ceil(editingQuestions.length/rowsPerPage));
+    const allN=buildPdfCutoutsRaw(false).length,dedupeN=buildPdfCutoutsRaw(true).length,mode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all',selN=mode==='dedupe_wrong'?dedupeN:allN;
+    const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect')?.value)||4,qPages=Math.max(1,Math.ceil(editingQuestions.length/rowsPerPage));
     document.getElementById('pdfCutoutCountInfo').innerText=`📊 題目頁共 ${qPages} 頁（每頁 ${rowsPerPage} 題）｜預計印出 ${selN} 張剪貼卡（各自印共 ${allN} 張 / 合併干擾卡共 ${dedupeN} 張）`;
   }
   function confirmGenerateWorksheetPDF(){
-    const mode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
-    const customInstr=(document.getElementById('pdfInstructionInput').value||'').trim();
-    const rowsPerPage=Math.max(2,Math.min(6,parseInt(document.getElementById('pdfRowsPerPageSelect')?.value)||4));
-    localStorage.setItem('matching_pdf_rows',String(rowsPerPage));
-    document.getElementById('pdfOptionsModal').style.display='none';
-    downloadWorksheetPDF(mode==='dedupe_wrong',customInstr,rowsPerPage);
+    const mode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all',customInstr=(document.getElementById('pdfInstructionInput').value||'').trim(),rowsPerPage=Math.max(2,Math.min(6,parseInt(document.getElementById('pdfRowsPerPageSelect')?.value)||4));
+    localStorage.setItem('matching_pdf_rows',String(rowsPerPage));document.getElementById('pdfOptionsModal').style.display='none';downloadWorksheetPDF(mode==='dedupe_wrong',customInstr,rowsPerPage);
   }
 
   async function toSafePdfImage(src){if(!src)return '';if(src.startsWith('data:'))return src;return new Promise((resolve)=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{try{const c=document.createElement('canvas');c.width=img.naturalWidth||400;c.height=img.naturalHeight||400;c.getContext('2d').drawImage(img,0,0);resolve(c.toDataURL('image/jpeg',0.85));}catch(e){resolve('');}};img.onerror=()=>resolve('');img.src=src;});}
@@ -1590,111 +1647,65 @@ const PDF_THEMES=[
     if(typeof html2pdf==='undefined')return alert('PDF 產生元件尚未載入完成，請確認網路連線後重試！');
     const overlay=document.getElementById('pdfStagingOverlay');overlay.style.display='flex';
     try{
-      const th=getActivePdfTheme();
-      const title=(document.getElementById('lessonTitleInput').value||'配對練習').trim(),isSwapped=editingLayoutDirection==='choices-left';
-      const prepQs=await Promise.all(editingQuestions.map(async(q)=>{
-        const pImg=await toSafePdfImage(q.prompt.img),vis=(q.choices||[]).filter(c=>!c.hidden);
-        return{...q,safePromptImg:pImg,visibleChoices:vis};
-      }));
-
-      const rawCutouts=buildPdfCutoutsRaw(dedupeWrong);
-      const cutouts=await Promise.all(rawCutouts.map(async(c)=>({text:c.text,safeImg:await toSafePdfImage(c.img)})));
+      const th=getActivePdfTheme(),title=(document.getElementById('lessonTitleInput').value||'配對練習').trim(),isSwapped=editingLayoutDirection==='choices-left';
+      const prepQs=await Promise.all(editingQuestions.map(async(q)=>({...q,safePromptImg:await toSafePdfImage(q.prompt.img),visibleChoices:(q.choices||[]).filter(c=>!c.hidden)})));
+      const rawCutouts=buildPdfCutoutsRaw(dedupeWrong),cutouts=await Promise.all(rawCutouts.map(async(c)=>({text:c.text,safeImg:await toSafePdfImage(c.img)})));
       cutouts.sort(()=>Math.random()-0.5);
-
-      const q1=prepQs[0],q1Choice=q1?((q1.visibleChoices.find(c=>c.isCorrect)||q1.visibleChoices[0])||null):null;
-      const defaultEx=(q1&&q1Choice)?buildPairedSentence(q1.prompt,q1Choice,editingLayoutDirection):'';
+      const q1=prepQs[0],q1Choice=q1?((q1.visibleChoices.find(c=>c.isCorrect)||q1.visibleChoices[0])||null):null,defaultEx=(q1&&q1Choice)?buildPairedSentence(q1.prompt,q1Choice,editingLayoutDirection):'';
       const topInstruction=customInstruction||`${title}：請配對圖片，並引導學生表達目標句子${defaultEx?`，如：${defaultEx}`:''}`;
       const chunkArr=(arr,size)=>{const out=[];for(let i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out;};
-
       const initBoxH=rowsPerPage>=5?145:(rowsPerPage<=3?230:184);
       const renderScenarioBox=(text,img)=>`<div class="pdf-q-box" style="width:100%;height:${initBoxH}px;border:1.4px solid ${th.boxBorder};border-radius:8px;background:#FFF;display:flex;flex-direction:column;overflow:hidden;">${img?`<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px;background:#FFF;"><img src="${img}" style="max-width:100%;max-height:100%;object-fit:contain;"></div><div style="font-size:12px;font-weight:800;padding:3px 4px;border-top:1px solid ${th.boxBorder};text-align:center;color:${th.headerText};background:${th.headerBg};flex-shrink:0;">${escapeHtml(text)}</div>`:`<div style="flex:1;background:${th.headerBg};color:${th.headerText};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;padding:10px;text-align:center;">${escapeHtml(text)}</div>`}</div>`;
       const renderQuestionPasteBox=()=>`<div class="pdf-q-box" style="width:100%;height:${initBoxH}px;border:1.6px dashed ${th.accent};border-radius:8px;background:${th.pasteBg};display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:48px;font-weight:900;color:${th.accent};opacity:0.45;line-height:1;">？</div><div style="font-size:10.5px;font-weight:800;color:${th.accent};opacity:0.65;margin-top:4px;">（貼上答案卡）</div></div>`;
 
       const qPagesHtml=chunkArr(prepQs,rowsPerPage).map((qGroup,pIdx)=>{
-        const headerHtml=pIdx===0
-          ? `<div style="background:#FFF;border:1.2px solid ${th.boxBorder};border-left:4.5px solid ${th.accent};border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;line-height:1.38;color:#0F172A;margin-bottom:7px;">${escapeHtml(topInstruction)}</div>`
-          : `<div style="background:#FFF;border:1px solid ${th.boxBorder};border-left:4px solid ${th.accent};border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;color:${th.headerText};margin-bottom:6px;">${escapeHtml(title)}（續）</div>`;
-
+        const headerHtml=pIdx===0?`<div style="background:#FFF;border:1.2px solid ${th.boxBorder};border-left:4.5px solid ${th.accent};border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;line-height:1.38;color:#0F172A;margin-bottom:7px;">${escapeHtml(topInstruction)}</div>`:`<div style="background:#FFF;border:1px solid ${th.boxBorder};border-left:4px solid ${th.accent};border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;color:${th.headerText};margin-bottom:6px;">${escapeHtml(title)}（續）</div>`;
         const promptConnSet=[],choiceConnSet=[];
-        qGroup.forEach(q=>{
-          const pc=(q.prompt.connective||'').trim();if(pc&&!promptConnSet.includes(pc))promptConnSet.push(pc);
-          q.visibleChoices.filter(c=>c.isCorrect).forEach(c=>{const cc=(c.connective||'').trim();if(cc&&!choiceConnSet.includes(cc))choiceConnSet.push(cc);});
-        });
-        const leftHeader=(isSwapped?choiceConnSet:promptConnSet).join(' / ');
-        const rightHeader=(isSwapped?promptConnSet:choiceConnSet).join(' / ');
-
+        qGroup.forEach(q=>{const pc=(q.prompt.connective||'').trim();if(pc&&!promptConnSet.includes(pc))promptConnSet.push(pc);q.visibleChoices.filter(c=>c.isCorrect).forEach(c=>{const cc=(c.connective||'').trim();if(cc&&!choiceConnSet.includes(cc))choiceConnSet.push(cc);});});
+        const leftHeader=(isSwapped?choiceConnSet:promptConnSet).join(' / '),rightHeader=(isSwapped?promptConnSet:choiceConnSet).join(' / ');
         const rowsHtml=qGroup.map((q,idxInGroup)=>{
-          const qNum=pIdx*rowsPerPage+idxInGroup+1;
-          const qTitle=(q.connectiveQuestion||'').trim()||(q.prompt.question||'').trim()||(q.prompt.text||'').trim();
-          const sBox=renderScenarioBox(q.prompt.text,q.safePromptImg),aBox=renderQuestionPasteBox();
-          const leftBox=isSwapped?aBox:sBox,rightBox=isSwapped?sBox:aBox;
+          const qNum=pIdx*rowsPerPage+idxInGroup+1,qTitle=(q.connectiveQuestion||'').trim()||(q.prompt.question||'').trim()||(q.prompt.text||'').trim();
+          const sBox=renderScenarioBox(q.prompt.text,q.safePromptImg),aBox=renderQuestionPasteBox(),leftBox=isSwapped?aBox:sBox,rightBox=isSwapped?sBox:aBox;
           const numBadge=`<span style="display:inline-block;background:${th.accent};color:#FFF;border-radius:10px;padding:0 6px;font-size:11px;line-height:17px;margin-right:5px;vertical-align:1px;">${qNum}</span>`;
-          return `<tr>
-            <td style="width:50%;background:${th.qRowBg};border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:1.6px solid ${th.tableBorder};border-bottom:none;padding:4px 6px 3px 6px;font-size:12.5px;font-weight:900;color:#0F172A;vertical-align:middle;">${numBadge}${escapeHtml(qTitle)}</td>
-            <td style="width:50%;background:${th.qRowBg};border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:1.6px solid ${th.tableBorder};border-bottom:none;padding:4px 6px 3px 6px;font-size:12.5px;">&nbsp;</td>
-          </tr><tr>
-            <td style="width:50%;background:#FFF;border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:none;border-bottom:1.6px solid ${th.tableBorder};padding:4px 6px 6px 6px;vertical-align:top;">${leftBox}</td>
-            <td style="width:50%;background:#FFF;border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:none;border-bottom:1.6px solid ${th.tableBorder};padding:4px 6px 6px 6px;vertical-align:top;">${rightBox}</td>
-          </tr>`;
+          return `<tr><td style="width:50%;background:${th.qRowBg};border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:1.6px solid ${th.tableBorder};border-bottom:none;padding:4px 6px 3px 6px;font-size:12.5px;font-weight:900;color:#0F172A;vertical-align:middle;">${numBadge}${escapeHtml(qTitle)}</td><td style="width:50%;background:${th.qRowBg};border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:1.6px solid ${th.tableBorder};border-bottom:none;padding:4px 6px 3px 6px;font-size:12.5px;">&nbsp;</td></tr><tr><td style="width:50%;background:#FFF;border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:none;border-bottom:1.6px solid ${th.tableBorder};padding:4px 6px 6px 6px;vertical-align:top;">${leftBox}</td><td style="width:50%;background:#FFF;border-left:1.6px solid ${th.tableBorder};border-right:1.6px solid ${th.tableBorder};border-top:none;border-bottom:1.6px solid ${th.tableBorder};padding:4px 6px 6px 6px;vertical-align:top;">${rightBox}</td></tr>`;
         }).join('');
-
-        return `<div class="pdf-q-page" data-qcount="${qGroup.length}" style="background:${th.pageBg};padding:8px;border-radius:10px;">${headerHtml}<table style="width:100%;border-collapse:collapse;table-layout:fixed;background:#FFF;"><tr>
-          <th style="width:50%;border:1.6px solid ${th.tableBorder};border-bottom:2px solid ${th.accent};padding:5px 6px;font-size:14.5px;font-weight:900;text-align:center;color:${th.headerText};background:${th.headerBg};">${leftHeader?escapeHtml(leftHeader):'&nbsp;'}</th>
-          <th style="width:50%;border:1.6px solid ${th.tableBorder};border-bottom:2px solid ${th.accent};padding:5px 6px;font-size:14.5px;font-weight:900;text-align:center;color:${th.headerText};background:${th.headerBg};">${rightHeader?escapeHtml(rightHeader):'&nbsp;'}</th>
-        </tr>${rowsHtml}</table></div>`;
+        return `<div class="pdf-q-page" data-qcount="${qGroup.length}" style="background:${th.pageBg};padding:8px;border-radius:10px;">${headerHtml}<table style="width:100%;border-collapse:collapse;table-layout:fixed;background:#FFF;"><tr><th style="width:50%;border:1.6px solid ${th.tableBorder};border-bottom:2px solid ${th.accent};padding:5px 6px;font-size:14.5px;font-weight:900;text-align:center;color:${th.headerText};background:${th.headerBg};">${leftHeader?escapeHtml(leftHeader):'&nbsp;'}</th><th style="width:50%;border:1.6px solid ${th.tableBorder};border-bottom:2px solid ${th.accent};padding:5px 6px;font-size:14.5px;font-weight:900;text-align:center;color:${th.headerText};background:${th.headerBg};">${rightHeader?escapeHtml(rightHeader):'&nbsp;'}</th></tr>${rowsHtml}</table></div>`;
       }).join('<div class="html2pdf__page-break"></div>');
 
       const host=document.getElementById('pdfRenderHost');host.style.opacity='1';
       host.innerHTML=`<div id="pdfSheetInner" style="font-family:'PingFang HK','Microsoft JhengHei',sans-serif;color:#0F172A;background:#FFF;padding:0;">${qPagesHtml}<div id="pdfCutoutsContainer"></div></div>`;
 
-      const sheetInner=document.getElementById('pdfSheetInner');
-      const targetPageH=Math.floor((sheetInner.clientWidth||732)*(285/194))-22;
+      const sheetInner=document.getElementById('pdfSheetInner'),targetPageH=Math.floor((sheetInner.clientWidth||732)*(285/194))-22;
       let stdBoxH=null,minPage1BoxH=999;
       sheetInner.querySelectorAll('.pdf-q-page').forEach(pageEl=>{
-        const qCount=parseInt(pageEl.dataset.qcount)||rowsPerPage;
-        const currH=pageEl.offsetHeight;
-        let newBoxH;
-        if(qCount===rowsPerPage){
-          const deltaPerRow=Math.floor((targetPageH-currH)/qCount);
-          newBoxH=Math.max(115,Math.min(430,initBoxH+deltaPerRow));
-          if(stdBoxH===null)stdBoxH=newBoxH;
-        }else if(stdBoxH!==null){
-          newBoxH=stdBoxH;
-        }else{
-          const estPerRowNonBox=38;
-          const estHeader=currH-qCount*(initBoxH+estPerRowNonBox);
-          newBoxH=Math.max(115,Math.min(430,Math.floor((targetPageH-estHeader)/rowsPerPage)-estPerRowNonBox));
-        }
+        const qCount=parseInt(pageEl.dataset.qcount)||rowsPerPage,currH=pageEl.offsetHeight;let newBoxH;
+        if(qCount===rowsPerPage){const deltaPerRow=Math.floor((targetPageH-currH)/qCount);newBoxH=Math.max(115,Math.min(430,initBoxH+deltaPerRow));if(stdBoxH===null)stdBoxH=newBoxH;}
+        else if(stdBoxH!==null){newBoxH=stdBoxH;}
+        else{const estPerRowNonBox=38,estHeader=currH-qCount*(initBoxH+estPerRowNonBox);newBoxH=Math.max(115,Math.min(430,Math.floor((targetPageH-estHeader)/rowsPerPage)-estPerRowNonBox));}
         pageEl.querySelectorAll('.pdf-q-box').forEach(b=>{b.style.height=`${newBoxH}px`;});
         if(newBoxH<minPage1BoxH)minPage1BoxH=newBoxH;
       });
       if(minPage1BoxH===999)minPage1BoxH=initBoxH;
 
-      const cutCardH=Math.max(105,Math.min(220,minPage1BoxH-16));
-      const rowsPerCutPage=Math.max(3,Math.floor((targetPageH-58)/(cutCardH+3)));
-      const cardsPerCutPage=rowsPerCutPage*3;
+      const cutCardH=Math.max(105,Math.min(220,minPage1BoxH-16)),rowsPerCutPage=Math.max(3,Math.floor((targetPageH-58)/(cutCardH+3))),cardsPerCutPage=rowsPerCutPage*3;
       const renderCutCell=(c)=>{
         if(!c)return `<td style="width:33.33%;border:none;padding:0;background:transparent;">&nbsp;</td>`;
         return `<td style="width:33.33%;border:1.5px solid ${th.tableBorder};padding:4px;background:#FFF;height:${cutCardH}px;vertical-align:top;"><div style="width:100%;height:${cutCardH-10}px;display:flex;flex-direction:column;overflow:hidden;">${c.safeImg?`<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:3px;background:#FFF;"><img src="${c.safeImg}" style="max-width:100%;max-height:100%;object-fit:contain;"></div><div style="font-size:12px;font-weight:800;padding:3px 4px;border-top:1px solid ${th.boxBorder};text-align:center;color:${th.headerText};background:${th.headerBg};flex-shrink:0;">${escapeHtml(c.text)}</div>`:`<div style="flex:1;background:${th.headerBg};color:${th.headerText};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;padding:8px;text-align:center;">${escapeHtml(c.text)}</div>`}</div></td>`;
       };
-
       const cPagesHtml=chunkArr(cutouts,cardsPerCutPage).map((pageCards,cPageIdx)=>{
-        const rowsHtml=chunkArr(pageCards,3).map(rowCards=>{
-          const padded=[rowCards[0]||null,rowCards[1]||null,rowCards[2]||null];
-          return `<tr>${padded.map(renderCutCell).join('')}</tr>`;
-        }).join('');
+        const rowsHtml=chunkArr(pageCards,3).map(rowCards=>`<tr>${[rowCards[0]||null,rowCards[1]||null,rowCards[2]||null].map(renderCutCell).join('')}</tr>`).join('');
         const cTitle=cPageIdx===0?'✂️ （圖卡選擇）：請剪出合適的圖卡進行配對':'✂️ （圖卡選擇 續）：請剪出合適的圖卡進行配對';
         return `<div style="background:${th.pageBg};padding:8px;border-radius:10px;"><div style="background:#FFF;border:1.2px solid ${th.boxBorder};border-left:4.5px solid ${th.accent};border-radius:8px;padding:5px 10px;font-size:14px;font-weight:900;color:#0F172A;margin-bottom:8px;">${cTitle}</div><table style="width:100%;border-collapse:collapse;table-layout:fixed;background:#FFF;">${rowsHtml}</table></div>`;
       }).join('<div class="html2pdf__page-break"></div>');
 
       document.getElementById('pdfCutoutsContainer').innerHTML=cPagesHtml?`<div class="html2pdf__page-break"></div>${cPagesHtml}`:'';
       await new Promise(r=>setTimeout(r,80));
-
       await html2pdf().set({margin:[6,8,6,8],filename:title.replace(/[\\/:*?"<>|]/g,'_')+'_工作紙.pdf',image:{type:'jpeg',quality:0.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#FFFFFF'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(sheetInner).save();
       host.innerHTML='';host.style.opacity='0';
     }catch(e){console.error(e);alert('❌ 產生 PDF 時發生錯誤：'+(e?.message||e));}finally{overlay.style.display='none';}
   }
-       function openLibraryModal(){
+
+  function openLibraryModal(){
     const lib=getLibrary(),list=document.getElementById('libraryList');list.innerHTML='';
     if(lib.length===0)list.innerHTML='<div style="color:#64748B;text-align:center;padding:18px;">練習庫目前是空的</div>';
     lib.forEach((item,i)=>{const row=document.createElement('div');row.className='lib-item';row.innerHTML=`<input type="checkbox" class="lib-check" data-index="${i}" style="width:18px;height:18px;cursor:pointer;"><div style="flex:1;min-width:160px;"><b>${escapeHtml(item.title)}</b><div style="font-size:11.5px;color:#64748B;">共 ${item.questions.length} 題配對 · ${item.questionOrder==='random'?'🎲 隨機出題':'📋 順序出題'}${item.layoutDirection==='choices-left'?' · 🧩 答案在左':''}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline mini-btn" onclick="editLessonFromLib(${i})">✏️ 編輯</button><button type="button" class="btn btn-success mini-btn" onclick="selectLessonFromLib(${i})">載入</button></div>`;list.appendChild(row);});
@@ -1704,11 +1715,11 @@ const PDF_THEMES=[
   function editLessonFromLib(i){const lib=getLibrary();if(lib[i]){document.getElementById('libModal').style.display='none';openEditModal(lib[i]);}}
   function startMixedFromLibrary(){
     const ch=document.querySelectorAll('.lib-check:checked');if(ch.length<1)return alert('請先勾選至少 1 套（建議 2 套以上）要進行混合挑戰的練習！');
-    const lib=getLibrary(),ord=document.getElementById('mixOrderSelect').value;let comb=[],titles=[];
-    Array.from(ch).forEach(c=>{const l=lib[parseInt(c.dataset.index)];if(l?.questions){titles.push(l.title);comb=comb.concat(JSON.parse(JSON.stringify(l.questions)));}});
+    const lib=getLibrary(),ord=document.getElementById('mixOrderSelect').value;let comb=[],titles=[],anyJump=false;
+    Array.from(ch).forEach(c=>{const l=lib[parseInt(c.dataset.index)];if(l?.questions){titles.push(l.title);if(l.showQuestionJumpBar)anyJump=true;comb=comb.concat(JSON.parse(JSON.stringify(l.questions)));}});
     if(comb.length===0)return alert('選取的教材中沒有可用題目！');
     document.getElementById('libModal').style.display='none';
-    loadLesson(normalizeLesson({id:uid('mixed'),title:`🚀 混合挑戰 (${titles.length}套教材)`,questionOrder:ord,layoutDirection:'prompt-left',allowStage1Skip:false,isMixedMode:true,questions:comb}));
+    loadLesson(normalizeLesson({id:uid('mixed'),title:`🚀 混合挑戰 (${titles.length}套教材)`,questionOrder:ord,layoutDirection:'prompt-left',allowStage1Skip:false,showQuestionJumpBar:anyJump,isMixedMode:true,questions:comb}));
   }
   function batchDeleteFromLibrary(){const ch=document.querySelectorAll('.lib-check:checked');if(ch.length===0)return alert('請先勾選要刪除的教材！');if(!confirm(`確定要刪除這 ${ch.length} 份練習嗎？`))return;let lib=[...getLibrary()];Array.from(ch).map(c=>parseInt(c.dataset.index)).sort((a,b)=>b-a).forEach(i=>lib.splice(i,1));saveLibrary(lib);openLibraryModal();}
 
