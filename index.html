@@ -3870,13 +3870,37 @@ function resolveAssetRef(src,assets){
   let selectedStudentNames=new Set();
   let activeTeacherSubTab='records';
   let sessionForceStudentMode=false;
+  let sessionUrlTrackerOverride='';
   let _trTitleTapCount=0,_trTitleTapTimer=null;
 
   try{teacherCloudStudents=JSON.parse(localStorage.getItem(TR_KEY_STUDENTS_CACHE)||'[]');}catch(e){teacherCloudStudents=[];}
 
+  // 注入播放提示／回饋時隱藏【上一題】【重答此題】【連貫展示】的樣式
+  (function injectSpeechLockStyle(){
+    if(document.getElementById('trSpeechLockStyle'))return;
+    const st=document.createElement('style');
+    st.id='trSpeechLockStyle';
+    st.textContent=`
+      body.pass-speech-pending #btnPrevQuestion,
+      body.pass-speech-pending #btnRetryQuestion,
+      body.pass-speech-pending #btnCoherentDisplay,
+      body.speech-playing-lock #btnPrevQuestion,
+      body.speech-playing-lock #btnRetryQuestion,
+      body.speech-playing-lock #btnCoherentDisplay { display:none!important; }
+    `;
+    document.head.appendChild(st);
+  })();
+
   function isTeacherModeUnlocked(){
     if(sessionForceStudentMode)return false;
     return localStorage.getItem(TR_KEY_TEACHER_UNLOCK)==='1';
+  }
+  function openTeacherDashboardDirectly(){
+    sessionForceStudentMode=false;
+    localStorage.setItem(TR_KEY_TEACHER_UNLOCK,'1');
+    openTrackRecordModal();
+    switchTrackRecordTab('teacher');
+    switchTeacherSubTab('students');
   }
 
   function ensureTeacherDashboardUI(){
@@ -4046,7 +4070,13 @@ function resolveAssetRef(src,assets){
     }
   }
   const getSavedGasUrl=()=>(localStorage.getItem(TR_KEY_GAS_URL)||'').trim();
-  const getEffectiveTrackerUrl=()=>(currentLesson&&currentLesson.trackerUrl?currentLesson.trackerUrl.trim():'')||getSavedGasUrl();
+  function getEffectiveTrackerUrl(){
+    if(sessionUrlTrackerOverride)return sessionUrlTrackerOverride;
+    const saved=getSavedGasUrl();
+    const lessonUrl=(currentLesson&&currentLesson.trackerUrl)?currentLesson.trackerUrl.trim():'';
+    if(isTeacherModeUnlocked()&&saved)return saved;
+    return lessonUrl||saved;
+  }
 
   function getLocalTrackRecords(){
     try{const arr=JSON.parse(localStorage.getItem(TR_KEY_RECORDS)||'[]');return Array.isArray(arr)?arr:[];}catch(e){return[];}
@@ -4150,7 +4180,7 @@ function resolveAssetRef(src,assets){
       studentName:getStudentName(),
       lessonId:activeSession.lessonId,
       lessonTitle:activeSession.lessonTitle,
-      trackerUrl:activeSession.trackerUrl||getEffectiveTrackerUrl(),
+      trackerUrl:getEffectiveTrackerUrl()||activeSession.trackerUrl,
       points,stars,completedCount,totalQuestions:activeSession.totalQuestions,
       firstTryCount,firstTryRate,wrongClicks,
       cueUsedCount:activeSession.cueUsedCount,connShownCount:activeSession.connShownCount,
@@ -4161,7 +4191,7 @@ function resolveAssetRef(src,assets){
   }
 
   async function uploadSingleRecordToGas(rec,explicitUrl=''){
-    const url=(explicitUrl||rec.trackerUrl||getEffectiveTrackerUrl()||'').trim();
+    const url=(explicitUrl||getEffectiveTrackerUrl()||rec.trackerUrl||'').trim();
     if(!url)return{ok:false,reason:'尚未設定上傳網址'};
     if(!rec.studentName)return{ok:false,reason:'請先輸入學生姓名／代號'};
     const payload={
@@ -4180,11 +4210,13 @@ function resolveAssetRef(src,assets){
         if(j&&j.ok){markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;return{ok:true,status:j.status||'saved'};}
         return{ok:false,reason:j?.error||'伺服器回傳錯誤'};
       }catch(_){
-        if(res.ok){markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;return{ok:true,status:'saved'};}
-        return{ok:false,reason:`HTTP ${res.status}`};
+        if(res.ok&&text&&!text.includes('<!DOCTYPE')){
+          markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;return{ok:true,status:'saved'};
+        }
+        return{ok:false,reason:'GAS 權限或網址異常（請確認部署為「所有人」）'};
       }
     }catch(err){
-      if(navigator.onLine){
+      if(location.protocol==='file:'&&navigator.onLine){
         try{
           await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
           markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;
@@ -4198,7 +4230,7 @@ function resolveAssetRef(src,assets){
   function renderCertUploadBox(rec,statusHtml=''){
     const box=document.getElementById('certUploadBox');
     if(!box||!rec)return;
-    const url=(rec.trackerUrl||getEffectiveTrackerUrl()||'').trim();
+    const url=(getEffectiveTrackerUrl()||rec.trackerUrl||'').trim();
     if(!rec.studentName){
       box.innerHTML=`<div style="color:#B45309;font-weight:800;margin-bottom:6px;">👤 請輸入學生代號以便記錄積分${url?'並上傳給老師':''}：</div>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
@@ -4208,7 +4240,7 @@ function resolveAssetRef(src,assets){
       return;
     }
     if(!url){
-      box.innerHTML=`<span style="color:#059669;font-weight:800;">💾 已儲存至「🏆 我的積分紀錄」（學生：${escapeHtml(rec.studentName)}）</span>`;
+      box.innerHTML=`<span style="color:#059669;font-weight:800;">💾 已儲存至「🏆 我的積分紀錄」（學生：${escapeHtml(rec.studentName)}）</span><div style="font-size:11px;color:#64748B;margin-top:2px;">此練習尚未綁定雲端上傳網址，僅記錄於本機</div>`;
       return;
     }
     if(statusHtml){box.innerHTML=statusHtml;return;}
@@ -4242,7 +4274,7 @@ function resolveAssetRef(src,assets){
 
   async function flushPendingTrackUploads(){
     const arr=getLocalTrackRecords();
-    const pending=arr.filter(r=>!r.uploaded&&r.studentName&&(r.trackerUrl||getSavedGasUrl()));
+    const pending=arr.filter(r=>!r.uploaded&&r.studentName&&(getEffectiveTrackerUrl()||r.trackerUrl));
     let okCount=0;
     for(const r of pending){const res=await uploadSingleRecordToGas(r);if(res.ok)okCount++;}
     return{total:pending.length,okCount};
@@ -4277,7 +4309,12 @@ function resolveAssetRef(src,assets){
     const url=(document.getElementById('trGasUrlInput')?.value||'').trim();
     const key=(document.getElementById('trTeacherKeyInput')?.value||'').trim();
     const embed=!!document.getElementById('trAutoEmbedCheck')?.checked;
-    if(url)localStorage.setItem(TR_KEY_GAS_URL,url);else localStorage.removeItem(TR_KEY_GAS_URL);
+    if(url){
+      localStorage.setItem(TR_KEY_GAS_URL,url);
+      if(currentLesson){currentLesson.trackerUrl=url;}
+    }else{
+      localStorage.removeItem(TR_KEY_GAS_URL);
+    }
     if(key)localStorage.setItem(TR_KEY_TEACHER,key);else localStorage.removeItem(TR_KEY_TEACHER);
     localStorage.setItem(TR_KEY_EMBED,embed?'1':'0');
   }
@@ -4375,7 +4412,6 @@ function resolveAssetRef(src,assets){
     }
   }
 
-  // ===== 學生帳號同步 (Google Sheet <-> App) & 中文專屬 QR Code =====
   async function syncStudentsFromGas(){
     saveTrackerSettings();
     const url=getSavedGasUrl(),key=(document.getElementById('trTeacherKeyInput')?.value||'').trim(),st=document.getElementById('trTeacherConnStatus');
@@ -4385,6 +4421,7 @@ function resolveAssetRef(src,assets){
       const res=await fetch(`${url}${url.includes('?')?'&':'?'}action=students&key=${encodeURIComponent(key)}`);
       const j=await res.json();
       if(!j||!j.ok)throw new Error(j?.error||'同步失敗');
+      if(!Array.isArray(j.students))throw new Error('偵測到 GAS 仍是舊版本！請確認 Apps Script 已重新部署為新版本。');
       syncLinkedSheetFromResponse(j);
       selectedStudentNames.clear();
       if(st){st.style.color='#059669';st.innerText=`✅ 已同步 ${teacherCloudStudents.length} 位學生帳號！`;}
@@ -4410,15 +4447,11 @@ function resolveAssetRef(src,assets){
       const res=await fetch(url,{
         method:'POST',
         headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({
-          action:'add_students',
-          key,
-          students:names.map(studentName=>({studentName,groupNote,lessonUrl}))
-        })
+        body:JSON.stringify({action:'add_students',key,students:names.map(studentName=>({studentName,groupNote,lessonUrl}))})
       });
       const j=await res.json();
       if(!j||!j.ok)throw new Error(j?.error||'新增失敗');
-      if(!Array.isArray(j.students))throw new Error('偵測到 Apps Script 還是舊版本！請到 Apps Script 按「部署 ➔ 管理部署作業 ➔ ✏️ 編輯 ➔ 版本選『建立新版本』➔ 部署」。');
+      if(!Array.isArray(j.students))throw new Error('偵測到 Apps Script 還是舊版本！請到 Apps Script「部署 ➔ 管理部署作業 ➔ ✏️ 編輯 ➔ 建立新版本 ➔ 部署」，並貼回最新網址。');
       syncLinkedSheetFromResponse(j);
       document.getElementById('trNewStudentsBatchInput').value='';
       if(st){st.style.color='#059669';st.innerText=`✅ 成功新增 ${j.addedCount} 位學生${j.skippedCount>0?`（略過重複 ${j.skippedCount} 位）`:''}！`;}
@@ -4463,6 +4496,7 @@ function resolveAssetRef(src,assets){
       });
       const j=await res.json();
       if(!j||!j.ok)throw new Error(j?.error||'刪除失敗');
+      if(typeof j.deletedStudents!=='number')throw new Error('GAS 版本過舊，請重新部署為新版本！');
       selectedStudentNames.clear();
       syncLinkedSheetFromResponse(j);
       if(alsoDeleteRecords)await fetchTeacherCloudRecords();
@@ -4515,33 +4549,22 @@ function resolveAssetRef(src,assets){
       const card=document.createElement('canvas');
       card.width=360;card.height=440;
       const ctx=card.getContext('2d');
-      ctx.fillStyle='#FFFFFF';
-      ctx.fillRect(0,0,360,440);
-      ctx.strokeStyle='#3B82F6';
-      ctx.lineWidth=4;
-      ctx.strokeRect(8,8,344,424);
-      ctx.fillStyle='#EFF6FF';
-      ctx.fillRect(10,10,340,46);
-      ctx.fillStyle='#1E40AF';
-      ctx.font='bold 18px "PingFang HK","Microsoft JhengHei",sans-serif';
-      ctx.textAlign='center';
+      ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,360,440);
+      ctx.strokeStyle='#3B82F6';ctx.lineWidth=4;ctx.strokeRect(8,8,344,424);
+      ctx.fillStyle='#EFF6FF';ctx.fillRect(10,10,340,46);
+      ctx.fillStyle='#1E40AF';ctx.font='bold 18px "PingFang HK","Microsoft JhengHei",sans-serif';ctx.textAlign='center';
       ctx.fillText('🎯 ST 配對練習 · 專屬登入卡',180,40);
       if(qrCanvas)ctx.drawImage(qrCanvas,60,70,240,240);
-      ctx.fillStyle='#0F172A';
-      ctx.font='bold 28px "PingFang HK","Microsoft JhengHei",sans-serif';
+      ctx.fillStyle='#0F172A';ctx.font='bold 28px "PingFang HK","Microsoft JhengHei",sans-serif';
       ctx.fillText(`👤 ${stu.studentName}`,180,352);
       if(stu.groupNote){
-        ctx.fillStyle='#475569';
-        ctx.font='bold 16px "PingFang HK","Microsoft JhengHei",sans-serif';
+        ctx.fillStyle='#475569';ctx.font='bold 16px "PingFang HK","Microsoft JhengHei",sans-serif';
         ctx.fillText(`組別：${stu.groupNote}`,180,382);
       }
-      ctx.fillStyle='#64748B';
-      ctx.font='13px "PingFang HK","Microsoft JhengHei",sans-serif';
+      ctx.fillStyle='#64748B';ctx.font='13px "PingFang HK","Microsoft JhengHei",sans-serif';
       ctx.fillText('請用手機或平板相機掃描即可開始',180,414);
       return card;
-    }finally{
-      document.body.removeChild(tmpBox);
-    }
+    }finally{document.body.removeChild(tmpBox);}
   }
 
   function showStudentQrPopup(studentName){
@@ -4549,18 +4572,9 @@ function resolveAssetRef(src,assets){
     const stu=teacherCloudStudents.find(s=>s.studentName===studentName)||{studentName,groupNote:'',lessonUrl:''};
     const url=buildStudentQrUrl(stu);
     if(!url)return alert('請先在上方「🌐 網頁網址」填入你的 GitHub Pages 網址！');
-
-    const cardCanvas=buildStudentQrCardCanvas(stu,url);
-    const dataUrl=cardCanvas.toDataURL('image/png');
-
+    const cardCanvas=buildStudentQrCardCanvas(stu,url),dataUrl=cardCanvas.toDataURL('image/png');
     let ov=document.getElementById('trStudentQrOverlay');
-    if(!ov){
-      ov=document.createElement('div');
-      ov.id='trStudentQrOverlay';
-      ov.className='modal-overlay';
-      ov.style.zIndex='1450';
-      document.body.appendChild(ov);
-    }
+    if(!ov){ov=document.createElement('div');ov.id='trStudentQrOverlay';ov.className='modal-overlay';ov.style.zIndex='1450';document.body.appendChild(ov);}
     ov.innerHTML=`
       <div class="modal-box" style="max-width:410px;text-align:center;">
         <div class="modal-title" style="margin-bottom:8px;">📱 學生專屬中文 QR Code</div>
@@ -4574,13 +4588,10 @@ function resolveAssetRef(src,assets){
       </div>`;
     ov.style.display='flex';
   }
-
   function copyTextWithAlert(txt){
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(()=>alert('✅ 已複製學生專屬連結！')).catch(()=>prompt('請複製以下連結：',txt));
-    }else{
-      prompt('請複製以下連結：',txt);
-    }
+    }else{prompt('請複製以下連結：',txt);}
   }
   function copyStudentQrLink(studentName){
     const stu=teacherCloudStudents.find(s=>s.studentName===studentName)||{studentName,groupNote:'',lessonUrl:''};
@@ -4588,30 +4599,20 @@ function resolveAssetRef(src,assets){
     if(!url)return alert('請先填入「🌐 網頁網址」（你的 GitHub Pages 網址）！');
     copyTextWithAlert(url);
   }
-
   async function exportAllStudentQrPdf(){
     if(typeof QRCode==='undefined'||typeof html2pdf==='undefined')return alert('QR 或 PDF 元件載入中，請稍候再試！');
     if(teacherCloudStudents.length===0)return alert('目前學生名單是空的，請先新增或同步學生！');
     const testUrl=buildStudentQrUrl(teacherCloudStudents[0]);
     if(!testUrl)return alert('請先填入「🌐 網頁網址」（你的 GitHub Pages 網址）！');
-
     const pdf=await html2pdf().set({jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.createElement('div')).toPdf().get('pdf');
-    const cols=2,rows=3,perPage=cols*rows;
-    const marginX=12,marginY=12,gapX=8,gapY=8;
-    const cardW=(210-marginX*2-gapX*(cols-1))/cols;
-    const cardH=(297-marginY*2-gapY*(rows-1))/rows;
-
+    const cols=2,rows=3,perPage=cols*rows,marginX=12,marginY=12,gapX=8,gapY=8;
+    const cardW=(210-marginX*2-gapX*(cols-1))/cols,cardH=(297-marginY*2-gapY*(rows-1))/rows;
     for(let i=0;i<teacherCloudStudents.length;i++){
       if(i>0&&i%perPage===0)pdf.addPage();
-      const idxInPage=i%perPage,col=idxInPage%cols,row=Math.floor(idxInPage/cols);
-      const stu=teacherCloudStudents[i];
-      const url=buildStudentQrUrl(stu);
-      const canvas=buildStudentQrCardCanvas(stu,url);
-      const imgData=canvas.toDataURL('image/png');
+      const idxInPage=i%perPage,col=idxInPage%cols,row=Math.floor(idxInPage/cols),stu=teacherCloudStudents[i];
+      const canvas=buildStudentQrCardCanvas(stu,buildStudentQrUrl(stu)),imgData=canvas.toDataURL('image/png');
       const drawH=Math.min(cardH,cardW*(440/360)),drawW=drawH*(360/440);
-      const x=marginX+col*(cardW+gapX)+(cardW-drawW)/2;
-      const y=marginY+row*(cardH+gapY)+(cardH-drawH)/2;
-      pdf.addImage(imgData,'PNG',x,y,drawW,drawH);
+      pdf.addImage(imgData,'PNG',marginX+col*(cardW+gapX)+(cardW-drawW)/2,marginY+row*(cardH+gapY)+(cardH-drawH)/2,drawW,drawH);
     }
     pdf.save(`學生專屬QR圖卡_${formatLocalDateTime(Date.now()).slice(0,10)}.pdf`);
   }
@@ -4621,8 +4622,7 @@ function resolveAssetRef(src,assets){
     if(!wrap)return;
     if(teacherCloudStudents.length===0){
       wrap.innerHTML='<p style="color:#64748B;text-align:center;padding:18px;font-size:0.85rem;">尚無學生帳號，請在上方輸入中文姓名新增，或按「🔄 同步 Google Sheet 學生名單」。</p>';
-      updateStudentDeleteToolbar();
-      return;
+      updateStudentDeleteToolbar();return;
     }
     wrap.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:left;">
       <thead style="background:#F1F5F9;position:sticky;top:0;z-index:2;"><tr>
@@ -4654,27 +4654,16 @@ function resolveAssetRef(src,assets){
     const fl=(document.getElementById('trCloudFilterLesson')?.value||'').trim().toLowerCase();
     return teacherCloudRecords.filter(r=>(!fs||r.studentName.toLowerCase().includes(fs))&&(!fl||r.lessonTitle.toLowerCase().includes(fl)));
   }
-  function getCloudRecordKey(r){
-    return (r.sessionId&&r.sessionId.trim())?`s:${r.sessionId.trim()}`:`r:${r.rowIndex||0}`;
-  }
-  function toggleCloudRowSelect(key,checked){
-    if(checked)selectedCloudKeys.add(key);else selectedCloudKeys.delete(key);
-    updateCloudDeleteToolbar();
-  }
+  function getCloudRecordKey(r){return (r.sessionId&&r.sessionId.trim())?`s:${r.sessionId.trim()}`:`r:${r.rowIndex||0}`;}
+  function toggleCloudRowSelect(key,checked){if(checked)selectedCloudKeys.add(key);else selectedCloudKeys.delete(key);updateCloudDeleteToolbar();}
   function toggleSelectAllFilteredCloud(selectAll){
     const list=getFilteredCloudRecords();
-    if(selectAll)list.forEach(r=>selectedCloudKeys.add(getCloudRecordKey(r)));
-    else list.forEach(r=>selectedCloudKeys.delete(getCloudRecordKey(r)));
+    if(selectAll)list.forEach(r=>selectedCloudKeys.add(getCloudRecordKey(r)));else list.forEach(r=>selectedCloudKeys.delete(getCloudRecordKey(r)));
     renderTeacherCloudTable();
   }
   function updateCloudDeleteToolbar(){
     const btn=document.getElementById('btnDeleteSelectedCloud');
-    if(btn){
-      const n=selectedCloudKeys.size;
-      btn.innerText=`🗑️ 刪除已勾選 (${n})`;
-      btn.disabled=(n===0);
-      btn.style.opacity=(n===0)?'0.5':'1';
-    }
+    if(btn){const n=selectedCloudKeys.size;btn.innerText=`🗑️ 刪除已勾選 (${n})`;btn.disabled=(n===0);btn.style.opacity=(n===0)?'0.5':'1';}
   }
   async function deleteCloudRecordsFromGas(targetRecords){
     if(!targetRecords||targetRecords.length===0)return;
@@ -4688,7 +4677,8 @@ function resolveAssetRef(src,assets){
     try{
       const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'delete',key,sessionIds,rowIndices})});
       const j=await res.json();
-      if(!j||!j.ok)throw new Error(j?.error||'刪除失敗（請確認 Apps Script 已重新部署為新版本，且密碼正確）');
+      if(!j||!j.ok)throw new Error(j?.error||'刪除失敗');
+      if(typeof j.deletedCount!=='number')throw new Error('GAS 版本過舊，請重新部署為新版本！');
       if(st){st.style.color='#059669';st.innerText=`✅ 已從 Google Sheet 刪除 ${j.deletedCount} 筆紀錄！正在更新列表...`;}
       await fetchTeacherCloudRecords();
     }catch(err){
@@ -4757,7 +4747,21 @@ function resolveAssetRef(src,assets){
     downloadRecordsCsv(list,`學生雲端成績報表_${formatLocalDateTime(Date.now()).slice(0,10)}.csv`);
   }
 
-  // ===== 修正【連貫展示】只在最後一個提示播完後出現，且關閉時絕不卡死 =====
+  // ===== 播放提示／回饋時自動隱藏【上一題】【重答此題】【連貫展示】，並確保絕不卡死 =====
+  const _trOrigRunSpeechSequence=runSpeechSequence;
+  runSpeechSequence=function(steps,sessionId,onComplete){
+    const hasSpeakable=Array.isArray(steps)&&steps.some(s=>s&&s.text&&s.text.trim());
+    if(hasSpeakable)document.body.classList.add('speech-playing-lock');
+    return _trOrigRunSpeechSequence(steps,sessionId,()=>{
+      if(sessionId===feedbackSpeakSessionId)document.body.classList.remove('speech-playing-lock');
+      if(typeof onComplete==='function')onComplete();
+    });
+  };
+  const _trOrigCancelPendingFeedbackSpeech=cancelPendingFeedbackSpeech;
+  cancelPendingFeedbackSpeech=function(){
+    _trOrigCancelPendingFeedbackSpeech();
+    document.body.classList.remove('speech-playing-lock');
+  };
   const _trOrigRenderFollowUpControls=renderFollowUpControls;
   renderFollowUpControls=function(){
     _trOrigRenderFollowUpControls();
@@ -4789,8 +4793,8 @@ function resolveAssetRef(src,assets){
   confirmSaveLesson=function(mode){
     _trOrigConfirmSaveLesson(mode);
     if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
-      const u=getEffectiveTrackerUrl();
-      if(u&&!currentLesson.trackerUrl){
+      const u=getSavedGasUrl()||getEffectiveTrackerUrl();
+      if(u){
         currentLesson.trackerUrl=u;
         const lib=getLibrary();
         const item=lib.find(x=>x.id===currentLesson.id);
@@ -4881,7 +4885,7 @@ function resolveAssetRef(src,assets){
     if(sumEl){
       sumEl.innerHTML=`🌟 本次獲得 <b style="color:#D97706;font-size:1.08rem;">+${rec.points} 分</b>（累積總分：<b>${getTotalAccumulatedPoints()} 分</b>）<br>🎯 首答正確率：<b>${rec.firstTryRate}%</b> (${rec.firstTryCount}/${rec.totalQuestions}) ｜ ❌ 誤按：<b>${rec.wrongClicks}</b> 次 ｜ ⏱️ 用時：<b>${rec.durationSec}</b> 秒`;
     }
-    if(rec.studentName&&(rec.trackerUrl||getEffectiveTrackerUrl())){
+    if(rec.studentName&&(getEffectiveTrackerUrl()||rec.trackerUrl)){
       renderCertUploadBox(rec,`<span style="color:#2563EB;font-weight:800;">☁️ 正在自動上傳成績給老師...</span>`);
       const res=await uploadSingleRecordToGas(rec);
       if(res.ok)renderCertUploadBox(rec);
@@ -4905,7 +4909,10 @@ function resolveAssetRef(src,assets){
       sessionForceStudentMode=false;
       localStorage.setItem(TR_KEY_TEACHER_UNLOCK,'1');
     }
-    if(pTrk)localStorage.setItem(TR_KEY_GAS_URL,pTrk);
+    if(pTrk){
+      sessionUrlTrackerOverride=pTrk;
+      localStorage.setItem(TR_KEY_GAS_URL,pTrk);
+    }
     await _trOrigBootstrap();
     updateTopScoreBadge();
     window.addEventListener('online',()=>flushPendingTrackUploads());
