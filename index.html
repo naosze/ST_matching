@@ -582,11 +582,11 @@
 <div class="modal-overlay" id="trackRecordModal" style="z-index:1380;">
   <div class="modal-box" style="max-width:860px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-      <div class="modal-title" style="margin:0;">🏆 學生積分紀錄 & 👩‍🏫 老師雲端追蹤</div>
+      <div class="modal-title" id="trackRecordModalTitle" style="margin:0;cursor:default;user-select:none;" onclick="handleTrackModalTitleTap()">🏆 我的積分與練習紀錄</div>
       <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('trackRecordModal').style.display='none'">✕ 關閉</button>
     </div>
 
-    <div class="ai-tabs-row">
+    <div class="ai-tabs-row" id="trTabsBar" style="display:none;">
       <button type="button" class="ai-tab-btn active" id="trTabBtnStudent" onclick="switchTrackRecordTab('student')">🏆 我的積分與練習紀錄</button>
       <button type="button" class="ai-tab-btn" id="trTabBtnTeacher" onclick="switchTrackRecordTab('teacher')">👩‍🏫 老師雲端追蹤後台 (Google Sheet)</button>
     </div>
@@ -600,7 +600,7 @@
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary mini-btn" id="btnFlushPendingUploads" onclick="manualFlushPendingUploads()">☁️ 補傳待上傳紀錄</button>
           <button type="button" class="btn btn-outline mini-btn" onclick="exportLocalTrackCsv()">📥 匯出本機 CSV</button>
-          <button type="button" class="btn btn-outline mini-btn" style="color:#DC2626;" onclick="clearLocalTrackRecords()">🗑️ 清空本機</button>
+          <button type="button" class="btn btn-outline mini-btn" id="btnClearLocalTr" style="color:#DC2626;display:none;" onclick="clearLocalTrackRecords()">🗑️ 清空本機</button>
         </div>
       </div>
       <div id="trStudentSummaryCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;"></div>
@@ -3850,16 +3850,64 @@ function resolveAssetRef(src,assets){
     alert(`✅ 圖片瘦身完成（共優化 ${cache.size} 張獨立圖卡）！\n• 去重複後預計匯出大小：${toMB(beforeBytes)} ➔ ${toMB(afterBytes)}（再省 ${pct}%）\n• 記得按右下角「儲存並開始練習」並可匯出超輕量 .json！\n（若想恢復原本高清圖，可按上方「↩ 復原 AI 修改」）`);
   }
 
-  // ===== Track Record 積分與 Google Apps Script 雲端回傳系統 =====
+// ===== Track Record 積分與 Google Apps Script 雲端回傳系統 =====
   const TR_KEY_STUDENT='matching_student_name';
   const TR_KEY_GAS_URL='matching_tracker_gas_url';
   const TR_KEY_TEACHER='matching_tracker_teacher_key';
   const TR_KEY_EMBED='matching_tracker_embed';
   const TR_KEY_RECORDS='matching_track_records_v1';
+  const TR_KEY_TEACHER_UNLOCK='matching_is_teacher_browser';
 
   let activeSession=null;
   let lastFinishedRecord=null;
   let teacherCloudRecords=[];
+  let sessionForceStudentMode=false;
+  let _trTitleTapCount=0,_trTitleTapTimer=null;
+
+  function isTeacherModeUnlocked(){
+    if(sessionForceStudentMode)return false;
+    return localStorage.getItem(TR_KEY_TEACHER_UNLOCK)==='1';
+  }
+  function applyTrackModalRoleUI(){
+    const isTeacher=isTeacherModeUnlocked();
+    const tabsBar=document.getElementById('trTabsBar');
+    const titleEl=document.getElementById('trackRecordModalTitle');
+    const clearBtn=document.getElementById('btnClearLocalTr');
+    if(tabsBar)tabsBar.style.display=isTeacher?'flex':'none';
+    if(clearBtn)clearBtn.style.display=isTeacher?'inline-flex':'none';
+    if(titleEl)titleEl.innerText=isTeacher?'🏆 學生積分紀錄 & 👩‍🏫 老師雲端追蹤':'🏆 我的積分與練習紀錄';
+    if(!isTeacher){
+      document.getElementById('trPaneStudent').style.display='block';
+      document.getElementById('trPaneTeacher').style.display='none';
+    }
+  }
+  function handleTrackModalTitleTap(){
+    _trTitleTapCount++;
+    clearTimeout(_trTitleTapTimer);
+    _trTitleTapTimer=setTimeout(()=>{_trTitleTapCount=0;},1800);
+    if(_trTitleTapCount<5)return;
+    _trTitleTapCount=0;
+    if(isTeacherModeUnlocked()){
+      if(confirm('確定要切換回「純學生版面」（隱藏老師後台）嗎？')){
+        sessionForceStudentMode=true;
+        localStorage.removeItem(TR_KEY_TEACHER_UNLOCK);
+        applyTrackModalRoleUI();
+        switchTrackRecordTab('student');
+      }
+    }else{
+      const savedKey=localStorage.getItem(TR_KEY_TEACHER)||'1234';
+      const entered=prompt('請輸入老師解鎖密碼（預設 1234）：');
+      if(entered===null)return;
+      if(entered.trim()===savedKey){
+        sessionForceStudentMode=false;
+        localStorage.setItem(TR_KEY_TEACHER_UNLOCK,'1');
+        applyTrackModalRoleUI();
+        switchTrackRecordTab('teacher');
+      }else{
+        alert('密碼錯誤！');
+      }
+    }
+  }
 
   const getStudentName=()=>(localStorage.getItem(TR_KEY_STUDENT)||'').trim();
   function setStudentName(val){
@@ -3993,7 +4041,7 @@ function resolveAssetRef(src,assets){
 
   async function uploadSingleRecordToGas(rec,explicitUrl=''){
     const url=(explicitUrl||rec.trackerUrl||getEffectiveTrackerUrl()||'').trim();
-    if(!url)return{ok:false,reason:'尚未設定老師雲端上傳網址'};
+    if(!url)return{ok:false,reason:'尚未設定上傳網址'};
     if(!rec.studentName)return{ok:false,reason:'請先輸入學生姓名／代號'};
     const payload={
       sessionId:rec.sessionId,
@@ -4050,7 +4098,7 @@ function resolveAssetRef(src,assets){
       return;
     }
     if(!url){
-      box.innerHTML=`<span style="color:#059669;font-weight:800;">💾 已儲存至本機積分存摺（學生：${escapeHtml(rec.studentName)}）</span><div style="font-size:11px;color:#64748B;margin-top:2px;">若需上傳給老師，請於「🏆 紀錄 ➔ 老師後台」設定 GAS 網址</div>`;
+      box.innerHTML=`<span style="color:#059669;font-weight:800;">💾 已儲存至「🏆 我的積分紀錄」（學生：${escapeHtml(rec.studentName)}）</span>`;
       return;
     }
     if(statusHtml){box.innerHTML=statusHtml;return;}
@@ -4100,6 +4148,7 @@ function resolveAssetRef(src,assets){
   }
 
   function switchTrackRecordTab(tab){
+    if(tab==='teacher'&&!isTeacherModeUnlocked())tab='student';
     document.getElementById('trTabBtnStudent')?.classList.toggle('active',tab==='student');
     document.getElementById('trTabBtnTeacher')?.classList.toggle('active',tab==='teacher');
     document.getElementById('trPaneStudent').style.display=tab==='student'?'block':'none';
@@ -4111,6 +4160,7 @@ function resolveAssetRef(src,assets){
     document.getElementById('trGasUrlInput').value=getSavedGasUrl();
     document.getElementById('trTeacherKeyInput').value=localStorage.getItem(TR_KEY_TEACHER)||'1234';
     document.getElementById('trAutoEmbedCheck').checked=localStorage.getItem(TR_KEY_EMBED)!=='0';
+    applyTrackModalRoleUI();
     renderStudentTrackTab();
     switchTrackRecordTab('student');
     document.getElementById('trackRecordModal').style.display='flex';
@@ -4234,6 +4284,20 @@ function resolveAssetRef(src,assets){
     const list=getFilteredCloudRecords();if(list.length===0)return alert('請先讀取雲端成績紀錄！');
     downloadRecordsCsv(list,`學生雲端成績報表_${formatLocalDateTime(Date.now()).slice(0,10)}.csv`);
   }
+
+  // ===== 修正【連貫展示】只在最後一個提示播完後出現，且關閉時絕不卡死 =====
+  const _trOrigRenderFollowUpControls=renderFollowUpControls;
+  renderFollowUpControls=function(){
+    _trOrigRenderFollowUpControls();
+    const cohBtn=document.getElementById('btnCoherentDisplay');
+    if(cohBtn)cohBtn.style.display=(isAnsweredCorrectly&&!isPassSpeechPending)?'inline-flex':'none';
+  };
+
+  const _trOrigCloseReviewMode=closeReviewMode;
+  closeReviewMode=function(){
+    _trOrigCloseReviewMode();
+    if(isAnsweredCorrectly)renderFollowUpControls();
+  };
 
   // ===== 裝飾現有函數以掛載追蹤引擎 =====
   const _trOrigNormalizeLesson=normalizeLesson;
@@ -4371,12 +4435,31 @@ function resolveAssetRef(src,assets){
     const params=new URLSearchParams(location.search);
     const pStu=(params.get('student')||'').trim();
     const pTrk=(params.get('tracker')||'').trim();
-    if(pStu)localStorage.setItem(TR_KEY_STUDENT,pStu);
+    const pLes=(params.get('lesson')||'').trim();
+    const pTeacher=(params.get('teacher')||params.get('admin')||'').trim();
+    if(pStu){
+      localStorage.setItem(TR_KEY_STUDENT,pStu);
+      sessionForceStudentMode=true;
+    }else if(pTeacher==='1'||pTeacher==='true'){
+      sessionForceStudentMode=false;
+      localStorage.setItem(TR_KEY_TEACHER_UNLOCK,'1');
+    }
     if(pTrk)localStorage.setItem(TR_KEY_GAS_URL,pTrk);
     await _trOrigBootstrap();
     updateTopScoreBadge();
     window.addEventListener('online',()=>flushPendingTrackUploads());
     flushPendingTrackUploads();
+
+    if(pLes){
+      try{
+        const res=await fetch(normalizeImportUrl(pLes));
+        if(res.ok){
+          const raw=await res.json();
+          const norm=normalizeLesson(Array.isArray(raw)?raw[0]:raw);
+          if(norm&&norm.questions.length>0)loadLesson(norm,false);
+        }
+      }catch(e){}
+    }
   };
 
   window.addEventListener('DOMContentLoaded',bootstrap);
