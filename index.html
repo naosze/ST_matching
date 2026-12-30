@@ -4417,7 +4417,8 @@ function resolveAssetRef(src,assets){
         })
       });
       const j=await res.json();
-      if(!j||!j.ok)throw new Error(j?.error||'新增失敗（請確認 Apps Script 已重新部署為新版本）');
+      if(!j||!j.ok)throw new Error(j?.error||'新增失敗');
+      if(!Array.isArray(j.students))throw new Error('偵測到 Apps Script 還是舊版本！請到 Apps Script 按「部署 ➔ 管理部署作業 ➔ ✏️ 編輯 ➔ 版本選『建立新版本』➔ 部署」。');
       syncLinkedSheetFromResponse(j);
       document.getElementById('trNewStudentsBatchInput').value='';
       if(st){st.style.color='#059669';st.innerText=`✅ 成功新增 ${j.addedCount} 位學生${j.skippedCount>0?`（略過重複 ${j.skippedCount} 位）`:''}！`;}
