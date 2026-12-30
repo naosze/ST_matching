@@ -2212,7 +2212,7 @@ function resolveAssetRef(src,assets){
     src.forEach(q=>walkPaths(q,[]));
   }
   function openReviewMode(scope='all'){cancelPendingFeedbackSpeech();if(!currentLesson||currentLesson.questions.length===0)return alert('目前尚未載入練習教材！');playPickSound();currentReviewMode=scope;buildReviewPagesList(scope);if(reviewPagesList.length===0)return alert('目前題目尚無設定任何可用答案！');reviewCurrentPageIndex=0;renderReviewPage();document.getElementById('reviewModal').style.display='flex';}
-  const closeReviewMode=()=>{document.getElementById('reviewModal').style.display='none';};
+  let closeReviewMode=()=>{document.getElementById('reviewModal').style.display='none';};
   function navigateReview(delta){playPickSound();const nextIdx=reviewCurrentPageIndex+delta;if(nextIdx<0)return;if(nextIdx>=reviewPagesList.length){closeReviewMode();if(currentReviewMode==='all')openCertificateModal();return;}reviewCurrentPageIndex=nextIdx;renderReviewPage();}
   function renderReviewPage(){
     const total=reviewPagesList.length,p=reviewPagesList[reviewCurrentPageIndex];if(!p||!p.chain)return;
