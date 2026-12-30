@@ -412,6 +412,7 @@
       <button type="button" class="btn btn-connective-toggle" id="toggleConnectivesBtn" style="display:none;" onclick="toggleConnectivesVisibility()" title="顯示/隱藏連接詞">🔗</button>
       <div id="connectiveTipBubble" class="connective-tip-bubble">顯示連接詞</div>
     </div>
+    <button type="button" class="btn btn-outline" id="btnTrackRecordTop" onclick="openTrackRecordModal()" title="積分紀錄／老師追蹤">🏆 <span id="topScoreBadge">紀錄</span></button>
     <button type="button" class="btn btn-outline" id="btnOpenReviewTop" onclick="openReviewMode('all')" title="全篇答案重溫">📖</button>
     <button type="button" class="btn btn-fullscreen" id="fullscreenBtn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
     <button type="button" class="btn btn-outline" id="btnOpenLib" onclick="openLibraryModal()" title="題庫">📚</button>
@@ -517,6 +518,10 @@
     <div style="font-size:2.5rem;margin-bottom:6px;">🎯</div>
     <div style="font-size:1.3rem;font-weight:900;color:#1E293B;" id="gateLessonTitle">練習名稱</div>
     <div style="font-size:0.92rem;color:#64748B;margin-top:6px;" id="gateLessonSubtitle">請選擇開始方式：</div>
+    <div style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:14px;padding:7px 12px;">
+      <label for="gateStudentNameInput" style="font-size:0.88rem;font-weight:800;color:#1E293B;">👤 學生姓名／代號：</label>
+      <input type="text" id="gateStudentNameInput" placeholder="例：S01_小明" style="width:160px;padding:5px 9px;border:1.5px solid #93C5FD;border-radius:9px;font-size:0.9rem;font-weight:800;color:#1E3A8A;background:#FFF;" oninput="setStudentName(this.value)">
+    </div>
     <div class="gate-actions">
       <button type="button" class="gate-choice-btn vocab" onclick="enterVocabFromGate()"><span style="font-size:2.2rem;">📖</span><span style="font-size:1.08rem;font-weight:900;color:#1E40AF;" id="gateVocabLabel">溫習詞彙</span><span style="font-size:0.8rem;color:#3B82F6;" id="gateVocabCount">抽認卡點讀預習</span></button>
       <button type="button" class="gate-choice-btn match" onclick="enterMatchingFromGate()"><span style="font-size:2.2rem;">🧩</span><span style="font-size:1.08rem;font-weight:900;color:#065F46;" id="gateMatchLabel">直接開始配對</span><span style="font-size:0.8rem;color:#059669;" id="gateMatchCount">進入配對挑戰</span></button>
@@ -563,15 +568,81 @@
 </div>
 
 <div class="modal-overlay" id="certificateModal">
-  <div class="cert-card-box">
-    <div style="font-size:3.5rem;">🏆</div>
+  <div class="cert-card-box" style="max-width:500px;">
+    <div style="font-size:3.2rem;">🏆</div>
     <div class="cert-title" id="certTitleText">做得好！完成練習啦！</div>
-    <div class="cert-stars">⭐⭐⭐</div>
-    <p style="font-size:1.02rem;font-weight:800;color:#78350F;line-height:1.5;margin:12px 0;" id="certBodyText"></p>
-    <div style="display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" style="padding:0 18px;height:38px;font-size:0.92rem;" id="certReviewBtn" onclick="closeCertificateModal();openReviewMode('all');">📖 全篇重溫</button><button type="button" class="btn btn-success" style="padding:0 18px;height:38px;font-size:0.92rem;" id="certRestartBtn" onclick="closeCertificateModal();startPairingMode();">🔄 重新挑戰</button><button type="button" class="btn btn-outline" style="padding:0 16px;height:38px;font-size:0.92rem;" id="certCloseBtn" onclick="closeCertificateModal();">✕ 關閉</button></div>
+    <div class="cert-stars" id="certStarsDisplay">⭐⭐⭐</div>
+    <p style="font-size:1.02rem;font-weight:800;color:#78350F;line-height:1.45;margin:8px 0;" id="certBodyText"></p>
+    <div id="certScoreSummary" style="background:rgba(255,255,255,0.88);border:1.5px solid #FCD34D;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:0.88rem;color:#1E293B;line-height:1.55;"></div>
+    <div id="certUploadBox" style="background:#FFF;border:1.5px solid #E2E8F0;border-radius:12px;padding:9px 12px;margin:8px 0;font-size:0.84rem;"></div>
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" style="padding:0 18px;height:38px;font-size:0.92rem;" id="certReviewBtn" onclick="closeCertificateModal();openReviewMode('all');">📖 全篇重溫</button><button type="button" class="btn btn-success" style="padding:0 18px;height:38px;font-size:0.92rem;" id="certRestartBtn" onclick="closeCertificateModal();startPairingMode();">🔄 重新挑戰</button><button type="button" class="btn btn-outline" style="padding:0 16px;height:38px;font-size:0.92rem;" id="certCloseBtn" onclick="closeCertificateModal();">✕ 關閉</button></div>
   </div>
 </div>
 
+<div class="modal-overlay" id="trackRecordModal" style="z-index:1380;">
+  <div class="modal-box" style="max-width:860px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="modal-title" style="margin:0;">🏆 學生積分紀錄 & 👩‍🏫 老師雲端追蹤</div>
+      <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('trackRecordModal').style.display='none'">✕ 關閉</button>
+    </div>
+
+    <div class="ai-tabs-row">
+      <button type="button" class="ai-tab-btn active" id="trTabBtnStudent" onclick="switchTrackRecordTab('student')">🏆 我的積分與練習紀錄</button>
+      <button type="button" class="ai-tab-btn" id="trTabBtnTeacher" onclick="switchTrackRecordTab('teacher')">👩‍🏫 老師雲端追蹤後台 (Google Sheet)</button>
+    </div>
+
+    <div id="trPaneStudent">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:9px 12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b style="color:#1E40AF;font-size:0.88rem;">👤 目前學生代號：</b>
+          <input type="text" id="trStudentNameInput" class="ed-inp" style="width:170px;font-weight:800;" placeholder="例：S01_小明" oninput="setStudentName(this.value)">
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary mini-btn" id="btnFlushPendingUploads" onclick="manualFlushPendingUploads()">☁️ 補傳待上傳紀錄</button>
+          <button type="button" class="btn btn-outline mini-btn" onclick="exportLocalTrackCsv()">📥 匯出本機 CSV</button>
+          <button type="button" class="btn btn-outline mini-btn" style="color:#DC2626;" onclick="clearLocalTrackRecords()">🗑️ 清空本機</button>
+        </div>
+      </div>
+      <div id="trStudentSummaryCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;"></div>
+      <div id="trStudentRecordList" style="max-height:46vh;overflow-y:auto;"></div>
+    </div>
+
+    <div id="trPaneTeacher" style="display:none;">
+      <div class="ai-panel-card" style="background:#F8FAFC;border-color:#CBD5E1;">
+        <div style="font-weight:800;color:#1E293B;margin-bottom:6px;">🔗 Google Apps Script (GAS) 雲端連線設定</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+          <input type="url" id="trGasUrlInput" class="ed-inp" style="flex:1;min-width:240px;" placeholder="貼上 GAS Web App 網址 (https://script.google.com/macros/s/.../exec)" oninput="saveTrackerSettings()">
+          <button type="button" class="btn btn-outline mini-btn" onclick="testTrackerGasConnection()">🔗 測試連線</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+          <label style="font-size:0.82rem;font-weight:800;color:#334155;">🔑 老師驗證密碼：</label>
+          <input type="password" id="trTeacherKeyInput" class="ed-inp" style="width:130px;" placeholder="預設 1234" oninput="saveTrackerSettings()">
+          <label style="font-size:0.8rem;font-weight:700;color:#1E3A8A;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="trAutoEmbedCheck" checked onchange="saveTrackerSettings()" style="accent-color:#3B82F6;">
+            <span>匯出／儲存教材時自動把上傳網址打包給學生</span>
+          </label>
+        </div>
+        <div id="trTeacherConnStatus" style="display:none;font-size:0.82rem;font-weight:800;margin-top:4px;"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;">
+          <input type="text" id="trCloudFilterStudent" class="ed-inp" style="width:135px;" placeholder="🔍 篩選學生..." oninput="renderTeacherCloudTable()">
+          <input type="text" id="trCloudFilterLesson" class="ed-inp" style="width:160px;" placeholder="🔍 篩選練習名稱..." oninput="renderTeacherCloudTable()">
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-success mini-btn" onclick="fetchTeacherCloudRecords()">🔄 從 Google Sheet 讀取最新成績</button>
+          <button type="button" class="btn btn-outline mini-btn" onclick="exportTeacherCloudCsv()">📥 匯出報表 CSV</button>
+        </div>
+      </div>
+
+      <div id="trCloudStatsStrip" style="display:none;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:10px;padding:7px 12px;margin-bottom:8px;font-size:0.83rem;font-weight:800;color:#065F46;"></div>
+      <div id="trTeacherCloudTableWrap" style="max-height:44vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;background:#FFF;">
+        <p style="color:#64748B;text-align:center;padding:20px;font-size:0.86rem;">貼上 GAS 網址與老師密碼後，點「🔄 從 Google Sheet 讀取最新成績」即可查看全班學生紀錄。</p>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="zoomModal" style="z-index:1400;">
   <div class="modal-box" style="max-width:520px;text-align:center;">
     <div id="zoomVisualArea" style="width:100%;border-radius:12px;overflow:hidden;margin-bottom:10px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#F8FAFC;"></div>
@@ -850,72 +921,144 @@
     <div id="treeOutlineBody" style="max-height:62vh;overflow-y:auto;padding:4px;"></div>
   </div>
 </div>
-
 <!-- PDF 設定小視窗 -->
 <div class="modal-overlay" id="pdfOptionsModal" style="z-index:1350;">
-  <div class="modal-box" style="max-width:560px;">
-    <div class="modal-title">📄 PDF 工作紙設定</div>
-    <div style="margin-bottom:10px;">
-      <label style="display:block;font-size:0.86rem;font-weight:800;color:#1E293B;margin-bottom:4px;">✏️ 工作紙頂部指導語（可直接編輯）：</label>
-      <textarea id="pdfInstructionInput" rows="2" style="width:100%;padding:7px 9px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:0.86rem;font-family:inherit;resize:vertical;"></textarea>
+  <div class="modal-box" style="max-width:590px;">
+    <div class="modal-title">📄 PDF 工作紙與圖卡列印設定</div>
+
+    <div class="ai-tabs-row" style="margin-bottom:12px;">
+      <button type="button" class="ai-tab-btn active" id="pdfModeBtnWorksheet" onclick="switchPdfMode('worksheet')">✂️ 剪貼配對工作紙</button>
+      <button type="button" class="ai-tab-btn" id="pdfModeBtnGrid" onclick="switchPdfMode('grid')">🃏 純鋪圖卡模式（情境卡／答案卡）</button>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
-      <label for="pdfRowsPerPageSelect" style="font-size:0.86rem;font-weight:800;color:#1E293B;">📋 題目頁每頁題數（列數）：</label>
-      <select id="pdfRowsPerPageSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_rows',this.value);updatePdfCutoutCountPreview();">
-        <option value="2">2 題 / 頁（特大圖框）</option>
-        <option value="3">3 題 / 頁（大圖框）</option>
-        <option value="4" selected>4 題 / 頁（預設）</option>
-        <option value="5">5 題 / 頁（緊湊更多題）</option>
-        <option value="6">6 題 / 頁（超緊湊）</option>
-      </select>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
-      <span style="font-size:0.86rem;font-weight:800;color:#92400E;">✂️ 答案選擇卡排版（橫 × 直）：</span>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span>橫</span>
-        <select id="pdfCutoutColsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_cutout_cols',this.value);updatePdfCutoutCountPreview();">
-          <option value="2">2 張</option>
-          <option value="3" selected>3 張</option>
-          <option value="4">4 張</option>
-          <option value="5">5 張</option>
+
+    <div id="pdfWorksheetSettingsGroup">
+      <div style="margin-bottom:10px;">
+        <label style="display:block;font-size:0.86rem;font-weight:800;color:#1E293B;margin-bottom:4px;">✏️ 工作紙頂部指導語（可直接編輯）：</label>
+        <textarea id="pdfInstructionInput" rows="2" style="width:100%;padding:7px 9px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:0.86rem;font-family:inherit;resize:vertical;"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <label for="pdfRowsPerPageSelect" style="font-size:0.86rem;font-weight:800;color:#1E293B;">📋 題目頁每頁題數（列數）：</label>
+        <select id="pdfRowsPerPageSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_rows',this.value);updatePdfCutoutCountPreview();">
+          <option value="2">2 題 / 頁（特大圖框）</option>
+          <option value="3">3 題 / 頁（大圖框）</option>
+          <option value="4" selected>4 題 / 頁（預設）</option>
+          <option value="5">5 題 / 頁（緊湊更多題）</option>
+          <option value="6">6 題 / 頁（超緊湊）</option>
         </select>
-        <span>× 直</span>
-        <select id="pdfCutoutRowsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_cutout_rows',this.value);updatePdfCutoutCountPreview();">
-          <option value="3">3 行</option>
-          <option value="4" selected>4 行</option>
-          <option value="5">5 行</option>
-          <option value="6">6 行</option>
-        </select>
-        <span id="pdfCutoutPerPageTag" style="font-size:0.8rem;font-weight:800;color:#B45309;">(每頁 12 張)</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;color:#92400E;">✂️ 答案選擇卡排版（橫 × 直）：</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span>橫</span>
+          <select id="pdfCutoutColsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_cutout_cols',this.value);updatePdfCutoutCountPreview();">
+            <option value="2">2 張</option>
+            <option value="3" selected>3 張</option>
+            <option value="4">4 張</option>
+            <option value="5">5 張</option>
+          </select>
+          <span>× 直</span>
+          <select id="pdfCutoutRowsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_cutout_rows',this.value);updatePdfCutoutCountPreview();">
+            <option value="3">3 行</option>
+            <option value="4" selected>4 行</option>
+            <option value="5">5 行</option>
+            <option value="6">6 行</option>
+          </select>
+          <span id="pdfCutoutPerPageTag" style="font-size:0.8rem;font-weight:800;color:#B45309;">(每頁 12 張)</span>
+        </div>
+      </div>
+      <p style="font-size:0.86rem;font-weight:800;color:#1E293B;margin:0 0 8px;">請選擇「圖卡選擇頁」重複干擾選項的列印方式：</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+        <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;cursor:pointer;">
+          <input type="radio" name="pdfDuplicateMode" value="all" onchange="updatePdfCutoutCountPreview()" style="margin-top:3px;width:16px;height:16px;accent-color:#3B82F6;">
+          <div><b style="font-size:0.9rem;color:#1E293B;">📄 每題選項都各自印出一張</b><div style="font-size:0.76rem;color:#64748B;margin-top:2px;">確保每題都有足夠對應的圖卡可剪貼。</div></div>
+        </label>
+        <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;cursor:pointer;">
+          <input type="radio" name="pdfDuplicateMode" value="dedupe_wrong" checked onchange="updatePdfCutoutCountPreview()" style="margin-top:3px;width:16px;height:16px;accent-color:#3B82F6;">
+          <div><b style="font-size:0.9rem;color:#1E293B;">✂️ 重複的干擾選項只印一張（推薦）</b><div style="font-size:0.76rem;color:#64748B;margin-top:2px;">與其他正確卡或干擾卡重複的干擾選項只印 1 張（正確答案卡仍保留每題所需張數）。</div></div>
+        </label>
+      </div>
+      <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <span style="font-size:0.86rem;font-weight:800;color:#1E293B;">🎨 工作紙設計配色與底色：</span>
+          <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <span>自訂底色</span>
+            <input type="color" id="pdfCustomBgColor" value="#F0F7FF" onchange="selectCustomPdfBg(this.value)" style="width:28px;height:22px;border:1px solid #CBD5E1;border-radius:5px;padding:0;background:#FFF;cursor:pointer;">
+          </label>
+        </div>
+        <div id="pdfThemeSwatches" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
       </div>
     </div>
+
+    <div id="pdfGridSettingsGroup" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;color:#1E40AF;">🃏 列印內容分頁：</span>
+        <select id="pdfGridScopeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_scope',this.value);updatePdfCutoutCountPreview();">
+          <option value="both" selected>🟦 情境卡頁 ＋ 🟧 答案卡頁（分開列印）</option>
+          <option value="scenario_only">🟦 只印情境卡頁</option>
+          <option value="choices_only">🟧 只印答案卡頁</option>
+          <option value="mixed">🃏 全部圖卡鋪在同一組（不分情境／答案）</option>
+        </select>
+      </div>
+      <div id="pdfGridAnswerFilterRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;color:#92400E;">🟧 答案卡收錄範圍：</span>
+        <select id="pdfGridAnswerFilterSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_ans_filter',this.value);updatePdfCutoutCountPreview();">
+          <option value="correct_only">✅ 僅正確答案卡（每題對應 1 張）</option>
+          <option value="dedupe_all" selected>✨ 全部選項卡（自動去除重複）</option>
+          <option value="raw_all">📄 全部選項卡（不去重複）</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;color:#1E293B;">📐 每頁格數（橫 × 直）：</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span>橫</span>
+          <select id="pdfGridColsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_cols',this.value);updatePdfCutoutCountPreview();">
+            <option value="1">1 張</option>
+            <option value="2" selected>2 張</option>
+            <option value="3">3 張</option>
+            <option value="4">4 張</option>
+            <option value="5">5 張</option>
+          </select>
+          <span>× 直</span>
+          <select id="pdfGridRowsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_rows',this.value);updatePdfCutoutCountPreview();">
+            <option value="1">1 行</option>
+            <option value="2">2 行</option>
+            <option value="3">3 行</option>
+            <option value="4" selected>4 行</option>
+            <option value="5">5 行</option>
+            <option value="6">6 行</option>
+          </select>
+          <span id="pdfGridPerPageTag" style="font-size:0.8rem;font-weight:800;color:#1D4ED8;">(每頁 8 張)</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:0.85rem;">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#1E293B;cursor:pointer;">
+            <input type="checkbox" id="pdfGridShowCaptionCheck" checked onchange="localStorage.setItem('matching_pdf_grid_caption',this.checked?'1':'0');updatePdfCutoutCountPreview();" style="width:16px;height:16px;accent-color:#3B82F6;">
+            <span>📝 顯示圖卡文字 (Caption)</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#475569;cursor:pointer;">
+            <input type="checkbox" id="pdfGridShowConnCheck" checked onchange="localStorage.setItem('matching_pdf_grid_conn',this.checked?'1':'0');updatePdfCutoutCountPreview();" style="width:16px;height:16px;accent-color:#3B82F6;">
+            <span>🔗 連同連接詞一起顯示</span>
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:800;color:#1E293B;">🔢 格子左上角編號：</span>
+          <select id="pdfGridNumberModeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_num',this.value);updatePdfCutoutCountPreview();">
+            <option value="scenario_only" selected>僅情境卡顯示 1, 2, 3...</option>
+            <option value="all">全部圖卡都顯示編號</option>
+            <option value="none">不顯示任何編號</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
     <div style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
       <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#5B21B6;cursor:pointer;">
         <input type="checkbox" id="pdfIncludeFollowUpsCheck" checked onchange="updatePdfCutoutCountPreview()" style="width:16px;height:16px;accent-color:#7C3AED;">
         <span>🌿 一併列印層遞延伸題目（以 1-1、1-2 編號展開）</span>
       </label>
     </div>
-    <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-        <span style="font-size:0.86rem;font-weight:800;color:#1E293B;">🎨 工作紙設計配色與底色：</span>
-        <label style="font-size:0.78rem;font-weight:700;color:#475569;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-          <span>自訂底色</span>
-          <input type="color" id="pdfCustomBgColor" value="#F0F7FF" onchange="selectCustomPdfBg(this.value)" style="width:28px;height:22px;border:1px solid #CBD5E1;border-radius:5px;padding:0;background:#FFF;cursor:pointer;">
-        </label>
-      </div>
-      <div id="pdfThemeSwatches" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-    </div>
-    <p style="font-size:0.86rem;font-weight:800;color:#1E293B;margin:0 0 8px;">請選擇「圖卡選擇頁」重複干擾選項的列印方式：</p>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-      <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;cursor:pointer;">
-        <input type="radio" name="pdfDuplicateMode" value="all" checked onchange="updatePdfCutoutCountPreview()" style="margin-top:3px;width:16px;height:16px;accent-color:#3B82F6;">
-        <div><b style="font-size:0.9rem;color:#1E293B;">📄 每題選項都各自印出一張</b><div style="font-size:0.76rem;color:#64748B;margin-top:2px;">確保每題都有足夠對應的圖卡可剪貼。</div></div>
-      </label>
-      <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;cursor:pointer;">
-        <input type="radio" name="pdfDuplicateMode" value="dedupe_wrong" onchange="updatePdfCutoutCountPreview()" style="margin-top:3px;width:16px;height:16px;accent-color:#3B82F6;">
-        <div><b style="font-size:0.9rem;color:#1E293B;">✂️ 重複的干擾選項只印一張</b><div style="font-size:0.76rem;color:#64748B;margin-top:2px;">相同圖片＋文字的干擾卡只印 1 張以節省空間（正確答案卡仍保留每題所需張數）。</div></div>
-      </label>
-    </div>
+
     <div id="pdfCutoutCountInfo" style="font-size:0.84rem;font-weight:800;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:12px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="document.getElementById('pdfOptionsModal').style.display='none'">取消</button>
@@ -923,7 +1066,6 @@
     </div>
   </div>
 </div>
-
 <!-- 圖卡素材重用盤 -->
 <div class="modal-overlay" id="assetPaletteModal" style="z-index:1260;">
   <div class="modal-box" style="max-width:820px;">
@@ -3139,6 +3281,17 @@ function resolveAssetRef(src,assets){
   // ===== PDF 工作紙（官方逐頁組裝法，絕不空白、不偏移、滿頁排版） =====
   const PDF_THEMES=[{id:'sky',name:'粉藍',bg:'#F0F7FF',accent:'#2563EB',border:'#93C5FD'},{id:'mint',name:'薄荷',bg:'#ECFDF5',accent:'#059669',border:'#6EE7B7'},{id:'peach',name:'粉桃',bg:'#FFF1F2',accent:'#E11D48',border:'#FDA4AF'},{id:'lemon',name:'淡黃',bg:'#FEFCE8',accent:'#D97706',border:'#FDE047'},{id:'clean',name:'純白',bg:'#FFFFFF',accent:'#334155',border:'#CBD5E1'}];
   let activePdfTheme=PDF_THEMES[0],customPdfBgColor='';
+ let activePdfMode=localStorage.getItem('matching_pdf_mode')||'worksheet';
+  function switchPdfMode(mode){
+    activePdfMode=(mode==='grid')?'grid':'worksheet';
+    localStorage.setItem('matching_pdf_mode',activePdfMode);
+    document.getElementById('pdfModeBtnWorksheet')?.classList.toggle('active',activePdfMode==='worksheet');
+    document.getElementById('pdfModeBtnGrid')?.classList.toggle('active',activePdfMode==='grid');
+    const wsGrp=document.getElementById('pdfWorksheetSettingsGroup'),gdGrp=document.getElementById('pdfGridSettingsGroup');
+    if(wsGrp)wsGrp.style.display=activePdfMode==='worksheet'?'block':'none';
+    if(gdGrp)gdGrp.style.display=activePdfMode==='grid'?'block':'none';
+    updatePdfCutoutCountPreview();
+  }
   function openPdfOptionsModal(){
     const savedInstr=localStorage.getItem('matching_pdf_instr')||'請看左邊的情境圖，從最後的「圖卡選擇頁」剪下最適合的圖卡貼在右方格內，並說出完整句子：';
     document.getElementById('pdfInstructionInput').value=savedInstr;
@@ -3146,7 +3299,18 @@ function resolveAssetRef(src,assets){
     const cSel=document.getElementById('pdfCutoutColsSelect'),rSel=document.getElementById('pdfCutoutRowsSelect');
     if(cSel)cSel.value=localStorage.getItem('matching_pdf_cutout_cols')||'3';
     if(rSel)rSel.value=localStorage.getItem('matching_pdf_cutout_rows')||'4';
-    renderPdfThemeSwatches();updatePdfCutoutCountPreview();
+
+    const gScope=document.getElementById('pdfGridScopeSelect'),gAns=document.getElementById('pdfGridAnswerFilterSelect'),gCols=document.getElementById('pdfGridColsSelect'),gRows=document.getElementById('pdfGridRowsSelect'),gCap=document.getElementById('pdfGridShowCaptionCheck'),gConn=document.getElementById('pdfGridShowConnCheck'),gNum=document.getElementById('pdfGridNumberModeSelect');
+    if(gScope)gScope.value=localStorage.getItem('matching_pdf_grid_scope')||'both';
+    if(gAns)gAns.value=localStorage.getItem('matching_pdf_grid_ans_filter')||'dedupe_all';
+    if(gCols)gCols.value=localStorage.getItem('matching_pdf_grid_cols')||'2';
+    if(gRows)gRows.value=localStorage.getItem('matching_pdf_grid_rows')||'4';
+    if(gCap)gCap.checked=localStorage.getItem('matching_pdf_grid_caption')!=='0';
+    if(gConn)gConn.checked=localStorage.getItem('matching_pdf_grid_conn')!=='0';
+    if(gNum)gNum.value=localStorage.getItem('matching_pdf_grid_num')||'scenario_only';
+
+    renderPdfThemeSwatches();
+    switchPdfMode(localStorage.getItem('matching_pdf_mode')||'worksheet');
     document.getElementById('pdfOptionsModal').style.display='flex';
   }
   function renderPdfThemeSwatches(){
@@ -3168,97 +3332,290 @@ function resolveAssetRef(src,assets){
     editingQuestions.forEach((q,i)=>walk(q,`${i+1}`,''));
     return flat;
   }
+
+  function buildPdfTextImageMap(){
+    const map=new Map();
+    const put=(txt,img)=>{
+      const k=String(txt||'').trim(),s=String(img||'').trim();
+      if(k&&s&&!map.has(k))map.set(k,s);
+    };
+    const walk=(q)=>{
+      if(!q)return;
+      if(q.prompt)put(q.prompt.text,q.prompt.img);
+      (q.choices||[]).forEach(c=>{put(c.text,c.img);if(c.followUp)walk(c.followUp);});
+    };
+    editingQuestions.forEach(walk);
+    (batchChoicePool||[]).forEach(b=>put(b.text,b.img));
+    (batchScenarioPool||[]).forEach(b=>put(b.text,b.img));
+    return map;
+  }
+
   function collectPdfCutoutItems(flatNodes,dupMode){
-    const items=[],seenWrong=new Set();
+    const imgMap=buildPdfTextImageMap();
+    const resolveCard=(c)=>{
+      const rawImg=(c.img||'').trim(),txt=(c.text||'').trim();
+      const autoImg=!rawImg&&txt?(imgMap.get(txt)||''):'';
+      return{...c,img:rawImg||autoImg,_autoMatched:!!autoImg};
+    };
+    const allChoices=[];
     flatNodes.forEach(({q})=>{
-      (q.choices||[]).filter(c=>!c.hidden).forEach(c=>{
-        if(dupMode==='dedupe_wrong'&&!c.isCorrect){const k=`${(c.text||'').trim()}|${(c.img||'').trim()}`;if(seenWrong.has(k))return;seenWrong.add(k);}
-        items.push(c);
-      });
+      (q.choices||[]).filter(c=>!c.hidden).forEach(c=>allChoices.push(resolveCard(c)));
+    });
+    if(dupMode!=='dedupe_wrong')return allChoices.sort(()=>Math.random()-0.5);
+
+    const items=[],seenKeys=new Set();
+    const keyOf=(c)=>{
+      const t=(c.text||'').trim(),im=(c.img||'').trim();
+      return t?`t:${t}`:`i:${im}`;
+    };
+    allChoices.filter(c=>c.isCorrect).forEach(c=>{
+      items.push(c);
+      seenKeys.add(keyOf(c));
+      if((c.img||'').trim())seenKeys.add(`i:${c.img.trim()}`);
+    });
+    allChoices.filter(c=>!c.isCorrect).forEach(c=>{
+      const kt=keyOf(c),ki=(c.img||'').trim()?`i:${c.img.trim()}`:'';
+      if(seenKeys.has(kt)||(ki&&seenKeys.has(ki)))return;
+      seenKeys.add(kt);
+      if(ki)seenKeys.add(ki);
+      items.push(c);
     });
     return items.sort(()=>Math.random()-0.5);
   }
+
+  function collectGridModeDecks(flatNodes){
+    const imgMap=buildPdfTextImageMap();
+    const ansFilter=document.getElementById('pdfGridAnswerFilterSelect')?.value||'dedupe_all';
+    const scenarioCards=flatNodes.map(({q,numStr})=>{
+      const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
+      const rawImg=(q.prompt.img||'').trim(),autoImg=!rawImg&&pLabel?(imgMap.get(pLabel)||''):'';
+      return{text:pLabel,connective:(q.prompt.connective||'').trim(),img:rawImg||autoImg,num:numStr,_autoMatched:!!autoImg};
+    });
+
+    const rawAnswers=[];
+    flatNodes.forEach(({q})=>{
+      (q.choices||[]).filter(c=>!c.hidden).forEach(c=>{
+        if(ansFilter==='correct_only'&&!c.isCorrect)return;
+        const rawImg=(c.img||'').trim(),txt=(c.text||'').trim();
+        const autoImg=!rawImg&&txt?(imgMap.get(txt)||''):'';
+        rawAnswers.push({text:txt,connective:(c.connective||'').trim(),img:rawImg||autoImg,isCorrect:!!c.isCorrect,_autoMatched:!!autoImg});
+      });
+    });
+
+    let answerCards=[];
+    if(ansFilter==='dedupe_all'){
+      const seen=new Set();
+      rawAnswers.forEach((c)=>{
+        const kt=c.text?`t:${c.text}`:'',ki=c.img?`i:${c.img}`:'';
+        if((kt&&seen.has(kt))||(ki&&seen.has(ki)))return;
+        if(kt)seen.add(kt);
+        if(ki)seen.add(ki);
+        answerCards.push({...c,num:`${answerCards.length+1}`});
+      });
+    }else{
+      answerCards=rawAnswers.map((c,i)=>({...c,num:`${i+1}`}));
+    }
+    return{scenarioCards,answerCards};
+  }
+
   function updatePdfCutoutCountPreview(){
-    const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked,dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+    const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked;
+    const flat=collectFlattenedPdfNodes(includeFU);
+    const infoEl=document.getElementById('pdfCutoutCountInfo');
+    if(!infoEl)return;
+
+    if(activePdfMode==='grid'){
+      const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
+      const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
+      const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+      const perPage=gCols*gRows;
+      const tag=document.getElementById('pdfGridPerPageTag');if(tag)tag.innerText=`(每頁 ${perPage} 張)`;
+      const ansRow=document.getElementById('pdfGridAnswerFilterRow');if(ansRow)ansRow.style.display=(scope==='scenario_only')?'none':'flex';
+      const{scenarioCards,answerCards}=collectGridModeDecks(flat);
+      const sPages=(scope==='choices_only'||scope==='mixed')?0:Math.ceil(scenarioCards.length/perPage);
+      const aPages=(scope==='scenario_only'||scope==='mixed')?0:Math.ceil(answerCards.length/perPage);
+      const mPages=(scope==='mixed')?Math.ceil((scenarioCards.length+answerCards.length)/perPage):0;
+      const usedCards=(scope==='scenario_only')?scenarioCards:(scope==='choices_only'?answerCards:[...scenarioCards,...answerCards]);
+      const autoCnt=usedCards.filter(c=>c._autoMatched).length,noImgCnt=usedCards.filter(c=>!(c.img||'').trim()).length;
+      let html='';
+      if(scope==='both')html=`將產生 🟦 情境卡 ${scenarioCards.length} 張（${sPages} 頁）＋ 🟧 答案卡 ${answerCards.length} 張（${aPages} 頁），共 ${sPages+aPages} 頁（每頁 ${gCols}×${gRows}）。`;
+      else if(scope==='scenario_only')html=`將產生 🟦 情境卡 ${scenarioCards.length} 張，共 ${sPages} 頁（每頁 ${gCols}×${gRows}）。`;
+      else if(scope==='choices_only')html=`將產生 🟧 答案卡 ${answerCards.length} 張，共 ${aPages} 頁（每頁 ${gCols}×${gRows}）。`;
+      else html=`將混合鋪滿共 ${scenarioCards.length+answerCards.length} 張圖卡，共 ${mPages} 頁（每頁 ${gCols}×${gRows}）。`;
+      if(autoCnt>0)html+=`<br><span style="color:#059669;">✨ 已自動為 ${autoCnt} 張無圖卡補上同名圖卡的圖片！</span>`;
+      if(noImgCnt>0)html+=`<br><span style="color:#B45309;">⚠️ 仍有 ${noImgCnt} 張尚未放圖片（會以文字顯示）。</span>`;
+      infoEl.innerHTML=html;
+      return;
+    }
+
+    const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
     const cols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3,rows=parseInt(document.getElementById('pdfCutoutRowsSelect')?.value)||4,perPage=cols*rows;
     const tag=document.getElementById('pdfCutoutPerPageTag');if(tag)tag.innerText=`(每頁 ${perPage} 張)`;
-    const flat=collectFlattenedPdfNodes(includeFU),cutouts=collectPdfCutoutItems(flat,dupMode);
+    const cutouts=collectPdfCutoutItems(flat,dupMode);
     const qPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect')?.value)||4;
     const qPages=Math.max(1,Math.ceil(flat.length/qPerPage)),cPages=cutouts.length>0?Math.ceil(cutouts.length/perPage):0;
-    document.getElementById('pdfCutoutCountInfo').innerText=`將產生 ${flat.length} 題配對題（約 ${qPages} 頁），共 ${cutouts.length} 張剪貼圖卡（採 橫${cols}×直${rows}，共 ${cPages} 頁）。`;
+    const autoCnt=cutouts.filter(c=>c._autoMatched).length,noImgCnt=cutouts.filter(c=>!(c.img||'').trim()).length;
+    let html=`將產生 ${flat.length} 題配對題（約 ${qPages} 頁），共 ${cutouts.length} 張剪貼圖卡（採 橫${cols}×直${rows}，共 ${cPages} 頁）。`;
+    if(autoCnt>0)html+=`<br><span style="color:#059669;">✨ 已自動為 ${autoCnt} 張無圖選項補上同名圖卡的圖片！</span>`;
+    if(noImgCnt>0)html+=`<br><span style="color:#B45309;">⚠️ 仍有 ${noImgCnt} 張選項卡尚未放圖片（剪貼頁會以純文字顯示，如需圖片請在編輯器為該選項選圖）。</span>`;
+    infoEl.innerHTML=html;
   }
+
   async function confirmGenerateWorksheetPDF(){
     if(typeof html2pdf==='undefined')return alert('PDF 元件載入中，請稍候再試！');
     const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
     if(flat.length===0)return alert('目前沒有可匯出的題目！');
 
-    const instr=document.getElementById('pdfInstructionInput').value.trim();localStorage.setItem('matching_pdf_instr',instr);
-    const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
-    const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
-    const cutoutRows=parseInt(document.getElementById('pdfCutoutRowsSelect')?.value)||4;
-    const cutoutsPerPage=cutoutCols*cutoutRows;
-    const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
-    document.getElementById('pdfOptionsModal').style.display='none';
-    document.getElementById('pdfStagingOverlay').style.display='flex';
-
-    const cutouts=collectPdfCutoutItems(flat,dupMode);
-    const bg=customPdfBgColor||activePdfTheme.bg,accent=activePdfTheme.accent,border=activePdfTheme.border;
     const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
-
-    // A4 margin 6mm (198mm x 285mm) 在 730px 寬下滿頁高約 1050px；設 1020px 撐滿且每頁各自成頁絕不溢頁
-    const PAGE_W=730,PAGE_H=1020;
+    const bg=customPdfBgColor||activePdfTheme.bg,accent=activePdfTheme.accent,border=activePdfTheme.border;
+    const PAGE_W=760,PAGE_H=1085;
     const makeImgHtml=(src,maxH)=>(src&&src.trim())?`<img src="${escapeAttr(src)}" ${/^https?:\/\//i.test(src)?'crossorigin="anonymous"':''} style="max-height:${maxH}px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;">`:'';
     const pageChunks=[];
 
-    const qRowAvailH=Math.floor((PAGE_H-28-58-10*(rowsPerPage-1))/rowsPerPage);
-    const qImgMaxH=Math.max(54,qRowAvailH-64);
-    const qFontSize=rowsPerPage<=3?14.5:(rowsPerPage>=6?12:13);
+    if(activePdfMode==='grid'){
+      const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
+      const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
+      const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+      const perPage=gCols*gRows;
+      const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
+      const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
+      const numMode=document.getElementById('pdfGridNumberModeSelect')?.value||'scenario_only';
+      const{scenarioCards,answerCards}=collectGridModeDecks(flat);
 
-    for(let i=0;i<flat.length;i+=rowsPerPage){
-      const slice=flat.slice(i,i+rowsPerPage);
-      const rowsHtml=slice.map(({q,numStr,parentHint})=>{
-        const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
-        return`
-        <div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;display:flex;align-items:stretch;gap:12px;border:1.5px solid ${border};border-radius:12px;padding:8px 12px;background:#FFF;">
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-right:1.5px dashed #CBD5E1;padding-right:10px;text-align:center;">
-            <div style="font-size:11.5px;font-weight:800;color:${accent};line-height:1.15;">第 ${escapeHtml(numStr)} 題 ${parentHint?`<span style="color:#6D28D9;">(${escapeHtml(parentHint)})</span>`:''}</div>
-            <div style="flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;">${makeImgHtml(q.prompt.img,qImgMaxH)}</div>
-            <div style="font-size:${qFontSize}px;font-weight:800;color:#1E293B;line-height:1.2;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
-          </div>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12.5px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
-        </div>`;
-      }).join('');
-      pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:14px 16px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:6px;margin-bottom:10px;"><div style="max-width:72%;"><div style="font-size:17px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(instr)}</div></div><div style="font-size:11px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:10px;">${rowsHtml}</div></div>`);
+      const summarizeConn=(cards,baseName)=>{
+        const conns=[...new Set(cards.map(c=>(c.connective||'').trim()).filter(Boolean))];
+        return conns.length>0?`${baseName}（${conns.slice(0,3).join('／')}...）`:baseName;
+      };
+      const buildGridPages=(cards,heading,showNums)=>{
+        if(!cards||cards.length===0)return;
+        const totalP=Math.ceil(cards.length/perPage);
+        const gridW=PAGE_W-20,gridH=PAGE_H-20-28;
+        const cellH=Math.floor((gridH-1.5*(gRows+1))/gRows);
+        const capFont=gCols<=2?(gRows<=3?16:14.5):(gCols===3?13:11.5);
+        for(let p=0;p<totalP;p++){
+          const slice=cards.slice(p*perPage,(p+1)*perPage);
+          const cells=[];
+          for(let k=0;k<perPage;k++){
+            const c=slice[k];
+            if(!c){cells.push(`<div style="background:#FFFFFF;width:100%;height:100%;"></div>`);continue;}
+            const hasImg=!!(c.img&&c.img.trim());
+            const capText=showCaption?((showConn&&c.connective)?`${c.connective} ${c.text}`:c.text).trim():'';
+            const capOverhead=capText?(capText.length>14?36:25):6;
+            const imgMaxH=Math.max(40,cellH-capOverhead-4);
+            cells.push(`
+              <div style="position:relative;box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;background:#FFFFFF;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;">
+                ${showNums?`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:13px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.88);padding:0 4px;border-radius:4px;line-height:1.2;">${escapeHtml(c.num)}</div>`:''}
+                ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,imgMaxH)}</div>`:''}
+                ${capText?`<div style="flex-shrink:0;font-size:${hasImg?capFont:(capFont+4)}px;font-weight:800;color:#0F172A;line-height:1.2;word-break:break-word;padding:1px 3px;">${(showConn&&c.connective)?`<span style="color:#1D4ED8;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>`:''}
+              </div>`);
+          }
+          const pageHeading=totalP>1?`${heading} - ${p+1}/${totalP}`:heading;
+          pageChunks.push(`
+            <div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFFFFF;padding:10px;display:flex;flex-direction:column;overflow:hidden;">
+              <div style="flex-shrink:0;height:24px;line-height:24px;font-size:16px;font-weight:800;color:#0F172A;margin-bottom:4px;padding-left:2px;">${escapeHtml(pageHeading)}</div>
+              <div style="flex:1 1 0;min-height:0;width:${gridW}px;display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));grid-template-rows:repeat(${gRows},minmax(0,1fr));background:#1E293B;gap:1.5px;padding:1.5px;">${cells.join('')}</div>
+            </div>`);
+        }
+      };
+
+      if(scope==='both'||scope==='scenario_only'){
+        buildGridPages(scenarioCards,summarizeConn(scenarioCards,'情境卡'),numMode==='scenario_only'||numMode==='all');
+      }
+      if(scope==='both'||scope==='choices_only'){
+        buildGridPages(answerCards,summarizeConn(answerCards,'答案卡'),numMode==='all');
+      }
+      if(scope==='mixed'){
+        const mixed=[...scenarioCards,...answerCards].map((c,i)=>({...c,num:`${i+1}`}));
+        buildGridPages(mixed,`${title} - 圖卡`,numMode==='all');
+      }
+    }else{
+      const instr=document.getElementById('pdfInstructionInput').value.trim();localStorage.setItem('matching_pdf_instr',instr);
+      const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
+      const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
+      const cutoutRows=parseInt(document.getElementById('pdfCutoutRowsSelect')?.value)||4;
+      const cutoutsPerPage=cutoutCols*cutoutRows;
+      const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+      const imgMap=buildPdfTextImageMap();
+      const cutouts=collectPdfCutoutItems(flat,dupMode);
+
+      const qRowGap=6;
+      const qRowAvailH=Math.floor((PAGE_H-20-54-qRowGap*(rowsPerPage-1))/rowsPerPage);
+      const qFontSize=rowsPerPage<=3?15:(rowsPerPage>=6?12.5:14);
+
+      for(let i=0;i<flat.length;i+=rowsPerPage){
+        const slice=flat.slice(i,i+rowsPerPage);
+        const rowsHtml=slice.map(({q,numStr,parentHint})=>{
+          const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
+          const pImg=(q.prompt.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+          const hasImg=!!pImg;
+          const captionOverhead=pLabel.length>18?54:36;
+          const rowImgMaxH=Math.max(54,qRowAvailH-captionOverhead);
+          return`
+          <div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;display:flex;align-items:stretch;gap:8px;border:1.5px solid ${border};border-radius:12px;padding:4px 8px;background:#FFF;">
+            <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:1.5px dashed #CBD5E1;padding:2px 8px 2px 2px;text-align:center;">
+              <div style="position:absolute;top:2px;left:2px;z-index:2;font-size:11px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">第 ${escapeHtml(numStr)} 題${parentHint?` (${escapeHtml(parentHint)})`:''}</div>
+              ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(pImg,rowImgMaxH)}</div>`:''}
+              <div style="flex-shrink:0;font-size:${hasImg?qFontSize:(qFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
+            </div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12.5px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
+          </div>`;
+        }).join('');
+        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:10px 12px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;"><div style="max-width:74%;"><div style="font-size:17px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:11px;color:#475569;margin-top:1px;line-height:1.25;">${escapeHtml(instr)}</div></div><div style="font-size:11px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:${qRowGap}px;">${rowsHtml}</div></div>`);
+      }
+
+      const cutoutGap=8,cutoutCellH=Math.floor((PAGE_H-20-30-cutoutGap*(cutoutRows-1))/cutoutRows);
+      const cutoutImgMaxH=Math.max(48,cutoutCellH-34),cutoutFontSize=cutoutCols>=5?11.5:(cutoutCols<=3?14:12.5),totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
+
+      for(let i=0;i<cutouts.length;i+=cutoutsPerPage){
+        const slice=cutouts.slice(i,i+cutoutsPerPage);
+        const cardsHtml=slice.map(c=>{
+          const hasImg=!!(c.img&&c.img.trim());
+          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:3px;text-align:center;">${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`;
+        }).join('');
+        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:15px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
+      }
     }
 
-    const cutoutGap=10,cutoutCellH=Math.floor((PAGE_H-24-30-cutoutGap*(cutoutRows-1))/cutoutRows);
-    const cutoutImgMaxH=Math.max(44,cutoutCellH-48),cutoutFontSize=cutoutCols>=5?11:(cutoutCols<=3?13.5:12),totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
+    if(pageChunks.length===0)return alert('沒有符合條件的圖卡可列印！');
+    document.getElementById('pdfOptionsModal').style.display='none';
 
-    for(let i=0;i<cutouts.length;i+=cutoutsPerPage){
-      const slice=cutouts.slice(i,i+cutoutsPerPage);
-      const cardsHtml=slice.map(c=>`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:7px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;text-align:center;"><div style="flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div><div style="flex-shrink:0;font-size:${cutoutFontSize}px;font-weight:800;color:#1E293B;line-height:1.2;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`).join('');
-      pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:12px 14px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:15px;font-weight:900;color:${accent};margin-bottom:8px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
-    }
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+    stagingEl.style.display='flex';
 
     const pdfWrapper=document.createElement('div');
-    pdfWrapper.style.cssText=`position:fixed;left:0;top:0;width:${PAGE_W}px;margin:0;padding:0;background:#FFFFFF;color:#0F172A;z-index:2999;pointer-events:none;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;`;
+    pdfWrapper.style.cssText=`position:fixed;left:0;top:0;width:${PAGE_W}px;margin:0;padding:0;background:#FFFFFF;color:#0F172A;z-index:2997;pointer-events:none;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;`;
     pdfWrapper.innerHTML=pageChunks.join('');
     document.body.appendChild(pdfWrapper);
 
     const imgEls=Array.from(pdfWrapper.querySelectorAll('img'));
     await Promise.all(imgEls.map(im=>new Promise(res=>{
-      const loader=new Image(),src=im.getAttribute('src')||'';
-      if(/^https?:\/\//i.test(src))loader.crossOrigin='anonymous';
+      if(im.complete){if(im.naturalWidth===0)im.style.display='none';res();return;}
       const done=()=>{clearTimeout(t);res();};
-      const t=setTimeout(done,4000);
-      loader.onload=done;loader.onerror=()=>{im.style.display='none';done();};loader.src=src;
+      const t=setTimeout(done,5000);
+      im.onload=()=>{if(im.naturalWidth===0)im.style.display='none';done();};
+      im.onerror=()=>{im.style.display='none';done();};
     })));
+
+    const clearHtml2PdfOverlays=()=>{
+      document.querySelectorAll('.html2pdf__overlay').forEach(el=>el.remove());
+    };
+    const fixLiveContainerPos=()=>{
+      document.querySelectorAll('.html2pdf__overlay').forEach(ov=>{
+        ov.style.cssText=`position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;z-index:2998!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+      });
+      document.querySelectorAll('.html2pdf__container').forEach(ct=>{
+        ct.style.cssText=`position:relative!important;left:0!important;top:0!important;right:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+      });
+    };
 
     try{
       const pageEls=Array.from(pdfWrapper.querySelectorAll('.pdf-page-sheet'));
+      const outName=activePdfMode==='grid'?`${title}_圖卡`:title;
       const pdfOpt={
-        margin:[6,6,6,6],
-        filename:`${title}.pdf`,
+        margin:[4,4,4,4],
+        filename:`${outName}.pdf`,
         image:{type:'jpeg',quality:0.92},
         html2canvas:{
           scale:2,
@@ -3266,33 +3623,66 @@ function resolveAssetRef(src,assets){
           allowTaint:false,
           scrollX:0,
           scrollY:0,
+          width:PAGE_W,
+          height:PAGE_H,
+          windowWidth:PAGE_W,
+          windowHeight:PAGE_H,
           backgroundColor:'#FFFFFF',
           onclone:(clonedDoc)=>{
-            clonedDoc.documentElement.style.cssText=`height:auto!important;width:${PAGE_W}px!important;overflow:visible!important;`;
-            clonedDoc.body.style.cssText=`display:block!important;width:${PAGE_W}px!important;height:auto!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
+            clonedDoc.documentElement.style.cssText=`height:${PAGE_H}px!important;width:${PAGE_W}px!important;overflow:visible!important;margin:0!important;padding:0!important;`;
+            clonedDoc.body.style.cssText=`display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
             Array.from(clonedDoc.body.children).forEach(ch=>{
               if(!ch.classList.contains('html2pdf__overlay'))ch.style.display='none';
             });
-            const ov=clonedDoc.querySelector('.html2pdf__overlay');
-            if(ov)ov.style.cssText=`position:static!important;width:${PAGE_W}px!important;height:auto!important;overflow:visible!important;opacity:1!important;margin:0!important;padding:0!important;left:0!important;top:0!important;`;
-            const ct=clonedDoc.querySelector('.html2pdf__container');
-            if(ct)ct.style.cssText=`position:static!important;display:block!important;width:${PAGE_W}px!important;height:auto!important;margin:0!important;padding:0!important;left:0!important;top:0!important;background:#FFFFFF!important;`;
+            clonedDoc.querySelectorAll('.html2pdf__overlay').forEach(ov=>{
+              ov.style.cssText=`position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+            });
+            clonedDoc.querySelectorAll('.html2pdf__container').forEach(ct=>{
+              ct.style.cssText=`position:relative!important;left:0!important;top:0!important;right:auto!important;display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+            });
           }
         },
         jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
       };
-      let worker=html2pdf().set(pdfOpt).from(pageEls[0]).toPdf();
+
+      clearHtml2PdfOverlays();
+      if(stagingTextEl)stagingTextEl.innerText=`正在產生第 1 / ${pageEls.length} 頁 PDF...`;
+      let w0=html2pdf().set(pdfOpt).from(pageEls[0]).toContainer();
+      await w0;
+      fixLiveContainerPos();
+      w0=w0.toCanvas().toPdf();
+      const pdf=await w0.get('pdf');
+      clearHtml2PdfOverlays();
+
       for(let pIdx=1;pIdx<pageEls.length;pIdx++){
-        worker=worker.get('pdf').then(pdf=>{pdf.addPage();}).from(pageEls[pIdx]).toContainer().toCanvas().toPdf();
+        if(stagingTextEl)stagingTextEl.innerText=`正在產生第 ${pIdx+1} / ${pageEls.length} 頁 PDF...`;
+        await new Promise(r=>setTimeout(r,20));
+        let wp=html2pdf().set(pdfOpt).from(pageEls[pIdx]).toContainer();
+        await wp;
+        fixLiveContainerPos();
+        wp=wp.toCanvas();
+        const canvas=await wp.get('canvas');
+        clearHtml2PdfOverlays();
+        const imgData=canvas.toDataURL('image/jpeg',0.92);
+        const pageW=pdf.internal.pageSize.getWidth()-8;
+        const pageH=pdf.internal.pageSize.getHeight()-8;
+        let drawW=pageW,drawH=drawW*(canvas.height/canvas.width);
+        if(drawH>pageH){drawH=pageH;drawW=drawH*(canvas.width/canvas.height);}
+        const offsetX=4+(pageW-drawW)/2;
+        pdf.addPage();
+        pdf.addImage(imgData,'JPEG',offsetX,4,drawW,drawH);
       }
-      await worker.save();
+
+      pdf.save(`${outName}.pdf`);
     }
     catch(e){alert('產生 PDF 失敗：'+e.message);}
     finally{
+      clearHtml2PdfOverlays();
       if(pdfWrapper.parentNode)pdfWrapper.parentNode.removeChild(pdfWrapper);
-      document.getElementById('pdfStagingOverlay').style.display='none';
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF 工作紙，請稍候...';
+      stagingEl.style.display='none';
     }
-  }
+  } 
 
   // ===== 題庫 / 匯出 / 匯入 =====
   function openLibraryModal(){
@@ -3460,7 +3850,536 @@ function resolveAssetRef(src,assets){
     alert(`✅ 圖片瘦身完成（共優化 ${cache.size} 張獨立圖卡）！\n• 去重複後預計匯出大小：${toMB(beforeBytes)} ➔ ${toMB(afterBytes)}（再省 ${pct}%）\n• 記得按右下角「儲存並開始練習」並可匯出超輕量 .json！\n（若想恢復原本高清圖，可按上方「↩ 復原 AI 修改」）`);
   }
 
-  window.addEventListener('DOMContentLoaded',bootstrap);  
+  // ===== Track Record 積分與 Google Apps Script 雲端回傳系統 =====
+  const TR_KEY_STUDENT='matching_student_name';
+  const TR_KEY_GAS_URL='matching_tracker_gas_url';
+  const TR_KEY_TEACHER='matching_tracker_teacher_key';
+  const TR_KEY_EMBED='matching_tracker_embed';
+  const TR_KEY_RECORDS='matching_track_records_v1';
+
+  let activeSession=null;
+  let lastFinishedRecord=null;
+  let teacherCloudRecords=[];
+
+  const getStudentName=()=>(localStorage.getItem(TR_KEY_STUDENT)||'').trim();
+  function setStudentName(val){
+    const clean=String(val||'').trim();
+    if(clean)localStorage.setItem(TR_KEY_STUDENT,clean);
+    else localStorage.removeItem(TR_KEY_STUDENT);
+    ['gateStudentNameInput','trStudentNameInput','certStudentNameInput'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el&&el.value!==val)el.value=val;
+    });
+    updateTopScoreBadge();
+  }
+  const getSavedGasUrl=()=>(localStorage.getItem(TR_KEY_GAS_URL)||'').trim();
+  const getEffectiveTrackerUrl=()=>(currentLesson&&currentLesson.trackerUrl?currentLesson.trackerUrl.trim():'')||getSavedGasUrl();
+
+  function getLocalTrackRecords(){
+    try{const arr=JSON.parse(localStorage.getItem(TR_KEY_RECORDS)||'[]');return Array.isArray(arr)?arr:[];}catch(e){return[];}
+  }
+  function saveLocalTrackRecords(arr){
+    try{localStorage.setItem(TR_KEY_RECORDS,JSON.stringify(arr.slice(0,500)));}catch(e){}
+    updateTopScoreBadge();
+  }
+  function getTotalAccumulatedPoints(){
+    return getLocalTrackRecords().reduce((sum,r)=>sum+(Number(r.points)||0),0);
+  }
+  function updateTopScoreBadge(){
+    const el=document.getElementById('topScoreBadge');
+    if(!el)return;
+    const name=getStudentName(),pts=getTotalAccumulatedPoints();
+    if(name&&pts>0)el.innerText=`${name} · ${pts}分`;
+    else if(name)el.innerText=name;
+    else if(pts>0)el.innerText=`${pts}分`;
+    else el.innerText='紀錄';
+  }
+
+  function initTrackSession(){
+    if(!currentLesson||!runtimeQuestions.length){activeSession=null;return;}
+    activeSession={
+      sessionId:uid('sess'),
+      lessonId:currentLesson.id,
+      lessonTitle:currentLesson.title,
+      trackerUrl:getEffectiveTrackerUrl(),
+      startedAt:Date.now(),
+      totalQuestions:runtimeQuestions.length,
+      completedMainIds:new Set(),
+      questionStats:{},
+      cueUsedCount:0,
+      connShownCount:0,
+      retryCount:0,
+      followUpCompletedCount:0,
+      submitted:false
+    };
+  }
+  function ensureNodeStat(q){
+    if(!activeSession||!q)return null;
+    if(!activeSession.questionStats[q.id]){
+      const isFU=activeBranchStack.length>0;
+      const qNum=currentQuestionIndex+1;
+      const rawLbl=(q.prompt?.text||q.prompt?.question||'').trim();
+      const shortLbl=rawLbl.length>14?rawLbl.slice(0,14)+'…':rawLbl;
+      activeSession.questionStats[q.id]={
+        nodeId:q.id,
+        label:`第${qNum}題${isFU?'(延伸)':''}${shortLbl?`「${shortLbl}」`:''}`,
+        isFollowUp:isFU,
+        firstAttemptMade:false,
+        firstTryCorrect:false,
+        wrongClicks:0,
+        wrongChoices:[],
+        cueUsed:false,
+        connUsed:false,
+        completed:false,
+        pointsAwarded:0
+      };
+    }
+    return activeSession.questionStats[q.id];
+  }
+  function markLocalRecordUploaded(sessionId){
+    const arr=getLocalTrackRecords();
+    const rec=arr.find(r=>r.sessionId===sessionId);
+    if(rec){rec.uploaded=true;saveLocalTrackRecords(arr);}
+  }
+
+  function formatLocalDateTime(ts){
+    const d=new Date(ts||Date.now());
+    const p=(n)=>String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  function buildSessionRecord(){
+    if(!activeSession)return null;
+    const stats=Object.values(activeSession.questionStats);
+    const mainStats=stats.filter(s=>!s.isFollowUp);
+    const totalQ=Math.max(1,activeSession.totalQuestions);
+    const completedCount=activeSession.completedMainIds.size;
+    const firstTryCount=mainStats.filter(s=>s.firstTryCorrect).length;
+    const firstTryRate=Math.min(100,Math.round((firstTryCount/totalQ)*100));
+    const wrongClicks=stats.reduce((sum,s)=>sum+s.wrongClicks,0);
+    const basePts=stats.reduce((sum,s)=>sum+s.pointsAwarded,0);
+    const bonusPts=(firstTryRate>=90&&completedCount>=totalQ)?20:0;
+    const points=basePts+bonusPts;
+    const stars=firstTryRate>=90?3:(firstTryRate>=70?2:1);
+    const durationSec=Math.max(1,Math.round((Date.now()-activeSession.startedAt)/1000));
+    const missedArr=stats.filter(s=>s.wrongClicks>0).map(s=>{
+      const picks=[...new Set(s.wrongChoices)].slice(0,3).join('/');
+      return `${s.label}錯${s.wrongClicks}次${picks?`(${picks})`:''}`;
+    });
+    return{
+      sessionId:activeSession.sessionId,
+      submittedAt:Date.now(),
+      submittedAtText:formatLocalDateTime(Date.now()),
+      studentName:getStudentName(),
+      lessonId:activeSession.lessonId,
+      lessonTitle:activeSession.lessonTitle,
+      trackerUrl:activeSession.trackerUrl||getEffectiveTrackerUrl(),
+      points,
+      stars,
+      completedCount,
+      totalQuestions:activeSession.totalQuestions,
+      firstTryCount,
+      firstTryRate,
+      wrongClicks,
+      cueUsedCount:activeSession.cueUsedCount,
+      connShownCount:activeSession.connShownCount,
+      followUpCompletedCount:activeSession.followUpCompletedCount,
+      durationSec,
+      lang:currentLang,
+      missedDetails:missedArr.length>0?missedArr.join('；'):'全對無錯題',
+      uploaded:false
+    };
+  }
+
+  async function uploadSingleRecordToGas(rec,explicitUrl=''){
+    const url=(explicitUrl||rec.trackerUrl||getEffectiveTrackerUrl()||'').trim();
+    if(!url)return{ok:false,reason:'尚未設定老師雲端上傳網址'};
+    if(!rec.studentName)return{ok:false,reason:'請先輸入學生姓名／代號'};
+    const payload={
+      sessionId:rec.sessionId,
+      submittedAtText:rec.submittedAtText,
+      studentName:rec.studentName,
+      lessonTitle:rec.lessonTitle,
+      points:rec.points,
+      stars:rec.stars,
+      completedCount:rec.completedCount,
+      totalQuestions:rec.totalQuestions,
+      firstTryCount:rec.firstTryCount,
+      firstTryRate:rec.firstTryRate,
+      wrongClicks:rec.wrongClicks,
+      cueUsedCount:rec.cueUsedCount,
+      connShownCount:rec.connShownCount,
+      followUpCompletedCount:rec.followUpCompletedCount,
+      durationSec:rec.durationSec,
+      lang:rec.lang,
+      missedDetails:rec.missedDetails
+    };
+    try{
+      const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      const text=await res.text();
+      try{
+        const j=JSON.parse(text);
+        if(j&&j.ok){markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;return{ok:true,status:j.status||'saved'};}
+        return{ok:false,reason:j?.error||'伺服器回傳錯誤'};
+      }catch(_){
+        if(res.ok){markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;return{ok:true,status:'saved'};}
+        return{ok:false,reason:`HTTP ${res.status}`};
+      }
+    }catch(err){
+      if(navigator.onLine){
+        try{
+          await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+          markLocalRecordUploaded(rec.sessionId);rec.uploaded=true;
+          return{ok:true,status:'sent_nocors'};
+        }catch(e2){}
+      }
+      return{ok:false,reason:err.message||'網絡未連線，已暫存本機'};
+    }
+  }
+
+  function renderCertUploadBox(rec,statusHtml=''){
+    const box=document.getElementById('certUploadBox');
+    if(!box||!rec)return;
+    const url=(rec.trackerUrl||getEffectiveTrackerUrl()||'').trim();
+    if(!rec.studentName){
+      box.innerHTML=`<div style="color:#B45309;font-weight:800;margin-bottom:6px;">👤 請輸入學生代號以便記錄積分${url?'並上傳給老師':''}：</div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+          <input type="text" id="certStudentNameInput" class="ed-inp" style="width:150px;font-weight:800;" placeholder="例：S01_小明" value="">
+          <button type="button" class="btn btn-primary mini-btn" onclick="submitCertWithStudentName()">${url?'📤 儲存並上傳':'💾 儲存紀錄'}</button>
+        </div>`;
+      return;
+    }
+    if(!url){
+      box.innerHTML=`<span style="color:#059669;font-weight:800;">💾 已儲存至本機積分存摺（學生：${escapeHtml(rec.studentName)}）</span><div style="font-size:11px;color:#64748B;margin-top:2px;">若需上傳給老師，請於「🏆 紀錄 ➔ 老師後台」設定 GAS 網址</div>`;
+      return;
+    }
+    if(statusHtml){box.innerHTML=statusHtml;return;}
+    if(rec.uploaded){
+      box.innerHTML=`<span style="color:#059669;font-weight:900;">☁️ 已成功上傳成績給老師！✅（學生：${escapeHtml(rec.studentName)}）</span>`;
+    }else{
+      box.innerHTML=`<span style="color:#B45309;font-weight:800;">📶 待上傳（已暫存於本機）</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">☁️ 立即重試上傳</button>`;
+    }
+  }
+
+  async function submitCertWithStudentName(){
+    const inp=document.getElementById('certStudentNameInput');
+    const name=(inp?inp.value:'').trim();
+    if(!name)return alert('請輸入學生姓名／代號！');
+    setStudentName(name);
+    if(lastFinishedRecord){
+      lastFinishedRecord.studentName=name;
+      const arr=getLocalTrackRecords();
+      const target=arr.find(r=>r.sessionId===lastFinishedRecord.sessionId);
+      if(target){target.studentName=name;saveLocalTrackRecords(arr);}
+      await retryCurrentCertUpload();
+    }
+  }
+  async function retryCurrentCertUpload(){
+    if(!lastFinishedRecord)return;
+    renderCertUploadBox(lastFinishedRecord,`<span style="color:#2563EB;font-weight:800;">☁️ 正在上傳成績給老師...</span>`);
+    const res=await uploadSingleRecordToGas(lastFinishedRecord);
+    if(res.ok)renderCertUploadBox(lastFinishedRecord);
+    else renderCertUploadBox(lastFinishedRecord,`<span style="color:#DC2626;font-weight:800;">⚠️ ${escapeHtml(res.reason)}</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">🔄 重試</button>`);
+  }
+
+  async function flushPendingTrackUploads(){
+    const arr=getLocalTrackRecords();
+    const pending=arr.filter(r=>!r.uploaded&&r.studentName&&(r.trackerUrl||getSavedGasUrl()));
+    let okCount=0;
+    for(const r of pending){
+      const res=await uploadSingleRecordToGas(r);
+      if(res.ok)okCount++;
+    }
+    return{total:pending.length,okCount};
+  }
+  async function manualFlushPendingUploads(){
+    const res=await flushPendingTrackUploads();
+    renderStudentTrackTab();
+    if(res.total===0)alert('目前沒有需要補傳的紀錄！');
+    else alert(`補傳完成：成功上傳 ${res.okCount} / ${res.total} 筆紀錄！`);
+  }
+
+  function switchTrackRecordTab(tab){
+    document.getElementById('trTabBtnStudent')?.classList.toggle('active',tab==='student');
+    document.getElementById('trTabBtnTeacher')?.classList.toggle('active',tab==='teacher');
+    document.getElementById('trPaneStudent').style.display=tab==='student'?'block':'none';
+    document.getElementById('trPaneTeacher').style.display=tab==='teacher'?'block':'none';
+    if(tab==='student')renderStudentTrackTab();
+  }
+  function openTrackRecordModal(){
+    document.getElementById('trStudentNameInput').value=getStudentName();
+    document.getElementById('trGasUrlInput').value=getSavedGasUrl();
+    document.getElementById('trTeacherKeyInput').value=localStorage.getItem(TR_KEY_TEACHER)||'1234';
+    document.getElementById('trAutoEmbedCheck').checked=localStorage.getItem(TR_KEY_EMBED)!=='0';
+    renderStudentTrackTab();
+    switchTrackRecordTab('student');
+    document.getElementById('trackRecordModal').style.display='flex';
+  }
+  function saveTrackerSettings(){
+    const url=(document.getElementById('trGasUrlInput')?.value||'').trim();
+    const key=(document.getElementById('trTeacherKeyInput')?.value||'').trim();
+    const embed=!!document.getElementById('trAutoEmbedCheck')?.checked;
+    if(url)localStorage.setItem(TR_KEY_GAS_URL,url);else localStorage.removeItem(TR_KEY_GAS_URL);
+    if(key)localStorage.setItem(TR_KEY_TEACHER,key);else localStorage.removeItem(TR_KEY_TEACHER);
+    localStorage.setItem(TR_KEY_EMBED,embed?'1':'0');
+  }
+
+  function renderStudentTrackTab(){
+    const arr=getLocalTrackRecords();
+    const totalPts=arr.reduce((s,r)=>s+(Number(r.points)||0),0);
+    const avgAcc=arr.length>0?Math.round(arr.reduce((s,r)=>s+(Number(r.firstTryRate)||0),0)/arr.length):0;
+    const pendingCnt=arr.filter(r=>!r.uploaded).length;
+    document.getElementById('trStudentSummaryCards').innerHTML=`
+      <div style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:0.78rem;color:#92400E;font-weight:700;">累積總積分</div><div style="font-size:1.4rem;font-weight:900;color:#D97706;">${totalPts} 分</div></div>
+      <div style="background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:0.78rem;color:#065F46;font-weight:700;">完成練習次數</div><div style="font-size:1.4rem;font-weight:900;color:#059669;">${arr.length} 次</div></div>
+      <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:0.78rem;color:#1E40AF;font-weight:700;">平均首答正確率</div><div style="font-size:1.4rem;font-weight:900;color:#2563EB;">${avgAcc}%</div></div>
+      <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:0.78rem;color:#475569;font-weight:700;">待補傳紀錄</div><div style="font-size:1.4rem;font-weight:900;color:${pendingCnt>0?'#DC2626':'#059669'};">${pendingCnt} 筆</div></div>`;
+
+    const listEl=document.getElementById('trStudentRecordList');
+    if(arr.length===0){listEl.innerHTML='<p style="color:#64748B;text-align:center;padding:20px;">尚無練習完成紀錄，完成一次練習後會自動記錄在這裡！</p>';return;}
+    listEl.innerHTML=arr.map(r=>`
+      <div style="border:1px solid #E2E8F0;background:#FFF;border-radius:10px;padding:9px 12px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.84rem;">
+        <div style="flex:1;min-width:210px;">
+          <div style="font-weight:900;color:#1E293B;">${'⭐'.repeat(r.stars||1)} ${escapeHtml(r.lessonTitle)} <span style="font-size:0.76rem;color:#64748B;font-weight:600;">(${escapeHtml(r.studentName||'未記名')})</span></div>
+          <div style="font-size:0.77rem;color:#475569;margin-top:2px;">📅 ${escapeHtml(r.submittedAtText)} ｜ 🎯 首答 ${r.firstTryRate}% (${r.firstTryCount}/${r.totalQuestions}) ｜ ❌ 誤按 ${r.wrongClicks} 次 ｜ ⏱️ ${r.durationSec}秒</div>
+          <div style="font-size:0.75rem;color:#64748B;margin-top:2px;">明細：${escapeHtml(r.missedDetails||'全對無錯題')}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span style="font-size:1rem;font-weight:900;color:#D97706;">+${r.points} 分</span>
+          <span style="font-size:0.74rem;font-weight:800;padding:2px 8px;border-radius:10px;background:${r.uploaded?'#DCFCE7':'#FEF3C7'};color:${r.uploaded?'#166534':'#92400E'};">${r.uploaded?'☁️ 已上傳':'⏳ 待上傳'}</span>
+        </div>
+      </div>`).join('');
+  }
+  function clearLocalTrackRecords(){
+    if(!confirm('確定要清空本裝置的積分與練習紀錄嗎？（已上傳至 Google Sheet 的紀錄不會受影響）'))return;
+    saveLocalTrackRecords([]);renderStudentTrackTab();
+  }
+  function downloadRecordsCsv(records,filename){
+    const headers=['提交時間','學生代號','練習名稱','積分','星星','完成題數','總題數','首答正確數','首答率(%)','錯誤次數','字頭提示','連接詞提示','層遞完成','用時(秒)','錯題明細'];
+    const esc=(v)=>`"${String(v??'').replace(/"/g,'""')}"`;
+    const rows=records.map(r=>[r.submittedAtText,r.studentName,r.lessonTitle,r.points,r.stars,r.completedCount,r.totalQuestions,r.firstTryCount,r.firstTryRate,r.wrongClicks,r.cueUsedCount,r.connShownCount,r.followUpCompletedCount,r.durationSec,r.missedDetails].map(esc).join(','));
+    const csv='\uFEFF'+headers.map(esc).join(',')+'\n'+rows.join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=filename;a.click();
+  }
+  function exportLocalTrackCsv(){
+    const arr=getLocalTrackRecords();if(arr.length===0)return alert('本機尚無紀錄可匯出！');
+    downloadRecordsCsv(arr,`本機練習紀錄_${formatLocalDateTime(Date.now()).slice(0,10)}.csv`);
+  }
+
+  async function testTrackerGasConnection(){
+    saveTrackerSettings();
+    const url=getSavedGasUrl(),key=(document.getElementById('trTeacherKeyInput')?.value||'').trim(),st=document.getElementById('trTeacherConnStatus');
+    if(!url)return alert('請先貼上 GAS Web App 網址！');
+    st.style.display='block';st.style.color='#2563EB';st.innerText='🔄 正在測試連線...';
+    try{
+      const res=await fetch(`${url}${url.includes('?')?'&':'?'}action=ping&key=${encodeURIComponent(key)}`);
+      const j=await res.json();
+      if(j&&j.ok){st.style.color='#059669';st.innerText=`✅ ${j.message||'連線成功！'}`;}
+      else{st.style.color='#DC2626';st.innerText=`❌ ${j?.error||'連線失敗'}`;}
+    }catch(err){st.style.color='#DC2626';st.innerText=`❌ 連線錯誤：${err.message}`;}
+  }
+
+  async function fetchTeacherCloudRecords(){
+    saveTrackerSettings();
+    const url=getSavedGasUrl(),key=(document.getElementById('trTeacherKeyInput')?.value||'').trim(),st=document.getElementById('trTeacherConnStatus');
+    if(!url)return alert('請先貼上 GAS Web App 網址！');
+    st.style.display='block';st.style.color='#2563EB';st.innerText='🔄 正在從 Google Sheet 讀取最新成績...';
+    try{
+      const res=await fetch(`${url}${url.includes('?')?'&':'?'}key=${encodeURIComponent(key)}`);
+      const j=await res.json();
+      if(!j||!j.ok)throw new Error(j?.error||'讀取失敗');
+      teacherCloudRecords=Array.isArray(j.records)?j.records:[];
+      st.style.color='#059669';st.innerText=`✅ 已載入最新 ${teacherCloudRecords.length} 筆雲端成績紀錄！`;
+      renderTeacherCloudTable();
+    }catch(err){
+      st.style.color='#DC2626';st.innerText=`❌ 讀取失敗：${err.message}`;
+    }
+  }
+  function getFilteredCloudRecords(){
+    const fs=(document.getElementById('trCloudFilterStudent')?.value||'').trim().toLowerCase();
+    const fl=(document.getElementById('trCloudFilterLesson')?.value||'').trim().toLowerCase();
+    return teacherCloudRecords.filter(r=>(!fs||r.studentName.toLowerCase().includes(fs))&&(!fl||r.lessonTitle.toLowerCase().includes(fl)));
+  }
+  function renderTeacherCloudTable(){
+    const wrap=document.getElementById('trTeacherCloudTableWrap'),strip=document.getElementById('trCloudStatsStrip');
+    const list=getFilteredCloudRecords();
+    if(teacherCloudRecords.length===0){strip.style.display='none';wrap.innerHTML='<p style="color:#64748B;text-align:center;padding:20px;font-size:0.86rem;">目前試算表尚無紀錄。</p>';return;}
+    const uniqStudents=new Set(list.map(r=>r.studentName)).size;
+    const avgRate=list.length>0?Math.round(list.reduce((s,r)=>s+(Number(r.firstTryRate)||0),0)/list.length):0;
+    strip.style.display='block';strip.innerText=`📊 符合條件：${list.length} 筆紀錄 ｜ 👤 學生人數：${uniqStudents} 人 ｜ 🎯 平均首答正確率：${avgRate}%`;
+    if(list.length===0){wrap.innerHTML='<p style="color:#64748B;text-align:center;padding:20px;font-size:0.86rem;">沒有符合篩選條件的紀錄。</p>';return;}
+    wrap.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:0.8rem;text-align:left;">
+      <thead style="background:#F1F5F9;position:sticky;top:0;"><tr>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">時間</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">學生</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">練習名稱</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">積分</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">首答率</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">用時</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">提示</th>
+        <th style="padding:7px 8px;border-bottom:1.5px solid #CBD5E1;">錯題明細</th>
+      </tr></thead>
+      <tbody>${list.map(r=>`<tr style="border-bottom:1px solid #F1F5F9;">
+        <td style="padding:6px 8px;white-space:nowrap;color:#475569;">${escapeHtml(r.submittedAtText)}</td>
+        <td style="padding:6px 8px;font-weight:800;color:#1E3A8A;white-space:nowrap;">${escapeHtml(r.studentName)}</td>
+        <td style="padding:6px 8px;font-weight:700;">${escapeHtml(r.lessonTitle)}</td>
+        <td style="padding:6px 8px;font-weight:900;color:#D97706;">${r.points}</td>
+        <td style="padding:6px 8px;font-weight:800;color:${r.firstTryRate>=80?'#059669':'#B45309'};">${r.firstTryRate}% (${r.firstTryCount}/${r.totalQuestions})</td>
+        <td style="padding:6px 8px;white-space:nowrap;">${r.durationSec}s</td>
+        <td style="padding:6px 8px;white-space:nowrap;">字頭:${r.cueUsedCount} 連:${r.connShownCount}</td>
+        <td style="padding:6px 8px;color:#475569;">${escapeHtml(r.missedDetails)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+  function exportTeacherCloudCsv(){
+    const list=getFilteredCloudRecords();if(list.length===0)return alert('請先讀取雲端成績紀錄！');
+    downloadRecordsCsv(list,`學生雲端成績報表_${formatLocalDateTime(Date.now()).slice(0,10)}.csv`);
+  }
+
+  // ===== 裝飾現有函數以掛載追蹤引擎 =====
+  const _trOrigNormalizeLesson=normalizeLesson;
+  normalizeLesson=function(raw){
+    const res=_trOrigNormalizeLesson(raw);
+    if(res&&raw&&typeof raw==='object')res.trackerUrl=String(raw.trackerUrl||'').trim();
+    return res;
+  };
+
+  const _trOrigExportJSON=exportJSON;
+  exportJSON=function(){
+    if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
+      const u=getEffectiveTrackerUrl();
+      if(u)currentLesson.trackerUrl=u;
+    }
+    return _trOrigExportJSON();
+  };
+
+  const _trOrigConfirmSaveLesson=confirmSaveLesson;
+  confirmSaveLesson=function(mode){
+    _trOrigConfirmSaveLesson(mode);
+    if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
+      const u=getEffectiveTrackerUrl();
+      if(u&&!currentLesson.trackerUrl){
+        currentLesson.trackerUrl=u;
+        const lib=getLibrary();
+        const item=lib.find(x=>x.id===currentLesson.id);
+        if(item){item.trackerUrl=u;saveLibrary(lib);}
+      }
+    }
+  };
+
+  const _trOrigOpenEntryGate=openEntryGate;
+  openEntryGate=function(){
+    _trOrigOpenEntryGate();
+    const inp=document.getElementById('gateStudentNameInput');
+    if(inp)inp.value=getStudentName();
+  };
+
+  const _trOrigStartPairingMode=startPairingMode;
+  startPairingMode=function(){
+    _trOrigStartPairingMode();
+    initTrackSession();
+  };
+
+  const _trOrigShowEmptyGuide=showEmptyGuide;
+  showEmptyGuide=function(){
+    activeSession=null;
+    _trOrigShowEmptyGuide();
+  };
+
+  const _trOrigTriggerInitialCue=triggerInitialCue;
+  triggerInitialCue=function(){
+    _trOrigTriggerInitialCue();
+    if(isCueModeActive&&activeSession){
+      const st=ensureNodeStat(getActiveQuestionNode());
+      if(st&&!st.cueUsed){st.cueUsed=true;activeSession.cueUsedCount++;}
+    }
+  };
+
+  const _trOrigToggleConnectivesVisibility=toggleConnectivesVisibility;
+  toggleConnectivesVisibility=function(){
+    _trOrigToggleConnectivesVisibility();
+    if(isConnectivesVisible&&activeSession){
+      const st=ensureNodeStat(getActiveQuestionNode());
+      if(st&&!st.connUsed){st.connUsed=true;activeSession.connShownCount++;}
+    }
+  };
+
+  const _trOrigRetryCurrentQuestion=retryCurrentQuestion;
+  retryCurrentQuestion=function(){
+    if(activeSession)activeSession.retryCount++;
+    _trOrigRetryCurrentQuestion();
+  };
+
+  const _trOrigHandleChoiceClick=handleChoiceClick;
+  handleChoiceClick=function(choice,cardEl){
+    const q=getActiveQuestionNode();
+    _trOrigHandleChoiceClick(choice,cardEl);
+    if(!activeSession||!q)return;
+    const st=ensureNodeStat(q);
+    if(!st)return;
+    if(!choice.isCorrect){
+      if(!st.firstAttemptMade){st.firstAttemptMade=true;st.firstTryCorrect=false;}
+      st.wrongClicks++;
+      st.wrongChoices.push((choice.text||'圖卡').trim());
+    }else{
+      if(!st.firstAttemptMade){st.firstAttemptMade=true;st.firstTryCorrect=true;}
+      const totalCorrect=(q.choices||[]).filter(c=>!c.hidden&&c.isCorrect).length;
+      const remaining=totalCorrect-foundCorrectChoiceIds.size;
+      if(remaining<=0&&!st.completed){
+        st.completed=true;
+        if(!st.isFollowUp){
+          activeSession.completedMainIds.add(q.id);
+          st.pointsAwarded=10+(st.firstTryCorrect?(st.cueUsed?2:5):0);
+        }else{
+          activeSession.followUpCompletedCount++;
+          st.pointsAwarded=10+(st.firstTryCorrect?5:0);
+        }
+      }
+    }
+  };
+
+  const _trOrigOpenCertificateModal=openCertificateModal;
+  openCertificateModal=async function(){
+    _trOrigOpenCertificateModal();
+    if(!activeSession)return;
+    if(!activeSession.submitted){
+      activeSession.submitted=true;
+      lastFinishedRecord=buildSessionRecord();
+      const arr=getLocalTrackRecords();
+      arr.unshift(lastFinishedRecord);
+      saveLocalTrackRecords(arr);
+    }
+    const rec=lastFinishedRecord;
+    if(!rec)return;
+    const starEl=document.getElementById('certStarsDisplay');
+    if(starEl)starEl.innerText='⭐'.repeat(rec.stars);
+    const sumEl=document.getElementById('certScoreSummary');
+    if(sumEl){
+      sumEl.innerHTML=`🌟 本次獲得 <b style="color:#D97706;font-size:1.08rem;">+${rec.points} 分</b>（累積總分：<b>${getTotalAccumulatedPoints()} 分</b>）<br>🎯 首答正確率：<b>${rec.firstTryRate}%</b> (${rec.firstTryCount}/${rec.totalQuestions}) ｜ ❌ 誤按：<b>${rec.wrongClicks}</b> 次 ｜ ⏱️ 用時：<b>${rec.durationSec}</b> 秒`;
+    }
+    if(rec.studentName&&(rec.trackerUrl||getEffectiveTrackerUrl())){
+      renderCertUploadBox(rec,`<span style="color:#2563EB;font-weight:800;">☁️ 正在自動上傳成績給老師...</span>`);
+      const res=await uploadSingleRecordToGas(rec);
+      if(res.ok)renderCertUploadBox(rec);
+      else renderCertUploadBox(rec,`<span style="color:#DC2626;font-weight:800;">⚠️ ${escapeHtml(res.reason)}</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">🔄 重試</button>`);
+    }else{
+      renderCertUploadBox(rec);
+    }
+  };
+
+  const _trOrigBootstrap=bootstrap;
+  bootstrap=async function(){
+    const params=new URLSearchParams(location.search);
+    const pStu=(params.get('student')||'').trim();
+    const pTrk=(params.get('tracker')||'').trim();
+    if(pStu)localStorage.setItem(TR_KEY_STUDENT,pStu);
+    if(pTrk)localStorage.setItem(TR_KEY_GAS_URL,pTrk);
+    await _trOrigBootstrap();
+    updateTopScoreBadge();
+    window.addEventListener('online',()=>flushPendingTrackUploads());
+    flushPendingTrackUploads();
+  };
+
+  window.addEventListener('DOMContentLoaded',bootstrap);
 
 
 </script>
