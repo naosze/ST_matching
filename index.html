@@ -4534,7 +4534,30 @@ function resolveAssetRef(src,assets){
     }
   }
 
-function drawQrMatrixCanvas(url,size=240){
+async function ensureQrLibLoaded(){
+    if(typeof qrcode==='function'||typeof QRCode!=='undefined')return true;
+    const loadScript=(src)=>new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src=src;
+      s.onload=()=>res(true);
+      s.onerror=()=>rej(new Error('無法載入 '+src));
+      document.head.appendChild(s);
+    });
+    const cdns=[
+      'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
+      'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'
+    ];
+    for(const src of cdns){
+      try{
+        await loadScript(src);
+        if(typeof qrcode==='function'||typeof QRCode!=='undefined')return true;
+      }catch(_){}
+    }
+    return false;
+  }
+
+  function drawQrMatrixCanvas(url,size=240){
     let qr;
     try{
       qr=qrcode(0,'M');qr.addData(url);qr.make();
@@ -4596,26 +4619,31 @@ function drawQrMatrixCanvas(url,size=240){
     return card;
   }
 
-  function showStudentQrPopup(studentName){
-    if(typeof qrcode==='undefined'&&typeof QRCode==='undefined')return alert('QR Code 元件載入中，請稍候再試！');
-    const stu=teacherCloudStudents.find(s=>s.studentName===studentName)||{studentName,groupNote:'',lessonUrl:''};
-    const url=buildStudentQrUrl(stu);
-    if(!url)return alert('請先在上方「🌐 網頁網址」填入你的 GitHub Pages 網址！');
-    const cardCanvas=buildStudentQrCardCanvas(stu,url),dataUrl=cardCanvas.toDataURL('image/png');
-    let ov=document.getElementById('trStudentQrOverlay');
-    if(!ov){ov=document.createElement('div');ov.id='trStudentQrOverlay';ov.className='modal-overlay';ov.style.zIndex='1450';document.body.appendChild(ov);}
-    ov.innerHTML=`
-      <div class="modal-box" style="max-width:410px;text-align:center;">
-        <div class="modal-title" style="margin-bottom:8px;">📱 學生專屬中文 QR Code</div>
-        <img src="${dataUrl}" style="width:270px;max-width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.12);margin:4px auto;display:block;">
-        <div style="font-size:0.74rem;color:#475569;word-break:break-all;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:6px 8px;margin:8px 0;text-align:left;">${escapeHtml(url)}</div>
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <a href="${dataUrl}" download="QR_${escapeAttr(stu.studentName)}.png" class="btn btn-success mini-btn" style="text-decoration:none;display:inline-flex;align-items:center;">💾 下載 PNG 圖卡</a>
-          <button type="button" class="btn btn-primary mini-btn" onclick="copyTextWithAlert('${escapeAttr(url)}')">📋 複製連結</button>
-          <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('trStudentQrOverlay').style.display='none'">✕ 關閉</button>
-        </div>
-      </div>`;
-    ov.style.display='flex';
+  async function showStudentQrPopup(studentName){
+    try{
+      const ok=await ensureQrLibLoaded();
+      if(!ok)return alert('無法從網路載入 QR Code 元件，請檢查網路連線或瀏覽器擋廣告外掛後重試！');
+      const stu=teacherCloudStudents.find(s=>s.studentName===studentName)||{studentName,groupNote:'',lessonUrl:''};
+      const url=buildStudentQrUrl(stu);
+      if(!url)return alert('請先在上方「🌐 網頁網址」填入你的 GitHub Pages 網址！');
+      const cardCanvas=buildStudentQrCardCanvas(stu,url),dataUrl=cardCanvas.toDataURL('image/png');
+      let ov=document.getElementById('trStudentQrOverlay');
+      if(!ov){ov=document.createElement('div');ov.id='trStudentQrOverlay';ov.className='modal-overlay';ov.style.zIndex='1450';document.body.appendChild(ov);}
+      ov.innerHTML=`
+        <div class="modal-box" style="max-width:410px;text-align:center;">
+          <div class="modal-title" style="margin-bottom:8px;">📱 學生專屬中文 QR Code</div>
+          <img src="${dataUrl}" style="width:270px;max-width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.12);margin:4px auto;display:block;">
+          <div style="font-size:0.74rem;color:#475569;word-break:break-all;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:6px 8px;margin:8px 0;text-align:left;">${escapeHtml(url)}</div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <a href="${dataUrl}" download="QR_${escapeAttr(stu.studentName)}.png" class="btn btn-success mini-btn" style="text-decoration:none;display:inline-flex;align-items:center;">💾 下載 PNG 圖卡</a>
+            <button type="button" class="btn btn-primary mini-btn" onclick="copyTextWithAlert('${escapeAttr(url)}')">📋 複製連結</button>
+            <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('trStudentQrOverlay').style.display='none'">✕ 關閉</button>
+          </div>
+        </div>`;
+      ov.style.display='flex';
+    }catch(err){
+      alert('QR Code 生成失敗：'+(err&&err.message?err.message:err));
+    }
   }
   function copyTextWithAlert(txt){
     if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -4629,21 +4657,26 @@ function drawQrMatrixCanvas(url,size=240){
     copyTextWithAlert(url);
   }
   async function exportAllStudentQrPdf(){
-    if((typeof qrcode==='undefined'&&typeof QRCode==='undefined')||typeof html2pdf==='undefined')return alert('QR 或 PDF 元件載入中，請稍候再試！');
-    if(teacherCloudStudents.length===0)return alert('目前學生名單是空的，請先新增或同步學生！');
-    const testUrl=buildStudentQrUrl(teacherCloudStudents[0]);
-    if(!testUrl)return alert('請先填入「🌐 網頁網址」（你的 GitHub Pages 網址）！');
-    const pdf=await html2pdf().set({jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.createElement('div')).toPdf().get('pdf');
-    const cols=2,rows=3,perPage=cols*rows,marginX=12,marginY=12,gapX=8,gapY=8;
-    const cardW=(210-marginX*2-gapX*(cols-1))/cols,cardH=(297-marginY*2-gapY*(rows-1))/rows;
-    for(let i=0;i<teacherCloudStudents.length;i++){
-      if(i>0&&i%perPage===0)pdf.addPage();
-      const idxInPage=i%perPage,col=idxInPage%cols,row=Math.floor(idxInPage/cols),stu=teacherCloudStudents[i];
-      const canvas=buildStudentQrCardCanvas(stu,buildStudentQrUrl(stu)),imgData=canvas.toDataURL('image/png');
-      const drawH=Math.min(cardH,cardW*(440/360)),drawW=drawH*(360/440);
-      pdf.addImage(imgData,'PNG',marginX+col*(cardW+gapX)+(cardW-drawW)/2,marginY+row*(cardH+gapY)+(cardH-drawH)/2,drawW,drawH);
+    try{
+      const ok=await ensureQrLibLoaded();
+      if(!ok||typeof html2pdf==='undefined')return alert('QR 或 PDF 元件載入失敗，請檢查網路連線後重試！');
+      if(teacherCloudStudents.length===0)return alert('目前學生名單是空的，請先新增或同步學生！');
+      const testUrl=buildStudentQrUrl(teacherCloudStudents[0]);
+      if(!testUrl)return alert('請先填入「🌐 網頁網址」（你的 GitHub Pages 網址）！');
+      const pdf=await html2pdf().set({jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.createElement('div')).toPdf().get('pdf');
+      const cols=2,rows=3,perPage=cols*rows,marginX=12,marginY=12,gapX=8,gapY=8;
+      const cardW=(210-marginX*2-gapX*(cols-1))/cols,cardH=(297-marginY*2-gapY*(rows-1))/rows;
+      for(let i=0;i<teacherCloudStudents.length;i++){
+        if(i>0&&i%perPage===0)pdf.addPage();
+        const idxInPage=i%perPage,col=idxInPage%cols,row=Math.floor(idxInPage/cols),stu=teacherCloudStudents[i];
+        const canvas=buildStudentQrCardCanvas(stu,buildStudentQrUrl(stu)),imgData=canvas.toDataURL('image/png');
+        const drawH=Math.min(cardH,cardW*(440/360)),drawW=drawH*(360/440);
+        pdf.addImage(imgData,'PNG',marginX+col*(cardW+gapX)+(cardW-drawW)/2,marginY+row*(cardH+gapY)+(cardH-drawH)/2,drawW,drawH);
+      }
+      pdf.save(`學生專屬QR圖卡_${formatLocalDateTime(Date.now()).slice(0,10)}.pdf`);
+    }catch(err){
+      alert('匯出 QR PDF 失敗：'+(err&&err.message?err.message:err));
     }
-    pdf.save(`學生專屬QR圖卡_${formatLocalDateTime(Date.now()).slice(0,10)}.pdf`);
   }
 
   function renderTeacherStudentsTable(){
