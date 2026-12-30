@@ -4843,6 +4843,7 @@ function resolveAssetRef(src,assets){
   handleChoiceClick=function(choice,cardEl){
     const q=getActiveQuestionNode();
     _trOrigHandleChoiceClick(choice,cardEl);
+    if(!activeSession&&currentLesson&&runtimeQuestions.length)initTrackSession();
     if(!activeSession||!q)return;
     const st=ensureNodeStat(q);
     if(!st)return;
@@ -4866,32 +4867,49 @@ function resolveAssetRef(src,assets){
       }
     }
   };
-  const _trOrigOpenCertificateModal=openCertificateModal;
+const _trOrigOpenCertificateModal=openCertificateModal;
   openCertificateModal=async function(){
     _trOrigOpenCertificateModal();
-    if(!activeSession)return;
-    if(!activeSession.submitted){
-      activeSession.submitted=true;
-      lastFinishedRecord=buildSessionRecord();
-      const arr=getLocalTrackRecords();
-      arr.unshift(lastFinishedRecord);
-      saveLocalTrackRecords(arr);
-    }
-    const rec=lastFinishedRecord;
-    if(!rec)return;
-    const starEl=document.getElementById('certStarsDisplay');
-    if(starEl)starEl.innerText='⭐'.repeat(rec.stars);
+    const box=document.getElementById('certUploadBox');
     const sumEl=document.getElementById('certScoreSummary');
-    if(sumEl){
-      sumEl.innerHTML=`🌟 本次獲得 <b style="color:#D97706;font-size:1.08rem;">+${rec.points} 分</b>（累積總分：<b>${getTotalAccumulatedPoints()} 分</b>）<br>🎯 首答正確率：<b>${rec.firstTryRate}%</b> (${rec.firstTryCount}/${rec.totalQuestions}) ｜ ❌ 誤按：<b>${rec.wrongClicks}</b> 次 ｜ ⏱️ 用時：<b>${rec.durationSec}</b> 秒`;
-    }
-    if(rec.studentName&&(getEffectiveTrackerUrl()||rec.trackerUrl)){
-      renderCertUploadBox(rec,`<span style="color:#2563EB;font-weight:800;">☁️ 正在自動上傳成績給老師...</span>`);
-      const res=await uploadSingleRecordToGas(rec);
-      if(res.ok)renderCertUploadBox(rec);
-      else renderCertUploadBox(rec,`<span style="color:#DC2626;font-weight:800;">⚠️ ${escapeHtml(res.reason)}</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">🔄 重試</button>`);
-    }else{
-      renderCertUploadBox(rec);
+    try{
+      if(!activeSession){
+        if(currentLesson&&Array.isArray(runtimeQuestions)&&runtimeQuestions.length>0){
+          initTrackSession();
+          runtimeQuestions.forEach(q=>{if(activeSession&&q)activeSession.completedMainIds.add(q.id);});
+        }else{
+          if(box)box.innerHTML='<span style="color:#B45309;font-weight:800;">⚠️ 未偵測到作答紀錄，請重新開始練習一次再提交。</span>';
+          return;
+        }
+      }
+      if(!activeSession.submitted){
+        activeSession.submitted=true;
+        lastFinishedRecord=buildSessionRecord();
+        const arr=getLocalTrackRecords();
+        arr.unshift(lastFinishedRecord);
+        saveLocalTrackRecords(arr);
+      }
+      const rec=lastFinishedRecord;
+      if(!rec){
+        if(box)box.innerHTML='<span style="color:#DC2626;font-weight:800;">⚠️ 無法建立成績紀錄。</span>';
+        return;
+      }
+      const starEl=document.getElementById('certStarsDisplay');
+      if(starEl)starEl.innerText='⭐'.repeat(rec.stars);
+      if(sumEl){
+        sumEl.innerHTML=`🌟 本次獲得 <b style="color:#D97706;font-size:1.08rem;">+${rec.points} 分</b>（累積總分：<b>${getTotalAccumulatedPoints()} 分</b>）<br>🎯 首答正確率：<b>${rec.firstTryRate}%</b> (${rec.firstTryCount}/${rec.totalQuestions}) ｜ ❌ 誤按：<b>${rec.wrongClicks}</b> 次 ｜ ⏱️ 用時：<b>${rec.durationSec}</b> 秒`;
+      }
+      const targetUrl=(getEffectiveTrackerUrl()||rec.trackerUrl||'').trim();
+      if(rec.studentName&&targetUrl){
+        renderCertUploadBox(rec,`<span style="color:#2563EB;font-weight:800;">☁️ 正在自動上傳成績給老師...</span>`);
+        const res=await uploadSingleRecordToGas(rec,targetUrl);
+        if(res.ok)renderCertUploadBox(rec);
+        else renderCertUploadBox(rec,`<span style="color:#DC2626;font-weight:800;">⚠️ ${escapeHtml(res.reason)}</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">🔄 重試</button>`);
+      }else{
+        renderCertUploadBox(rec);
+      }
+    }catch(err){
+      if(box)box.innerHTML=`<span style="color:#DC2626;font-weight:800;">❌ 結算／上傳發生錯誤：${escapeHtml(err.message)}</span>`;
     }
   };
 
