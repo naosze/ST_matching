@@ -71,6 +71,28 @@
   .btn-wait-skip:hover { background:#D97706; }
   .pass-wait-pill { display:inline-flex; align-items:center; gap:5px; height:36px; padding:0 12px; border-radius:18px; background:#F5F3FF; border:1.5px solid #C4B5FD; color:#6D28D9; font-size:0.84rem; font-weight:800; }
 
+  /* 右側小嘴巴開口提示動畫 */
+  @keyframes mouthBoxFloat { 0%,100%{transform:translateY(-50%) scale(1);} 50%{transform:translateY(calc(-50% - 4px)) scale(1.03);} }
+  @keyframes mouthCavityAnim { 0%,100%{transform:scaleY(0.16);} 50%{transform:scaleY(1);} }
+  @keyframes mouthLowerLipAnim { 0%,100%{transform:translateY(-10px) scaleY(0.65);} 50%{transform:translateY(6px) scaleY(1.08);} }
+  @keyframes mouthWaveAnim { 0%,100%{opacity:0.18;transform:translateX(-2px);} 50%{opacity:1;transform:translateX(3px);} }
+  .speak-mouth-cue-box {
+    display:none; position:fixed; right:16px; top:52%; transform:translateY(-50%);
+    z-index:420; pointer-events:none;
+    flex-direction:column; align-items:center; gap:4px;
+    background:rgba(255,251,235,0.96); border:2.5px solid #F59E0B;
+    border-radius:22px; padding:10px 14px;
+    box-shadow:0 12px 30px rgba(245,158,11,0.28), 0 0 0 4px rgba(254,243,199,0.65);
+    animation:mouthBoxFloat 2.2s infinite ease-in-out;
+  }
+  .speak-mouth-cue-box.show { display:flex; }
+  .mouth-cavity-group { transform-origin:60px 48px; animation:mouthCavityAnim 0.72s infinite ease-in-out; }
+  .mouth-lower-lip { transform-origin:60px 48px; animation:mouthLowerLipAnim 0.72s infinite ease-in-out; }
+  .mouth-wave.w1 { animation:mouthWaveAnim 0.72s infinite ease-in-out; }
+  .mouth-wave.w2 { animation:mouthWaveAnim 0.72s 0.14s infinite ease-in-out; }
+  .mouth-cue-label { font-size:0.86rem; font-weight:900; color:#9A3412; letter-spacing:0.5px; text-align:center; white-space:nowrap; }
+  .mouth-cue-sec { font-size:0.76rem; font-weight:800; color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:10px; border:1px solid #FDE68A; }
+
   @keyframes fingerTapBounce { 0%,100%{transform:translateY(0) scale(1) rotate(-8deg);} 50%{transform:translateY(-4px) scale(1.2) rotate(5deg);} }
   .btn-reveal-choices { background:linear-gradient(135deg,#FB923C 0%,#F59E0B 50%,#EA580C 100%); color:#FFF; height:48px; padding:0 24px; border-radius:26px; font-size:1.15rem; font-weight:900; letter-spacing:1px; box-shadow:0 8px 22px rgba(234,88,12,0.42),inset 0 2px 3px rgba(255,255,255,0.45); border:3px solid #FEF3C7; gap:8px; }
   .btn-reveal-choices:hover { transform:translateY(-2px) scale(1.03); }
@@ -360,6 +382,9 @@
     .right-panel { height:56%; padding:4px 6px; }
     .gate-actions, .batch-pool-grid2, .bulk-conn-grid3 { grid-template-columns:1fr; }
     .vocab-cards-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+    .speak-mouth-cue-box { right:8px; padding:7px 10px; border-radius:16px; }
+    .mouth-cue-svg { width:62px; height:50px; }
+    .mouth-cue-label { font-size:0.76rem; }
   }
 </style>
 </head>
@@ -467,6 +492,25 @@
   </div>
 </div>
 
+<!-- 右側小嘴巴開合動畫提示 -->
+<div id="speakMouthCueBox" class="speak-mouth-cue-box" aria-hidden="true">
+  <svg class="mouth-cue-svg" viewBox="0 0 120 96" width="84" height="68">
+    <ellipse cx="22" cy="56" rx="8" ry="5" fill="#FECDD3" opacity="0.75"/>
+    <ellipse cx="98" cy="56" rx="8" ry="5" fill="#FECDD3" opacity="0.75"/>
+    <g class="mouth-cavity-group">
+      <ellipse cx="60" cy="50" rx="28" ry="18" fill="#881337"/>
+      <ellipse cx="60" cy="60" rx="16" ry="8" fill="#FB7185"/>
+      <path d="M40 38 Q60 36 80 38 L78 44 Q60 43 42 44 Z" fill="#FFFFFF"/>
+    </g>
+    <path class="mouth-upper-lip" d="M28 48 Q44 30 60 38 Q76 30 92 48 Q76 42 60 43 Q44 42 28 48 Z" fill="#E11D48"/>
+    <path class="mouth-lower-lip" d="M28 48 Q60 76 92 48 Q76 58 60 58 Q44 58 28 48 Z" fill="#F43F5E"/>
+    <path class="mouth-wave w1" d="M98 38 Q106 48 98 58" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+    <path class="mouth-wave w2" d="M106 31 Q117 48 106 65" fill="none" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+  <div class="mouth-cue-label" id="mouthCueLabelText">開口講句子啦！</div>
+  <div class="mouth-cue-sec">⏳ <span id="mouthCueSecNum">0</span>s</div>
+</div>
+
 <!-- 課前門檻 -->
 <div class="modal-overlay" id="entryGateModal">
   <div class="gate-box">
@@ -551,11 +595,13 @@
         <button type="button" class="btn btn-blueprint" id="btnBlueprintLoad" style="height:34px;font-size:0.84rem;" onclick="triggerLoadBlueprintImage()">🗺️ 藍圖底圖<span id="blueprintStatusBadge" style="display:none;font-size:11px;background:rgba(255,255,255,0.28);padding:1px 6px;border-radius:8px;margin-left:2px;">已載入</span></button>
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#5B21B6;" onclick="openTreeOutlineModal()">🌳 層遞結構總覽</button>
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#93C5FD;color:#1D4ED8;" onclick="openBatchImportModal()">📊 表格批次匯入</button>
-        <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#6D28D9;" onclick="openPdfOptionsModal()">📄 下載 PDF 工作紙</button>
+        
+
+<button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#6D28D9;" onclick="openPdfOptionsModal()">📄 下載 PDF 工作紙</button>
+        <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#10B981;color:#047857;" onclick="openOptimizeImagesDialog()">🪄 瘦身圖片</button>
       </div>
     </div>
 
-    <!-- 鑽取式延伸編輯導覽列 -->
     <div id="editorBreadcrumbBar" class="editor-breadcrumb-bar"></div>
 
     <div id="lessonMetaTopWrap">
@@ -688,7 +734,7 @@
   </div>
 </div>
 
-<!-- ✨ AI 參照第 1 題自動填題視窗（雙分頁：免 Key 網頁版橋接 ＋ API 直連） -->
+<!-- ✨ AI 參照第 1 題自動填題視窗 -->
 <div class="modal-overlay" id="aiAssistModal" style="z-index:1320;">
   <div class="modal-box" style="max-width:720px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -703,7 +749,6 @@
       <button type="button" class="ai-tab-btn" id="aiTabBtnApi" onclick="switchAiModalTab('api')">🤖 API 直連（OpenRouter / OpenAI / Gemini）</button>
     </div>
 
-    <!-- 分頁 1：免 Key 網頁版 AI 橋接 -->
     <div id="aiTabPaneBridge">
       <div class="ai-panel-card">
         <div style="font-weight:800;color:#1E3A8A;margin-bottom:6px;">步驟 1：選擇要由網頁版 AI（ChatGPT / Gemini / Claude / Poe）幫你做的事</div>
@@ -740,7 +785,6 @@
       </div>
     </div>
 
-    <!-- 分頁 2：API 直連 -->
     <div id="aiTabPaneApi" style="display:none;">
       <div class="ai-panel-card">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
@@ -809,7 +853,7 @@
 
 <!-- PDF 設定小視窗 -->
 <div class="modal-overlay" id="pdfOptionsModal" style="z-index:1350;">
-  <div class="modal-box" style="max-width:540px;">
+  <div class="modal-box" style="max-width:560px;">
     <div class="modal-title">📄 PDF 工作紙設定</div>
     <div style="margin-bottom:10px;">
       <label style="display:block;font-size:0.86rem;font-weight:800;color:#1E293B;margin-bottom:4px;">✏️ 工作紙頂部指導語（可直接編輯）：</label>
@@ -824,6 +868,26 @@
         <option value="5">5 題 / 頁（緊湊更多題）</option>
         <option value="6">6 題 / 頁（超緊湊）</option>
       </select>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+      <span style="font-size:0.86rem;font-weight:800;color:#92400E;">✂️ 答案選擇卡排版（橫 × 直）：</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span>橫</span>
+        <select id="pdfCutoutColsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_cutout_cols',this.value);updatePdfCutoutCountPreview();">
+          <option value="2">2 張</option>
+          <option value="3" selected>3 張</option>
+          <option value="4">4 張</option>
+          <option value="5">5 張</option>
+        </select>
+        <span>× 直</span>
+        <select id="pdfCutoutRowsSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_cutout_rows',this.value);updatePdfCutoutCountPreview();">
+          <option value="3">3 行</option>
+          <option value="4" selected>4 行</option>
+          <option value="5">5 行</option>
+          <option value="6">6 行</option>
+        </select>
+        <span id="pdfCutoutPerPageTag" style="font-size:0.8rem;font-weight:800;color:#B45309;">(每頁 12 張)</span>
+      </div>
     </div>
     <div style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
       <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#5B21B6;cursor:pointer;">
@@ -873,7 +937,12 @@
     <div class="asset-grid" id="assetPaletteGrid"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px;border-top:1px solid #E2E8F0;padding-top:10px;">
       <div id="assetChoiceModeHint" style="font-size:12px;color:#64748B;">點擊圖卡可多選勾選；帶入後為獨立複本，修改不會影響原題。</div>
-      <div style="display:flex;gap:8px;margin-left:auto;"><button type="button" class="btn btn-outline" onclick="closeAssetPalette()">取消</button><button type="button" class="btn btn-success" id="assetConfirmInsertBtn" style="display:none;" onclick="confirmInsertSelectedAssets()">➕ 加入已選的 0 張圖卡</button></div>
+      <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" id="assetSelectAllBtn" style="display:none;border-color:#93C5FD;color:#1D4ED8;" onclick="toggleSelectAllVisibleAssets(true)">☑️ 全選目前顯示</button>
+        <button type="button" class="btn btn-outline" id="assetClearAllBtn" style="display:none;" onclick="toggleSelectAllVisibleAssets(false)">⬜ 取消全選</button>
+        <button type="button" class="btn btn-outline" onclick="closeAssetPalette()">取消</button>
+        <button type="button" class="btn btn-success" id="assetConfirmInsertBtn" style="display:none;" onclick="confirmInsertSelectedAssets()">➕ 加入已選的 0 張圖卡</button>
+      </div>
     </div>
   </div>
 </div>
@@ -901,17 +970,44 @@
 </div>
 
 <div class="modal-overlay" id="batchImportModal" style="z-index:1250;">
-  <div class="modal-box" style="max-width:740px;">
-    <div class="modal-title">📊 表格快速批次匯入（支援 Excel / Google Sheets 直接複製貼上）</div>
-    <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 12px;font-size:0.82rem;color:#1E3A8A;margin-bottom:10px;line-height:1.5;">
-      <b>欄位順序（以 Tab 鍵分隔，直接從 Excel / Google Sheets 選取多列複製貼上即可）：</b><br>
-      <code>情境名稱</code> ➔ <code>情境連接詞</code> ➔ <code>引入提問</code> ➔ <code>正確答案(多個用 / 分隔)</code> ➔ <code>正確連接詞</code> ➔ <code>干擾選項(多個用 / 分隔)</code> ➔ <code>干擾連接詞</code> ➔ <code>過關前回饋(選填)</code> ➔ <code>問題提示(選填)</code>
-      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline mini-btn" onclick="fillBatchImportExample()">📋 填入範例格式</button><button type="button" class="btn btn-primary mini-btn" onclick="downloadExcelCsvTemplate()">📥 下載 Google Sheet / Excel 範本 (.csv)</button></div>
+  <div class="modal-box" style="max-width:780px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+      <div class="modal-title" style="margin:0;">📊 表格批次匯入 ／ 依題號更新 Caption</div>
+      <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('batchImportModal').style.display='none'">✕ 關閉</button>
     </div>
-    <textarea id="batchImportTextarea" rows="8" placeholder="請在此按 Ctrl+V 貼上 Excel 或 Google Sheets 表格內容..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:0.85rem;font-family:monospace;"></textarea>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px;">
-      <label style="font-size:0.85rem;font-weight:700;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="batchReplaceCheck"> 取代目前編輯中的所有題目（不勾選則附加在後方）</label>
-      <div style="display:flex;gap:8px;"><button type="button" class="btn btn-outline" onclick="document.getElementById('batchImportModal').style.display='none'">取消</button><button type="button" class="btn btn-success" onclick="executeBatchImport()">✨ 立即生成題目</button></div>
+    <div class="ai-tabs-row">
+      <button type="button" class="ai-tab-btn active" id="batchModeBtnCaption" onclick="switchBatchImportMode('caption')">🔄 依題號更新現有題目／批次圖片區 Caption</button>
+      <button type="button" class="ai-tab-btn" id="batchModeBtnCreate" onclick="switchBatchImportMode('create')">➕ 批次建立 / 取代新題目（Excel 9欄）</button>
+    </div>
+    <div id="batchPaneCaption">
+      <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:9px 12px;font-size:0.82rem;color:#1E3A8A;margin-bottom:8px;line-height:1.5;">
+        <b>💡 使用方式（支援任意題數）：</b>直接在 Gemini 網頁把表格反白複製（<code>Ctrl+C</code>）貼入下方，系統會自動辨識 <b>4 欄</b>（題號｜檔名｜圖1情境｜圖2答案）、<b>3 欄</b>（題號｜圖1｜圖2）或 <b>2 欄</b>（圖1｜圖2），同步更新「<b>🖼️ 批次設定圖片區</b>」與「<b>各題文字／答案卡</b>」，已選圖片與 1～6 步設定全部保留。
+      </div>
+      <textarea id="captionUpdateTextarea" rows="6" placeholder="直接貼上 Gemini 表格內容（支援 Tab 分隔或 | Q1 | ... | Markdown 表格，任意題數皆可）..." style="width:100%;padding:9px;border:1.5px solid #93C5FD;border-radius:10px;font-size:0.84rem;font-family:monospace;" oninput="renderCaptionUpdatePreview()"></textarea>
+      <div style="display:flex;flex-direction:column;gap:5px;margin:8px 0;font-size:0.83rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="capOverwriteCheck" checked onchange="renderCaptionUpdatePreview()"><span><b>覆蓋現有 Caption</b>（推薦：可洗掉選圖時自動帶入的檔名，改為表格中的新名稱）</span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="capRenamePoolsCheck" checked onchange="renderCaptionUpdatePreview()"><span><b>同步改掉「🖼️ 批次設定圖片區」（情境圖卡區＋候選答案卡區）全部圖卡名稱</b></span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="capAutoAssignChoiceCheck" checked onchange="renderCaptionUpdatePreview()"><span><b>若某題尚未放入正確答案圖，自動從「候選答案卡區」依題號配對放入「✅ 正確答案卡」</b></span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="capSyncDistractorCheck" checked><span><b>同步將相同圖片的「❌ 干擾卡」也自動填入名稱</b>（依圖卡圖片比對）</span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="capApplyHeaderConnCheck" onchange="renderCaptionUpdatePreview()"><span><b>若表頭含有連接詞（如「因為／所以」），一併更新該題連接詞</b> <span id="capDetectedConnHint" style="color:#6D28D9;font-weight:800;"></span></span></label>
+      </div>
+      <div id="captionPreviewBox" style="display:none;max-height:175px;overflow-y:auto;border:1.5px solid #A7F3D0;background:#ECFDF5;border-radius:10px;padding:8px 10px;font-size:0.8rem;margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('batchImportModal').style.display='none'">取消</button>
+        <button type="button" class="btn btn-success" onclick="executeCaptionUpdate()">✅ 確認套用 Caption 更新</button>
+      </div>
+    </div>
+    <div id="batchPaneCreate" style="display:none;">
+      <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:10px 12px;font-size:0.82rem;color:#1E3A8A;margin-bottom:10px;line-height:1.5;">
+        <b>欄位順序（以 Tab 鍵分隔，直接從 Excel / Google Sheets 選取多列複製貼上即可）：</b><br>
+        <code>情境名稱</code> ➔ <code>情境連接詞</code> ➔ <code>引入提問</code> ➔ <code>正確答案(多個用 / 分隔)</code> ➔ <code>正確連接詞</code> ➔ <code>干擾選項(多個用 / 分隔)</code> ➔ <code>干擾連接詞</code> ➔ <code>過關前回饋(選填)</code> ➔ <code>問題提示(選填)</code>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline mini-btn" onclick="fillBatchImportExample()">📋 填入範例格式</button><button type="button" class="btn btn-primary mini-btn" onclick="downloadExcelCsvTemplate()">📥 下載 Google Sheet / Excel 範本 (.csv)</button></div>
+      </div>
+      <textarea id="batchImportTextarea" rows="8" placeholder="請在此按 Ctrl+V 貼上 Excel 或 Google Sheets 表格內容..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:0.85rem;font-family:monospace;"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px;">
+        <label style="font-size:0.85rem;font-weight:700;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="batchReplaceCheck"> 取代目前編輯中的所有題目（不勾選則附加在後方）</label>
+        <div style="display:flex;gap:8px;"><button type="button" class="btn btn-outline" onclick="document.getElementById('batchImportModal').style.display='none'">取消</button><button type="button" class="btn btn-success" onclick="executeBatchImport()">✨ 立即生成題目</button></div>
+      </div>
     </div>
   </div>
 </div>
@@ -977,6 +1073,7 @@
 <div id="pdfStagingOverlay"><div style="font-size:2.5rem;">📄</div><div style="font-size:1.15rem;font-weight:800;">正在排版並產生 A4 PDF 工作紙，請稍候...</div></div>
 <div id="pdfRenderHost"></div>
 <!-- ===== PART 1 END ===== -->
+
 <script>
   let currentLang=localStorage.getItem('matching_app_lang')||'yue',isVoicePromptEnabled=localStorage.getItem('matching_voice_prompt')!=='false',isTextPromptEnabled=localStorage.getItem('matching_text_prompt')!=='false',isThinkFirstMode=localStorage.getItem('matching_think_first')!=='false',isAutoFillFilenameEnabled=localStorage.getItem('matching_autofill_name')!=='false',isChoicesRevealed=false,hasManualCardResize=false;
   let cardTextScale=Math.max(0.7,Math.min(2.5,parseFloat(localStorage.getItem('matching_card_text_scale'))||1));
@@ -984,15 +1081,15 @@
   let vocabList=[],reviewedVocabIndices=new Set(),currentFlashcardIndex=0,vocabDonePrompted=false,reviewCurrentPageIndex=0,reviewPagesList=[],currentReviewMode='all',timerInterval=null,timerRemainingSeconds=60;
   let editingQuestions=[],editingPathStack=[],editingQuestionOrder='sequential',editingLayoutDirection='prompt-left',editingAllowStage1Skip=false,editingAllowFollowUpSkip=false,editingShowQuestionJumpBar=false,editingSourceLessonId=null,batchScenarioPool=[],batchChoicePool=[],batchPoolExpanded=true,bulkDefaultsExpanded=true,currentZoomedBatchRef=null;
   let cropper=null,cropperCallback=null,rawSourceImageBase64=null,pasteCatcherTargetCallback=null,html5QrScanner=null,assetPaletteMode='choice',assetTargetQIdx=0,currentAssetList=[],selectedAssetKeys=new Set(),sendSourceQIdx=0,sendSourceCIdx=0,sentencePickerField='question',sentencePickerQIdx=0,sentencePickerCIdx=null;
-  let blueprintSourceImageBase64='',aiUndoSnapshot=null,aiBatchAbortFlag=false;
+  let blueprintSourceImageBase64='',aiUndoSnapshot=null,captionPoolUndoSnapshot=null,aiBatchAbortFlag=false;
 
   const DB_NAME='MatchingPracticeDB',DB_STORE='lessons';
   let dbInstance=null,memoryLibrary=[];
 
   const I18N={
-    yue:{appTitle:'🧩 ST配對練習',notLoaded:'尚未載入練習',guideTitle:'歡迎使用ST配對練習！',guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！',myLibrary:'📚 我的練習庫',importBtn:'📥 匯入教材',secUnit:'秒',showConnTip:'顯示連接詞',hideConnTip:'隱藏連接詞',stage1Badge:'先想一想答案（想好後按「選圖回答」）',stage2Badge:'配對進行中',revealChoicesBtn:'選圖回答',thinkFirstOption:'先隱藏答案卡（自行思考後再按「選圖回答」）',voicePromptLabel:'🔊 語音提示',textPromptLabel:'📝 文字提示',stateOn:'開',stateOff:'關',audioOnlyHint:'🎧 聆聽題目作答',initialCue:'🔤 字頭提示',prevQ:'⬅️ 上一題',upLayer:'⬆️ 返回上一層',retryQ:'🔄 重答此題',coherentBtn:'🖼️ 連貫展示',nextQ:'➡️ 下一題',skipNextQ:'⏭️ 跳過延伸・下一題',finishBtn:'🏆 完成練習',skipFinishBtn:'⏭️ 跳過延伸・完成',continueFollowUp:'🌿 繼續延伸',waitFeedbackMsg:'🔊 播放回饋中...',layerUnit:'層遞',gateSubtitle:'請選擇開始方式：',gateVocab:'溫習詞彙',gateVocabSub:'抽認卡點讀預習',gateMatch:'直接開始配對',gateMatchSub:'進入配對挑戰',cancelBack:'取消返回',vocabHeader:'📖 詞彙溫習庫 (點選圖卡展開大圖朗讀)',startMatch:'🧩 開始配對',leave:'🚪 離開',prevCard:'◀ 上一張',speakBtn:'🔊 朗讀',nextCard:'下一張 ▶',vocabDoneTitle:'所有詞彙溫習完啦！',vocabDoneDesc:'準備好進入ST配對練習了嗎？',vocabStay:'📖 繼續溫習',vocabStart:'🧩 開始ST配對練習',remainCorrect:'💡 答對了！還有其他正確答案，請繼續選擇！',allCorrect:'🎉 太棒了！已找出所有正確答案！',wrongSpeak:'唔係呢個喎，你再試下啦！',timeUpSpeak:'夠鐘啦！可以再試過！',timeUpAlert:'⏰ 夠鐘啦！挑戰結束！',certTitle:'做得好！完成練習啦！',certSpeak:'做得好！完成練習啦！',certReview:'📖 全篇重溫',certRestart:'🔄 重新挑戰',close:'✕ 關閉',reviewSpeakAll:'🔊 朗讀整句',reviewPrev:'◀ 上一頁',reviewNext:'下一頁 ▶',reviewFinishAll:'🏆 完成重溫',reviewFinishOne:'✓ 看完本題',cueSpeechPrefix:'字頭提示：',qUnit:'題',showWrongCards:'錯誤選項',hideWrongCards:'收起錯誤選項',tapToShow:'按此展開',qJumpLabel:'第 {n} 題'},
-    cmn:{appTitle:'🧩 配对练习',notLoaded:'尚未加载练习',guideTitle:'欢迎使用配对练习！',guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！',myLibrary:'📚 我的练习库',importBtn:'📥 导入教材',secUnit:'秒',showConnTip:'显示连接词',hideConnTip:'隐藏连接词',stage1Badge:'先想一想答案（想好后按「选图回答」）',stage2Badge:'配对进行中',revealChoicesBtn:'选图回答',thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）',voicePromptLabel:'🔊 语音提示',textPromptLabel:'📝 文字提示',stateOn:'开',stateOff:'关',audioOnlyHint:'🎧 聆听题目作答',initialCue:'🔤 字头提示',prevQ:'⬅️ 上一题',upLayer:'⬆️ 返回上一层',retryQ:'🔄 重答此题',coherentBtn:'🖼️ 连贯展示',nextQ:'➡️ 下一题',skipNextQ:'⏭️ 跳过延伸・下一题',finishBtn:'🏆 完成练习',skipFinishBtn:'⏭️ 跳过延伸・完成',continueFollowUp:'🌿 继续延伸',waitFeedbackMsg:'🔊 播放回馈中...',layerUnit:'层递',gateSubtitle:'请选择开始方式：',gateVocab:'温习词汇',gateVocabSub:'抽认卡点读预习',gateMatch:'直接开始配对',gateMatchSub:'进入配对挑战',cancelBack:'取消返回',vocabHeader:'📖 词汇温习库 (点选图卡展开大图朗读)',startMatch:'🧩 开始配对',leave:'🚪 离开',prevCard:'◀ 上一张',speakBtn:'🔊 朗读',nextCard:'下一张 ▶',vocabDoneTitle:'所有词汇温习完啦！',vocabDoneDesc:'准备好进入配对练习了吗？',vocabStay:'📖 继续温习',vocabStart:'🧩 开始配对练习',remainCorrect:'💡 答对了！还有其他正确答案，请继续选择！',allCorrect:'🎉 太棒了！已找出所有正确答案！',wrongSpeak:'不是这个哦，再试一次吧！',timeUpSpeak:'时间到了！可以再试一次！',timeUpAlert:'⏰ 时间到了！挑战结束！',certTitle:'做得好！完成练习啦！',certSpeak:'做得好！完成练习啦！',certReview:'📖 全篇重温',certRestart:'🔄 重新挑战',close:'✕ 关闭',reviewSpeakAll:'🔊 朗读整句',reviewPrev:'◀ 上一页',reviewNext:'下一页 ▶',reviewFinishAll:'🏆 完成重温',reviewFinishOne:'✓ 看完本题',cueSpeechPrefix:'字头提示：',qUnit:'题',showWrongCards:'错误选项',hideWrongCards:'收起错误选项',tapToShow:'按此展开',qJumpLabel:'第 {n} 题'},
-    en:{appTitle:'🧩 Matching Practice',notLoaded:'No practice loaded',guideTitle:'Welcome to Matching Practice!',guideDesc:'No practice is currently loaded.<br>Open your library (includes a starter example) or import a lesson to begin!',myLibrary:'📚 My Library',importBtn:'📥 Import Lesson',secUnit:'s',showConnTip:'Show Connectives',hideConnTip:'Hide Connectives',stage1Badge:'Think First (Tap "Choose Picture" when ready)',stage2Badge:'Matching',revealChoicesBtn:'Choose Picture',thinkFirstOption:'Hide answer cards first (think before tapping Choose Picture)',voicePromptLabel:'🔊 Voice Prompt',textPromptLabel:'📝 Text Prompt',stateOn:'ON',stateOff:'OFF',audioOnlyHint:'🎧 Listen & Match',initialCue:'🔤 First-Word Cue',prevQ:'⬅️ Previous',upLayer:'⬆️ Up One Layer',retryQ:'🔄 Retry',coherentBtn:'🖼️ Story View',nextQ:'➡️ Next',skipNextQ:'⏭️ Skip & Next',finishBtn:'🏆 Finish',skipFinishBtn:'⏭️ Skip & Finish',continueFollowUp:'🌿 Follow Up',waitFeedbackMsg:'🔊 Playing feedback...',layerUnit:'Layer',gateSubtitle:'Choose how to start:',gateVocab:'Review Vocabulary',gateVocabSub:'Flashcards & Audio',gateMatch:'Start Matching',gateMatchSub:'Begin the Challenge',cancelBack:'Cancel',vocabHeader:'📖 Vocabulary Review (Tap card to enlarge & listen)',startMatch:'🧩 Start Matching',leave:'🚪 Leave',prevCard:'◀ Prev',speakBtn:'🔊 Speak',nextCard:'Next ▶',vocabDoneTitle:'All Vocabulary Reviewed!',vocabDoneDesc:'Ready to start the matching practice?',vocabStay:'📖 Keep Reviewing',vocabStart:'🧩 Start Matching',remainCorrect:'💡 Correct! There are more matching cards—keep going!',allCorrect:'🎉 Great job! You found all correct answers!',wrongSpeak:'Not quite, try again!',timeUpSpeak:"Time's up! Give it another try!",timeUpAlert:"⏰ Time's up!",certTitle:'Well Done! Practice Complete!',certSpeak:'Great job! You completed the practice!',certReview:'📖 Review All',certRestart:'🔄 Play Again',close:'✕ Close',reviewSpeakAll:'🔊 Read Sentence',reviewPrev:'◀ Prev',reviewNext:'Next ▶',reviewFinishAll:'🏆 Finish Review',reviewFinishOne:'✓ Done',cueSpeechPrefix:'Cue: ',qUnit:'Qs',showWrongCards:'Wrong Cards',hideWrongCards:'Hide Wrong Cards',tapToShow:'Tap to view',qJumpLabel:'Q{n}'}
+    yue:{appTitle:'🧩 ST配對練習',notLoaded:'尚未載入練習',guideTitle:'歡迎使用ST配對練習！',guideDesc:'目前尚未載入任何練習題。<br>請點擊下方按鈕打開練習庫（內附預設範例）或匯入教材開始練習！',myLibrary:'📚 我的練習庫',importBtn:'📥 匯入教材',secUnit:'秒',showConnTip:'顯示連接詞',hideConnTip:'隱藏連接詞',stage1Badge:'先想一想答案（想好後按「選圖回答」）',stage2Badge:'配對進行中',revealChoicesBtn:'選圖回答',thinkFirstOption:'先隱藏答案卡（自行思考後再按「選圖回答」）',voicePromptLabel:'🔊 語音提示',textPromptLabel:'📝 文字提示',stateOn:'開',stateOff:'關',audioOnlyHint:'🎧 聆聽題目作答',initialCue:'🔤 字頭提示',prevQ:'⬅️ 上一題',upLayer:'⬆️ 返回上一層',retryQ:'🔄 重答此題',coherentBtn:'🖼️ 連貫展示',nextQ:'➡️ 下一題',skipNextQ:'⏭️ 跳過延伸・下一題',finishBtn:'🏆 完成練習',skipFinishBtn:'⏭️ 跳過延伸・完成',continueFollowUp:'🌿 繼續延伸',waitFeedbackMsg:'🔊 播放回饋中...',mouthSpeakCue:'開口講句子啦！',layerUnit:'層遞',gateSubtitle:'請選擇開始方式：',gateVocab:'溫習詞彙',gateVocabSub:'抽認卡點讀預習',gateMatch:'直接開始配對',gateMatchSub:'進入配對挑戰',cancelBack:'取消返回',vocabHeader:'📖 詞彙溫習庫 (點選圖卡展開大圖朗讀)',startMatch:'🧩 開始配對',leave:'🚪 離開',prevCard:'◀ 上一張',speakBtn:'🔊 朗讀',nextCard:'下一張 ▶',vocabDoneTitle:'所有詞彙溫習完啦！',vocabDoneDesc:'準備好進入ST配對練習了嗎？',vocabStay:'📖 繼續溫習',vocabStart:'🧩 開始ST配對練習',remainCorrect:'💡 答對了！還有其他正確答案，請繼續選擇！',allCorrect:'🎉 太棒了！已找出所有正確答案！',wrongSpeak:'唔係呢個喎，你再試下啦！',timeUpSpeak:'夠鐘啦！可以再試過！',timeUpAlert:'⏰ 夠鐘啦！挑戰結束！',certTitle:'做得好！完成練習啦！',certSpeak:'做得好！完成練習啦！',certReview:'📖 全篇重溫',certRestart:'🔄 重新挑戰',close:'✕ 關閉',reviewSpeakAll:'🔊 朗讀整句',reviewPrev:'◀ 上一頁',reviewNext:'下一頁 ▶',reviewFinishAll:'🏆 完成重溫',reviewFinishOne:'✓ 看完本題',cueSpeechPrefix:'字頭提示：',qUnit:'題',showWrongCards:'錯誤選項',hideWrongCards:'收起錯誤選項',tapToShow:'按此展開',qJumpLabel:'第 {n} 題'},
+    cmn:{appTitle:'🧩 配对练习',notLoaded:'尚未加载练习',guideTitle:'欢迎使用配对练习！',guideDesc:'目前尚未加载任何练习题。<br>请点击下方按钮打开练习库（内置默认示例）或导入教材开始练习！',myLibrary:'📚 我的练习库',importBtn:'📥 导入教材',secUnit:'秒',showConnTip:'显示连接词',hideConnTip:'隐藏连接词',stage1Badge:'先想一想答案（想好后按「选图回答」）',stage2Badge:'配对进行中',revealChoicesBtn:'选图回答',thinkFirstOption:'先隐藏答案卡（自行思考后再按「选图回答」）',voicePromptLabel:'🔊 语音提示',textPromptLabel:'📝 文字提示',stateOn:'开',stateOff:'关',audioOnlyHint:'🎧 聆听题目作答',initialCue:'🔤 字头提示',prevQ:'⬅️ 上一题',upLayer:'⬆️ 返回上一层',retryQ:'🔄 重答此题',coherentBtn:'🖼️ 连贯展示',nextQ:'➡️ 下一题',skipNextQ:'⏭️ 跳过延伸・下一题',finishBtn:'🏆 完成练习',skipFinishBtn:'⏭️ 跳过延伸・完成',continueFollowUp:'🌿 继续延伸',waitFeedbackMsg:'🔊 播放回馈中...',mouthSpeakCue:'开口说句子啦！',layerUnit:'层递',gateSubtitle:'请选择开始方式：',gateVocab:'温习词汇',gateVocabSub:'抽认卡点读预习',gateMatch:'直接开始配对',gateMatchSub:'进入配对挑战',cancelBack:'取消返回',vocabHeader:'📖 词汇温习库 (点选图卡展开大图朗读)',startMatch:'🧩 开始配对',leave:'🚪 离开',prevCard:'◀ 上一张',speakBtn:'🔊 朗读',nextCard:'下一张 ▶',vocabDoneTitle:'所有词汇温习完啦！',vocabDoneDesc:'准备好进入配对练习了吗？',vocabStay:'📖 继续温习',vocabStart:'🧩 开始配对练习',remainCorrect:'💡 答对了！还有其他正确答案，请继续选择！',allCorrect:'🎉 太棒了！已找出所有正确答案！',wrongSpeak:'不是这个哦，再试一次吧！',timeUpSpeak:'时间到了！可以再试一次！',timeUpAlert:'⏰ 时间到了！挑战结束！',certTitle:'做得好！完成练习啦！',certSpeak:'做得好！完成练习啦！',certReview:'📖 全篇重温',certRestart:'🔄 重新挑战',close:'✕ 关闭',reviewSpeakAll:'🔊 朗读整句',reviewPrev:'◀ 上一页',reviewNext:'下一页 ▶',reviewFinishAll:'🏆 完成重温',reviewFinishOne:'✓ 看完本题',cueSpeechPrefix:'字头提示：',qUnit:'题',showWrongCards:'错误选项',hideWrongCards:'收起错误选项',tapToShow:'按此展开',qJumpLabel:'第 {n} 题'},
+    en:{appTitle:'🧩 Matching Practice',notLoaded:'No practice loaded',guideTitle:'Welcome to Matching Practice!',guideDesc:'No practice is currently loaded.<br>Open your library (includes a starter example) or import a lesson to begin!',myLibrary:'📚 My Library',importBtn:'📥 Import Lesson',secUnit:'s',showConnTip:'Show Connectives',hideConnTip:'Hide Connectives',stage1Badge:'Think First (Tap "Choose Picture" when ready)',stage2Badge:'Matching',revealChoicesBtn:'Choose Picture',thinkFirstOption:'Hide answer cards first (think before tapping Choose Picture)',voicePromptLabel:'🔊 Voice Prompt',textPromptLabel:'📝 Text Prompt',stateOn:'ON',stateOff:'OFF',audioOnlyHint:'🎧 Listen & Match',initialCue:'🔤 First-Word Cue',prevQ:'⬅️ Previous',upLayer:'⬆️ Up One Layer',retryQ:'🔄 Retry',coherentBtn:'🖼️ Story View',nextQ:'➡️ Next',skipNextQ:'⏭️ Skip & Next',finishBtn:'🏆 Finish',skipFinishBtn:'⏭️ Skip & Finish',continueFollowUp:'🌿 Follow Up',waitFeedbackMsg:'🔊 Playing feedback...',mouthSpeakCue:'Speak now!',layerUnit:'Layer',gateSubtitle:'Choose how to start:',gateVocab:'Review Vocabulary',gateVocabSub:'Flashcards & Audio',gateMatch:'Start Matching',gateMatchSub:'Begin the Challenge',cancelBack:'Cancel',vocabHeader:'📖 Vocabulary Review (Tap card to enlarge & listen)',startMatch:'🧩 Start Matching',leave:'🚪 Leave',prevCard:'◀ Prev',speakBtn:'🔊 Speak',nextCard:'Next ▶',vocabDoneTitle:'All Vocabulary Reviewed!',vocabDoneDesc:'Ready to start the matching practice?',vocabStay:'📖 Keep Reviewing',vocabStart:'🧩 Start Matching',remainCorrect:'💡 Correct! There are more matching cards—keep going!',allCorrect:'🎉 Great job! You found all correct answers!',wrongSpeak:'Not quite, try again!',timeUpSpeak:"Time's up! Give it another try!",timeUpAlert:"⏰ Time's up!",certTitle:'Well Done! Practice Complete!',certSpeak:'Great job! You completed the practice!',certReview:'📖 Review All',certRestart:'🔄 Play Again',close:'✕ Close',reviewSpeakAll:'🔊 Read Sentence',reviewPrev:'◀ Prev',reviewNext:'Next ▶',reviewFinishAll:'🏆 Finish Review',reviewFinishOne:'✓ Done',cueSpeechPrefix:'Cue: ',qUnit:'Qs',showWrongCards:'Wrong Cards',hideWrongCards:'Hide Wrong Cards',tapToShow:'Tap to view',qJumpLabel:'Q{n}'}
   };
 
   const t=(k)=>(I18N[currentLang]&&I18N[currentLang][k])||I18N.yue[k]||k;
@@ -1053,6 +1150,7 @@
     document.getElementById('revealChoicesText').innerText=t('revealChoicesBtn');
     document.getElementById('btnUpLayer').innerText=t('upLayer');document.getElementById('btnPrevQuestion').innerText=t('prevQ');
     document.getElementById('btnRetryQuestion').innerText=t('retryQ');document.getElementById('btnCoherentDisplay').innerText=t('coherentBtn');
+    const mouthLbl=document.getElementById('mouthCueLabelText');if(mouthLbl)mouthLbl.innerText=t('mouthSpeakCue');
     const isLast=runtimeQuestions.length>0&&currentQuestionIndex===runtimeQuestions.length-1;
     document.getElementById('btnStage1Next').innerText=isLast?t('finishBtn'):t('nextQ');
     syncStageUI();syncPromptTogglesUI();renderQuestionJumpBar();renderStoryBreadcrumbBar();
@@ -1079,6 +1177,8 @@
     activeWaitSkipFn=null;
     const chip=document.getElementById('speechWaitChip');
     if(chip)chip.remove();
+    const mouthBox=document.getElementById('speakMouthCueBox');
+    if(mouthBox)mouthBox.classList.remove('show');
   }
   function skipCurrentSpeechWait(){
     if(typeof activeWaitSkipFn==='function'){
@@ -1105,6 +1205,13 @@
       mountSpeechWaitChip(chip);
     }
     chip.innerHTML=`⏳ <b id="waitSecNum">${remainSec}</b>s <button type="button" class="btn-wait-skip" onclick="skipCurrentSpeechWait()" title="立即播放">⏩</button>`;
+    const mouthBox=document.getElementById('speakMouthCueBox');
+    if(mouthBox){
+      const lbl=document.getElementById('mouthCueLabelText'),secEl=document.getElementById('mouthCueSecNum');
+      if(lbl)lbl.innerText=t('mouthSpeakCue');
+      if(secEl)secEl.innerText=Math.max(0,remainSec);
+      mouthBox.classList.add('show');
+    }
   }
   function cancelPendingFeedbackSpeech(){
     feedbackSpeakSessionId++;
@@ -1324,15 +1431,52 @@
     };
   }
 
+
+function resolveAssetRef(src,assets){
+    const s=String(src||'');
+    if(assets&&s.startsWith('@a:'))return String(assets[s.slice(3)]||'');
+    return s;
+  }
+  function hydrateNodeAssets(q,assets){
+    if(!q||!assets)return q;
+    if(q.prompt&&q.prompt.img)q.prompt.img=resolveAssetRef(q.prompt.img,assets);
+    if(Array.isArray(q.choices))q.choices.forEach(c=>{
+      if(c.img)c.img=resolveAssetRef(c.img,assets);
+      if(c.followUp)hydrateNodeAssets(c.followUp,assets);
+    });
+    return q;
+  }
+  function packLessonAssets(lesson){
+    if(!lesson||typeof lesson!=='object')return lesson;
+    const clone=JSON.parse(JSON.stringify(lesson));
+    const assets={},revMap=new Map();let seq=1;
+    const intern=(src)=>{
+      const s=String(src||'').trim();
+      if(!s||s.length<120||!s.startsWith('data:image/'))return s;
+      if(revMap.has(s))return `@a:${revMap.get(s)}`;
+      const key=`i${seq++}`;revMap.set(s,key);assets[key]=s;return `@a:${key}`;
+    };
+    const walk=(q)=>{
+      if(!q)return;
+      if(q.prompt&&q.prompt.img)q.prompt.img=intern(q.prompt.img);
+      (q.choices||[]).forEach(c=>{if(c.img)c.img=intern(c.img);if(c.followUp)walk(c.followUp);});
+    };
+    (clone.batchScenarioPool||[]).forEach(b=>{if(b.img)b.img=intern(b.img);});
+    (clone.batchChoicePool||[]).forEach(b=>{if(b.img)b.img=intern(b.img);});
+    (clone.questions||[]).forEach(walk);
+    if(Object.keys(assets).length>0)clone.assets=assets;
+    return clone;
+  }
   function normalizeLesson(raw){
     if(!raw||typeof raw!=='object')return null;
+    const assets=(raw.assets&&typeof raw.assets==='object')?raw.assets:null;
     const qs=Array.isArray(raw.questions)?raw.questions:[];
-    const bsPool=Array.isArray(raw.batchScenarioPool)?raw.batchScenarioPool.map(b=>({id:b.id||uid('bs'),text:String(b.text||''),img:String(b.img||''),linkedQId:b.linkedQId?String(b.linkedQId):''})).filter(b=>b.img||b.text):[];
-    const bcPool=Array.isArray(raw.batchChoicePool)?raw.batchChoicePool.map(b=>({id:b.id||uid('bc'),text:String(b.text||''),img:String(b.img||'')})).filter(b=>b.img||b.text):[];
+    const bsPool=Array.isArray(raw.batchScenarioPool)?raw.batchScenarioPool.map(b=>({id:b.id||uid('bs'),text:String(b.text||''),img:resolveAssetRef(b.img,assets),linkedQId:b.linkedQId?String(b.linkedQId):''})).filter(b=>b.img||b.text):[];
+    const bcPool=Array.isArray(raw.batchChoicePool)?raw.batchChoicePool.map(b=>({id:b.id||uid('bc'),text:String(b.text||''),img:resolveAssetRef(b.img,assets)})).filter(b=>b.img||b.text):[];
     return{
       id:raw.id||uid('lesson'),title:String(raw.title||'未命名ST配對練習'),questionOrder:raw.questionOrder==='random'?'random':'sequential',layoutDirection:raw.layoutDirection==='choices-left'?'choices-left':'prompt-left',allowStage1Skip:!!raw.allowStage1Skip,allowFollowUpSkip:!!raw.allowFollowUpSkip,showQuestionJumpBar:!!raw.showQuestionJumpBar,isMixedMode:!!raw.isMixedMode,
       batchScenarioPool:bsPool,batchChoicePool:bcPool,
-      questions:qs.map((q,idx)=>normalizeQuestionNode(q,idx))
+      questions:qs.map((q,idx)=>hydrateNodeAssets(normalizeQuestionNode(q,idx),assets))
     };
   }
   function renderCardVisualHtml(cardData,variant='choice'){
@@ -1349,9 +1493,14 @@
     if(!localStorage.getItem('matching_demo_seeded')){const demo=getPresetDemoLesson();if(demo&&!memoryLibrary.some(l=>l.id===demo.id)){memoryLibrary.push(demo);persistLibraryToDB(memoryLibrary);}localStorage.setItem('matching_demo_seeded','1');}
     else if(memoryLibrary.length>0&&dbInstance)persistLibraryToDB(memoryLibrary);
   }
-  function persistLibraryToDB(lib){if(dbInstance){try{dbInstance.transaction(DB_STORE,'readwrite').objectStore(DB_STORE).put({key:'library',data:lib});}catch(e){}}try{localStorage.setItem('matching_app_library',JSON.stringify(lib));}catch(e){}}
+  function persistLibraryToDB(lib){
+    const packed=lib.map(packLessonAssets);
+    if(dbInstance){try{dbInstance.transaction(DB_STORE,'readwrite').objectStore(DB_STORE).put({key:'library',data:packed});}catch(e){}}
+    try{localStorage.setItem('matching_app_library',JSON.stringify(packed));}catch(e){}
+  }
   const getLibrary=()=>memoryLibrary;
   function saveLibrary(lib){memoryLibrary=lib.map(normalizeLesson).filter(l=>l&&l.questions.length>0);persistLibraryToDB(memoryLibrary);}
+
 
   let audioCtx=null,cachedVoices=[];
   function refreshVoices(){if('speechSynthesis'in window)cachedVoices=window.speechSynthesis.getVoices()||[];}
@@ -1437,8 +1586,10 @@
         activeWaitInterval=setInterval(()=>{
           if(sessionId!==feedbackSpeakSessionId||!isVoicePromptEnabled){clearActiveSpeechWait();return;}
           remainSec--;
-          const numEl=document.getElementById('waitSecNum');
-          if(numEl)numEl.innerText=Math.max(0,remainSec);
+          const numEl=document.getElementById('waitSecNum'),mouthSecEl=document.getElementById('mouthCueSecNum');
+          const showVal=Math.max(0,remainSec);
+          if(numEl)numEl.innerText=showVal;
+          if(mouthSecEl)mouthSecEl.innerText=showVal;
           if(remainSec<=0)playNow();
         },1000);
         delayedFeedbackTimer=setTimeout(playNow,delayMs);
@@ -1698,7 +1849,6 @@
     }
     if(steps.length>0){
       if(!isVoicePromptEnabled&&!isAuto){
-        // 手動點 🔊 時仍協助朗讀
         speakText(steps.map(s=>s.text).join('，'));
       }else{
         runSpeechSequence(steps,mySess);
@@ -2000,7 +2150,8 @@
   function initFullscreenListener(){const sync=()=>{document.getElementById('fullscreenBtn').classList.toggle('active',!!(document.fullscreenElement||document.webkitFullscreenElement));setTimeout(()=>{autoFitPromptCardSize();if(!hasManualCardResize&&isChoicesRevealed)autoFitChoicesCardSize();},120);};document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);}
 // ===== PART 2 END =====
 
-// ===== PART 3 START: 編輯器、AI 雙分頁橋接、藍圖裁切、無限層遞、PDF 與題庫匯入 =====
+
+// ===== PART 3 START: 編輯器、AI 橋接、Caption 更新、干擾卡自動抽取、逐頁 PDF 與題庫匯入 =====
   const CONN_PRESETS={prompt:['因為','如果','雖然','但係','點知'],choice:['所以','結果','就','但係','或者','同埋']};
 
   function getBulkDefaultsConfig(){
@@ -2209,38 +2360,16 @@
   // ===== ✨ AI 雙分頁引擎（免 Key 網頁版橋接 ＋ OpenRouter / OpenAI / Gemini API 直連） =====
   const AI_PROVIDERS={
     openrouter:{
-      label:'OpenRouter',
-      keyStorage:'matching_api_key_openrouter',
-      modelStorage:'matching_api_model_openrouter',
-      keyUrl:'https://openrouter.ai/keys',
-      models:[
-        {id:'google/gemini-2.5-flash',name:'google/gemini-2.5-flash (推薦・看圖極快)'},
-        {id:'openai/gpt-4o-mini',name:'openai/gpt-4o-mini (穩定高性價比)'},
-        {id:'qwen/qwen2.5-vl-72b-instruct:free',name:'qwen2.5-vl-72b-instruct:free (免費看圖)'},
-        {id:'google/gemini-2.0-flash-001',name:'google/gemini-2.0-flash-001'}
-      ]
+      label:'OpenRouter',keyStorage:'matching_api_key_openrouter',modelStorage:'matching_api_model_openrouter',keyUrl:'https://openrouter.ai/keys',
+      models:[{id:'google/gemini-2.5-flash',name:'google/gemini-2.5-flash (推薦・看圖極快)'},{id:'openai/gpt-4o-mini',name:'openai/gpt-4o-mini (穩定高性價比)'},{id:'qwen/qwen2.5-vl-72b-instruct:free',name:'qwen2.5-vl-72b-instruct:free (免費看圖)'},{id:'google/gemini-2.0-flash-001',name:'google/gemini-2.0-flash-001'}]
     },
     openai:{
-      label:'OpenAI',
-      keyStorage:'matching_api_key_openai',
-      modelStorage:'matching_api_model_openai',
-      keyUrl:'https://platform.openai.com/api-keys',
-      models:[
-        {id:'gpt-4o-mini',name:'gpt-4o-mini (推薦・快速低價)'},
-        {id:'gpt-4.1-mini',name:'gpt-4.1-mini'},
-        {id:'gpt-4o',name:'gpt-4o (最高精度)'}
-      ]
+      label:'OpenAI',keyStorage:'matching_api_key_openai',modelStorage:'matching_api_model_openai',keyUrl:'https://platform.openai.com/api-keys',
+      models:[{id:'gpt-4o-mini',name:'gpt-4o-mini (推薦・快速低價)'},{id:'gpt-4.1-mini',name:'gpt-4.1-mini'},{id:'gpt-4o',name:'gpt-4o (最高精度)'}]
     },
     gemini:{
-      label:'Google Gemini',
-      keyStorage:'matching_gemini_api_key',
-      modelStorage:'matching_gemini_model',
-      keyUrl:'https://aistudio.google.com/apikey',
-      models:[
-        {id:'gemini-2.5-flash',name:'gemini-2.5-flash (推薦)'},
-        {id:'gemini-2.5-flash-lite',name:'gemini-2.5-flash-lite (高免費額度)'},
-        {id:'gemini-2.0-flash',name:'gemini-2.0-flash'}
-      ]
+      label:'Google Gemini',keyStorage:'matching_gemini_api_key',modelStorage:'matching_gemini_model',keyUrl:'https://aistudio.google.com/apikey',
+      models:[{id:'gemini-2.5-flash',name:'gemini-2.5-flash (推薦)'},{id:'gemini-2.5-flash-lite',name:'gemini-2.5-flash-lite (高免費額度)'},{id:'gemini-2.0-flash',name:'gemini-2.0-flash'}]
     }
   };
 
@@ -2256,37 +2385,23 @@
     const cfg=AI_PROVIDERS[provider]||AI_PROVIDERS.openrouter;
     localStorage.setItem('matching_ai_provider',provider);
     const keyInp=document.getElementById('aiGeminiKeyInput');
-    if(keyInp){
-      keyInp.value=localStorage.getItem(cfg.keyStorage)||'';
-      keyInp.placeholder=`貼上 ${cfg.label} API Key...`;
-    }
-    const link=document.getElementById('aiKeyLinkHint');
-    if(link)link.href=cfg.keyUrl;
+    if(keyInp){keyInp.value=localStorage.getItem(cfg.keyStorage)||'';keyInp.placeholder=`貼上 ${cfg.label} API Key...`;}
+    const link=document.getElementById('aiKeyLinkHint');if(link)link.href=cfg.keyUrl;
     const sel=document.getElementById('aiModelSelect');
     if(sel){
       const savedModel=localStorage.getItem(cfg.modelStorage)||cfg.models[0].id;
       sel.innerHTML=cfg.models.map(m=>`<option value="${escapeAttr(m.id)}">${escapeHtml(m.name)}</option>`).join('')+'<option value="__custom__">(自訂模型名稱...)</option>';
-      if(cfg.models.some(m=>m.id===savedModel)){
-        sel.value=savedModel;
-        document.getElementById('aiModelCustomInput').style.display='none';
-      }else{
-        sel.value='__custom__';
-        document.getElementById('aiModelCustomInput').style.display='inline-block';
-        document.getElementById('aiModelCustomInput').value=savedModel;
-      }
+      if(cfg.models.some(m=>m.id===savedModel)){sel.value=savedModel;document.getElementById('aiModelCustomInput').style.display='none';}
+      else{sel.value='__custom__';document.getElementById('aiModelCustomInput').style.display='inline-block';document.getElementById('aiModelCustomInput').value=savedModel;}
     }
-    const st=document.getElementById('aiModelListStatus');
-    if(st)st.style.display='none';
+    const st=document.getElementById('aiModelListStatus');if(st)st.style.display='none';
   }
   function getSelectedAiModel(){
     const sel=document.getElementById('aiModelSelect')?.value;
     if(sel==='__custom__')return(document.getElementById('aiModelCustomInput')?.value||'').trim()||AI_PROVIDERS[getActiveAiProviderKey()].models[0].id;
     return sel||AI_PROVIDERS[getActiveAiProviderKey()].models[0].id;
   }
-  function handleAiModelSelectChange(v){
-    document.getElementById('aiModelCustomInput').style.display=(v==='__custom__')?'inline-block':'none';
-    saveAiSettingsLocal();
-  }
+  function handleAiModelSelectChange(v){document.getElementById('aiModelCustomInput').style.display=(v==='__custom__')?'inline-block':'none';saveAiSettingsLocal();}
   function toggleAiKeyVisibility(){
     const inp=document.getElementById('aiGeminiKeyInput'),btn=document.getElementById('btnToggleAiKeyVis');
     if(!inp||!btn)return;
@@ -2297,16 +2412,14 @@
   function clearSavedAiKey(){
     const provider=getActiveAiProviderKey(),cfg=AI_PROVIDERS[provider]||AI_PROVIDERS.openrouter;
     localStorage.removeItem(cfg.keyStorage);
-    const inp=document.getElementById('aiGeminiKeyInput');
-    if(inp)inp.value='';
+    const inp=document.getElementById('aiGeminiKeyInput');if(inp)inp.value='';
     const st=document.getElementById('aiModelListStatus');
     if(st){st.innerText=`🗑️ 已清除 ${cfg.label} 記憶的 API Key，請貼上新金鑰`;st.style.color='#B45309';st.style.display='block';}
   }
   function saveAiSettingsLocal(){
     const provider=getActiveAiProviderKey(),cfg=AI_PROVIDERS[provider]||AI_PROVIDERS.openrouter;
     const k=(document.getElementById('aiGeminiKeyInput')?.value||'').trim();
-    if(k)localStorage.setItem(cfg.keyStorage,k);
-    else localStorage.removeItem(cfg.keyStorage);
+    if(k)localStorage.setItem(cfg.keyStorage,k);else localStorage.removeItem(cfg.keyStorage);
     localStorage.setItem(cfg.modelStorage,getSelectedAiModel());
     localStorage.setItem('matching_ai_extra_instr',document.getElementById('aiExtraInstructionInput')?.value||'');
     localStorage.setItem('matching_ai_only_empty',document.getElementById('aiOnlyFillEmptyCheck')?.checked?'1':'0');
@@ -2316,22 +2429,18 @@
     localStorage.setItem('matching_ai_choice_cnt',document.getElementById('aiTargetChoiceCountSelect')?.value||'same_as_q1');
   }
   function loadAiSettingsLocal(){
-    const tab=localStorage.getItem('matching_ai_active_tab')||'bridge';
-    switchAiModalTab(tab);
-    const provider=localStorage.getItem('matching_ai_provider')||'openrouter';
-    const pSel=document.getElementById('aiApiProviderSelect');
+    switchAiModalTab(localStorage.getItem('matching_ai_active_tab')||'bridge');
+    const provider=localStorage.getItem('matching_ai_provider')||'openrouter',pSel=document.getElementById('aiApiProviderSelect');
     if(pSel)pSel.value=AI_PROVIDERS[provider]?provider:'openrouter';
     handleAiProviderChange(pSel?pSel.value:'openrouter');
     const extra=localStorage.getItem('matching_ai_extra_instr')||'';
-    document.getElementById('aiExtraInstructionInput').value=extra;
-    document.getElementById('aiBridgeExtraInstr').value=extra;
+    document.getElementById('aiExtraInstructionInput').value=extra;document.getElementById('aiBridgeExtraInstr').value=extra;
     document.getElementById('aiOnlyFillEmptyCheck').checked=localStorage.getItem('matching_ai_only_empty')!=='0';
     document.getElementById('aiAutoJudgeCorrectCheck').checked=localStorage.getItem('matching_ai_auto_judge')!=='0';
     document.getElementById('aiBrainstormChoicesCheck').checked=localStorage.getItem('matching_ai_brainstorm')!=='0';
     document.getElementById('aiInheritTimingCheck').checked=localStorage.getItem('matching_ai_inherit_timing')!=='0';
     document.getElementById('aiTargetChoiceCountSelect').value=localStorage.getItem('matching_ai_choice_cnt')||'same_as_q1';
   }
-
   function buildQ1RefSummary(q1){
     const chTxt=(q1.choices||[]).map((c,i)=>`${i+1}.${c.isCorrect?'✅':'❌'}${c.connective?`[${c.connective}]`:''}${c.text||'(空白)'}`).join(' / ');
     const fbMode=q1.prompt?.feedbackPlayMode==='auto'?'▶️自動接續':'🖱️點圖才播';
@@ -2340,21 +2449,15 @@
   function buildCleanQ1TemplateJson(q1){
     return{
       prompt:{text:q1.prompt?.text||'',connective:q1.prompt?.connective||'',question:q1.prompt?.question||'',feedbackText:q1.prompt?.feedbackText||''},
-      connectiveQuestion:q1.connectiveQuestion||'',
-      matchFeedbackText:q1.matchFeedbackText||'',
-      wrongFeedbackText:q1.wrongFeedbackText||'',
-      feedbackText:q1.feedbackText||'',
+      connectiveQuestion:q1.connectiveQuestion||'',matchFeedbackText:q1.matchFeedbackText||'',wrongFeedbackText:q1.wrongFeedbackText||'',feedbackText:q1.feedbackText||'',
       choices:(q1.choices||[]).map(c=>({text:c.text||'',connective:c.connective||'',isCorrect:!!c.isCorrect,feedbackText:c.feedbackText||''}))
     };
   }
-
   function openAiAssistModal(){
     if(editingQuestions.length===0)return alert('請先建立至少 1 題作為範本！');
     loadAiSettingsLocal();
-    const keyInp=document.getElementById('aiGeminiKeyInput');
-    if(keyInp)keyInp.style.webkitTextSecurity='disc';
-    const visBtn=document.getElementById('btnToggleAiKeyVis');
-    if(visBtn)visBtn.innerText='👁️ 顯示';
+    const keyInp=document.getElementById('aiGeminiKeyInput');if(keyInp)keyInp.style.webkitTextSecurity='disc';
+    const visBtn=document.getElementById('btnToggleAiKeyVis');if(visBtn)visBtn.innerText='👁️ 顯示';
     document.getElementById('aiRefPreviewBox').innerHTML=buildQ1RefSummary(editingQuestions[0]);
     document.getElementById('aiProgressBox').style.display='none';
     document.getElementById('aiBridgeCopyStatus').style.display='none';
@@ -2363,13 +2466,10 @@
   }
   function closeAiAssistModal(){aiBatchAbortFlag=true;document.getElementById('aiAssistModal').style.display='none';}
 
-  // ===== 分頁 1：免 Key 網頁版 AI 橋接（複製範本指令 ＋ 貼回 JSON 套用） =====
   async function copyWebAiBridgePrompt(){
     const q1=editingQuestions[0];if(!q1)return alert('請先設定第 1 題！');
-    const mode=document.getElementById('aiBridgeModeSelect').value;
-    const extra=(document.getElementById('aiBridgeExtraInstr').value||'').trim();
+    const mode=document.getElementById('aiBridgeModeSelect').value,extra=(document.getElementById('aiBridgeExtraInstr').value||'').trim();
     const refJson=JSON.stringify(buildCleanQ1TemplateJson(q1),null,2);
-
     let targetDesc='';
     if(mode==='fill_existing'&&editingQuestions.length>1){
       const existingHints=editingQuestions.slice(1).map((q,i)=>{
@@ -2380,81 +2480,27 @@
     }else{
       targetDesc=`我接下來會附上「工作紙藍圖圖片」或「純文字題目資料」。請仿照上方第 1 題的欄位結構與口吻，將藍圖／文字中的所有其餘題目（如果圖中已包含第 1 題，可只輸出第 2 題起；若為全新題庫請全部輸出）拆解並轉換成 JSON！`;
     }
-
-    const promptText=`你是一位專業的香港言語治療與認知語言訓練教材設計師。
-請嚴格模仿以下【第 1 題黃金範本 JSON】的語言風格（例如香港粵語口語／書面語用詞、語氣助詞、句式長度、連接詞邏輯、哪些欄位留空 ""、哪些欄位寫引導問題）：
-
-【第 1 題黃金範本 JSON】
-${refJson}
-
-【欄位對照說明（對應 1～6 播報流程）】
-- prompt.text：情境卡標題（注意：如果範本第 1 題的 prompt.text 是留空 ""，目標題也請維持 "" 或極簡短名稱）
-- prompt.connective：情境連接詞（如 因為 / 如果 / 雖然 / 但係，若範本留空則留空）
-- prompt.question：「1. 引入提問」（開始題目時讀給學生聽的主問題／情境指令）
-- prompt.feedbackText：「2. 情境圖提示」（情境圖的故事補充或觀察提示，可設定為自動接續播或點圖播；若範本留空則留空）
-- connectiveQuestion：「3. 問題提示」（答對後可先問的連接詞引導問題，若範本留空則留空）
-- matchFeedbackText：「4. 配對回饋」（選對卡片後的引導思考或完整句，若範本留空則留空）
-- wrongFeedbackText：「5. 答錯回饋」（選錯時的提示語，若範本留空則留空）
-- feedbackText：「6. 過關回饋」（全部找對後的完整原因／結論總結）
-- choices：選項陣列，每個選項含 text、connective、isCorrect (true/false)、feedbackText（選到該選項的個別回饋，若範本留空則留空）
-
-【任務要求】
-${targetDesc}
-${extra?`【額外指令】${extra}\n`:''}
-【嚴格輸出格式】
-請「只輸出」一個合法的 JSON 物件，不要加任何解釋文字，格式如下：
-{
-  "questions": [
-    {
-      "prompt": { "text": "", "connective": "", "question": "", "feedbackText": "" },
-      "connectiveQuestion": "",
-      "matchFeedbackText": "",
-      "wrongFeedbackText": "",
-      "feedbackText": "",
-      "choices": [
-        { "text": "...", "connective": "...", "isCorrect": true, "feedbackText": "" }
-      ]
-    }
-  ]
-}`;
-
-    try{
-      await navigator.clipboard.writeText(promptText);
-    }catch(e){
-      const ta=document.createElement('textarea');ta.value=promptText;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
-    }
+    const promptText=`你是一位專業的香港言語治療與認知語言訓練教材設計師。\n請嚴格模仿以下【第 1 題黃金範本 JSON】的語言風格（例如香港粵語口語／書面語用詞、語氣助詞、句式長度、連接詞邏輯、哪些欄位留空 ""、哪些欄位寫引導問題）：\n\n【第 1 題黃金範本 JSON】\n${refJson}\n\n【欄位對照說明（對應 1～6 播報流程）】\n- prompt.text：情境卡標題\n- prompt.connective：情境連接詞\n- prompt.question：「1. 引入提問」\n- prompt.feedbackText：「2. 情境圖提示」\n- connectiveQuestion：「3. 問題提示」\n- matchFeedbackText：「4. 配對回饋」\n- wrongFeedbackText：「5. 答錯回饋」\n- feedbackText：「6. 過關回饋」\n- choices：選項陣列，每個選項含 text、connective、isCorrect (true/false)、feedbackText\n\n【任務要求】\n${targetDesc}\n${extra?`【額外指令】${extra}\n`:''}\n【嚴格輸出格式】\n請「只輸出」一個合法的 JSON 物件，不要加任何解釋文字：\n{\n  "questions": [\n    {\n      "prompt": { "text": "", "connective": "", "question": "", "feedbackText": "" },\n      "connectiveQuestion": "",\n      "matchFeedbackText": "",\n      "wrongFeedbackText": "",\n      "feedbackText": "",\n      "choices": [\n        { "text": "...", "connective": "...", "isCorrect": true, "feedbackText": "" }\n      ]\n    }\n  ]\n}`;
+    try{await navigator.clipboard.writeText(promptText);}catch(e){const ta=document.createElement('textarea');ta.value=promptText;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
     const st=document.getElementById('aiBridgeCopyStatus');
     st.innerText='✅ 已複製轉換指令！請切換到 ChatGPT / Gemini 網頁版按貼上（並附上你的藍圖圖片或題目文字），再將回覆的 JSON 貼回下方步驟 3。';
     st.style.display='block';
   }
-
   function extractJsonPayloadFromText(raw){
     let s=String(raw||'').trim();
-    const fence=s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    if(fence)s=fence[1].trim();
+    const fence=s.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence)s=fence[1].trim();
     const objStart=s.indexOf('{'),arrStart=s.indexOf('[');
-    if(arrStart>=0&&(objStart<0||arrStart<objStart)){
-      const arrEnd=s.lastIndexOf(']');
-      if(arrEnd>arrStart)s=s.slice(arrStart,arrEnd+1);
-    }else if(objStart>=0){
-      const objEnd=s.lastIndexOf('}');
-      if(objEnd>objStart)s=s.slice(objStart,objEnd+1);
-    }
+    if(arrStart>=0&&(objStart<0||arrStart<objStart)){const arrEnd=s.lastIndexOf(']');if(arrEnd>arrStart)s=s.slice(arrStart,arrEnd+1);}
+    else if(objStart>=0){const objEnd=s.lastIndexOf('}');if(objEnd>objStart)s=s.slice(objStart,objEnd+1);}
     const parsed=JSON.parse(s);
     if(Array.isArray(parsed))return parsed;
     if(parsed&&Array.isArray(parsed.questions))return parsed.questions;
     if(parsed&&parsed.prompt)return[parsed];
     throw new Error('找不到有效的 questions 陣列');
   }
-
   function applyAiDataToQuestionNode(targetQ,aiData,opts){
     const {onlyFillEmpty,autoJudgeCorrect,brainstormChoices,inheritTiming,q1Ref}=opts;
-    const setStr=(curr,nextVal)=>{
-      if(nextVal===undefined||nextVal===null)return curr;
-      const nv=String(nextVal);
-      if(onlyFillEmpty&&String(curr||'').trim()!=='')return curr;
-      return nv;
-    };
+    const setStr=(curr,nextVal)=>{if(nextVal===undefined||nextVal===null)return curr;const nv=String(nextVal);if(onlyFillEmpty&&String(curr||'').trim()!=='')return curr;return nv;};
     const ap=aiData.prompt||{};
     targetQ.prompt.text=setStr(targetQ.prompt.text,ap.text);
     targetQ.prompt.connective=setStr(targetQ.prompt.connective,ap.connective);
@@ -2464,104 +2510,44 @@ ${extra?`【額外指令】${extra}\n`:''}
     targetQ.matchFeedbackText=setStr(targetQ.matchFeedbackText,aiData.matchFeedbackText);
     targetQ.wrongFeedbackText=setStr(targetQ.wrongFeedbackText,aiData.wrongFeedbackText);
     targetQ.feedbackText=setStr(targetQ.feedbackText,aiData.feedbackText);
-
     if(inheritTiming&&q1Ref){
-      targetQ.prompt.speakQuestion=q1Ref.prompt.speakQuestion!==false;
-      targetQ.prompt.speakFeedback=q1Ref.prompt.speakFeedback!==false;
-      targetQ.prompt.feedbackPlayMode=q1Ref.prompt.feedbackPlayMode==='auto'?'auto':'click';
-      targetQ.delayPromptFeedback=clampDelaySec(q1Ref.delayPromptFeedback);
-      targetQ.speakConnectiveQuestion=q1Ref.speakConnectiveQuestion!==false;
-      targetQ.speakMatchSentence=q1Ref.speakMatchSentence!==false;
-      targetQ.speakWrongFeedback=q1Ref.speakWrongFeedback!==false;
-      targetQ.speakFeedbackText=q1Ref.speakFeedbackText!==false;
+      targetQ.prompt.speakQuestion=q1Ref.prompt.speakQuestion!==false;targetQ.prompt.speakFeedback=q1Ref.prompt.speakFeedback!==false;
+      targetQ.prompt.feedbackPlayMode=q1Ref.prompt.feedbackPlayMode==='auto'?'auto':'click';targetQ.delayPromptFeedback=clampDelaySec(q1Ref.delayPromptFeedback);
+      targetQ.speakConnectiveQuestion=q1Ref.speakConnectiveQuestion!==false;targetQ.speakMatchSentence=q1Ref.speakMatchSentence!==false;
+      targetQ.speakWrongFeedback=q1Ref.speakWrongFeedback!==false;targetQ.speakFeedbackText=q1Ref.speakFeedbackText!==false;
       targetQ.repeatMatchAfterPass=!!q1Ref.repeatMatchAfterPass;
-      targetQ.delayConnQ=clampDelaySec(q1Ref.delayConnQ);
-      targetQ.delayMatchSentence=clampDelaySec(q1Ref.delayMatchSentence);
-      targetQ.delayWrongFeedback=clampDelaySec(q1Ref.delayWrongFeedback);
-      targetQ.delayFeedbackText=clampDelaySec(q1Ref.delayFeedbackText);
+      targetQ.delayConnQ=clampDelaySec(q1Ref.delayConnQ);targetQ.delayMatchSentence=clampDelaySec(q1Ref.delayMatchSentence);
+      targetQ.delayWrongFeedback=clampDelaySec(q1Ref.delayWrongFeedback);targetQ.delayFeedbackText=clampDelaySec(q1Ref.delayFeedbackText);
     }
-
-    const aiChoices=Array.isArray(aiData.choices)?aiData.choices:[];
-    const hasAnyRealChoice=(targetQ.choices||[]).some(c=>c.img||c.text.trim());
+    const aiChoices=Array.isArray(aiData.choices)?aiData.choices:[],hasAnyRealChoice=(targetQ.choices||[]).some(c=>c.img||c.text.trim());
     if((!hasAnyRealChoice&&brainstormChoices)||targetQ.choices.length===0){
-      if(aiChoices.length>0){
-        targetQ.choices=aiChoices.map(ac=>({
-          id:uid('c'),text:String(ac.text||''),connective:String(ac.connective||''),
-          isCorrect:!!ac.isCorrect,hidden:false,includeInVocab:true,img:'',
-          feedbackText:String(ac.feedbackText||''),speakFeedback:true,followUpSkipMode:'inherit',followUp:null
-        }));
-      }
+      if(aiChoices.length>0)targetQ.choices=aiChoices.map(ac=>({id:uid('c'),text:String(ac.text||''),connective:String(ac.connective||''),isCorrect:!!ac.isCorrect,hidden:false,includeInVocab:true,img:'',feedbackText:String(ac.feedbackText||''),speakFeedback:true,followUpSkipMode:'inherit',followUp:null}));
     }else{
-      (targetQ.choices||[]).forEach((c,idx)=>{
-        const ac=aiChoices[idx];if(!ac)return;
-        c.text=setStr(c.text,ac.text);
-        c.connective=setStr(c.connective,ac.connective);
-        c.feedbackText=setStr(c.feedbackText,ac.feedbackText);
-        if(autoJudgeCorrect&&typeof ac.isCorrect==='boolean')c.isCorrect=ac.isCorrect;
-      });
+      (targetQ.choices||[]).forEach((c,idx)=>{const ac=aiChoices[idx];if(!ac)return;c.text=setStr(c.text,ac.text);c.connective=setStr(c.connective,ac.connective);c.feedbackText=setStr(c.feedbackText,ac.feedbackText);if(autoJudgeCorrect&&typeof ac.isCorrect==='boolean')c.isCorrect=ac.isCorrect;});
     }
   }
-
   function applyImportedQuestionListAfterQ1(items,mode,opts){
-    aiUndoSnapshot=JSON.stringify(editingQuestions);
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
     document.getElementById('btnAiUndo').style.display='inline-flex';
-    const q1Ref=editingQuestions[0];
-    let updated=0,added=0;
+    const q1Ref=editingQuestions[0];let updated=0,added=0;
     if(mode==='merge_after_q1'){
-      items.forEach((aiItem,idx)=>{
-        const targetIdx=idx+1;
-        if(targetIdx<editingQuestions.length){
-          applyAiDataToQuestionNode(editingQuestions[targetIdx],aiItem,opts);
-          updated++;
-        }else{
-          const nq=createEmptyQuestion(0,false);
-          applyAiDataToQuestionNode(nq,aiItem,{...opts,onlyFillEmpty:false,autoJudgeCorrect:true,brainstormChoices:true,q1Ref});
-          editingQuestions.push(nq);
-          added++;
-        }
-      });
+      items.forEach((aiItem,idx)=>{const targetIdx=idx+1;if(targetIdx<editingQuestions.length){applyAiDataToQuestionNode(editingQuestions[targetIdx],aiItem,opts);updated++;}else{const nq=createEmptyQuestion(0,false);applyAiDataToQuestionNode(nq,aiItem,{...opts,onlyFillEmpty:false,autoJudgeCorrect:true,brainstormChoices:true,q1Ref});editingQuestions.push(nq);added++;}});
     }else{
-      items.forEach(aiItem=>{
-        const nq=createEmptyQuestion(0,false);
-        applyAiDataToQuestionNode(nq,aiItem,{...opts,onlyFillEmpty:false,autoJudgeCorrect:true,brainstormChoices:true,q1Ref});
-        editingQuestions.push(nq);
-        added++;
-      });
+      items.forEach(aiItem=>{const nq=createEmptyQuestion(0,false);applyAiDataToQuestionNode(nq,aiItem,{...opts,onlyFillEmpty:false,autoJudgeCorrect:true,brainstormChoices:true,q1Ref});editingQuestions.push(nq);added++;});
     }
-    editingPathStack=[];renderEditorBreadcrumbBar();renderQuestionsEditList();
-    return{updated,added};
+    editingPathStack=[];renderEditorBreadcrumbBar();renderQuestionsEditList();return{updated,added};
   }
-
   function applyWebAiBridgeJson(mode){
-    const raw=document.getElementById('aiBridgeJsonInput').value;
-    const st=document.getElementById('aiBridgeApplyStatus');
+    const raw=document.getElementById('aiBridgeJsonInput').value,st=document.getElementById('aiBridgeApplyStatus');
     if(!raw.trim()){st.innerText='⚠️ 請先貼上網頁版 AI 回覆的 JSON！';st.style.color='#B45309';st.style.display='block';return;}
     try{
-      const items=extractJsonPayloadFromText(raw);
-      if(items.length===0)throw new Error('JSON 內沒有題目資料');
-      const res=applyImportedQuestionListAfterQ1(items,mode,{
-        onlyFillEmpty:!!document.getElementById('aiBridgeOnlyEmptyCheck').checked,
-        autoJudgeCorrect:true,
-        brainstormChoices:true,
-        inheritTiming:!!document.getElementById('aiBridgeInheritTimingCheck').checked,
-        q1Ref:editingQuestions[0]
-      });
+      const items=extractJsonPayloadFromText(raw);if(items.length===0)throw new Error('JSON 內沒有題目資料');
+      const res=applyImportedQuestionListAfterQ1(items,mode,{onlyFillEmpty:!!document.getElementById('aiBridgeOnlyEmptyCheck').checked,autoJudgeCorrect:true,brainstormChoices:true,inheritTiming:!!document.getElementById('aiBridgeInheritTimingCheck').checked,q1Ref:editingQuestions[0]});
       st.innerText=`✅ 成功自動填入！已更新 ${res.updated} 題、新增 ${res.added} 題（可隨時點上方「↩️ 復原 AI 修改」還原）。`;
-      st.style.color='#059669';st.style.display='block';
-      document.getElementById('aiBridgeJsonInput').value='';
-    }catch(err){
-      st.innerText=`❌ 解析失敗：${err.message}（請確認貼上的是完整的 JSON）`;
-      st.style.color='#DC2626';st.style.display='block';
-    }
+      st.style.color='#059669';st.style.display='block';document.getElementById('aiBridgeJsonInput').value='';
+    }catch(err){st.innerText=`❌ 解析失敗：${err.message}（請確認貼上的是完整的 JSON）`;st.style.color='#DC2626';st.style.display='block';}
   }
-
-  // ===== 分頁 2：API 直連（OpenRouter / OpenAI / Gemini） =====
-  async function shrinkImageForAi(src,maxSide=640){
-    if(!src)return'';
-    if(src.startsWith('data:image/'))return await compressImageDataUrl(src,maxSide,0.78);
-    return src;
-  }
-
+  async function shrinkImageForAi(src,maxSide=640){if(!src)return'';if(src.startsWith('data:image/'))return await compressImageDataUrl(src,maxSide,0.78);return src;}
   async function fetchAvailableAiModels(){
     const provider=getActiveAiProviderKey(),key=(document.getElementById('aiGeminiKeyInput').value||'').trim(),st=document.getElementById('aiModelListStatus');
     if(!key)return alert('請先貼上 API Key！');
@@ -2569,217 +2555,114 @@ ${extra?`【額外指令】${extra}\n`:''}
     try{
       let models=[];
       if(provider==='gemini'){
-        const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models',{headers:{'x-goog-api-key':key}});
-        const data=await res.json();
+        const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models',{headers:{'x-goog-api-key':key}});const data=await res.json();
         if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
         models=(data.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/gemini/i.test(n)&&!/embedding|imagen|veo|tts/i.test(n));
       }else if(provider==='openrouter'){
-        const res=await fetch('https://openrouter.ai/api/v1/models',{headers:{'Authorization':`Bearer ${key}`}});
-        const data=await res.json();
+        const res=await fetch('https://openrouter.ai/api/v1/models',{headers:{'Authorization':`Bearer ${key}`}});const data=await res.json();
         if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
         models=(data.data||[]).filter(m=>(m.architecture?.modality||'').includes('image')||/vision|vl|gemini|gpt-4o|gpt-4\.1|claude-3|claude-sonnet/i.test(m.id)).slice(0,40).map(m=>m.id);
       }else{
-        const res=await fetch('https://api.openai.com/v1/models',{headers:{'Authorization':`Bearer ${key}`}});
-        const data=await res.json();
+        const res=await fetch('https://api.openai.com/v1/models',{headers:{'Authorization':`Bearer ${key}`}});const data=await res.json();
         if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
         models=(data.data||[]).map(m=>m.id).filter(id=>/^(gpt-4o|gpt-4\.1|gpt-5|o1|o3|o4)/i.test(id)).sort();
       }
       if(models.length===0)throw new Error('找不到支援視覺的模型');
       const sel=document.getElementById('aiModelSelect');
       sel.innerHTML=models.map(id=>`<option value="${escapeAttr(id)}">${escapeHtml(id)}</option>`).join('')+'<option value="__custom__">(自訂模型名稱...)</option>';
-      saveAiSettingsLocal();
-      st.style.color='#059669';st.innerText=`✅ 已偵測到 ${models.length} 個可用模型！`;
-    }catch(err){
-      st.style.color='#DC2626';st.innerText=`❌ 偵測失敗：${err.message}`;
-    }
+      saveAiSettingsLocal();st.style.color='#059669';st.innerText=`✅ 已偵測到 ${models.length} 個可用模型！`;
+    }catch(err){st.style.color='#DC2626';st.innerText=`❌ 偵測失敗：${err.message}`;}
   }
-
   async function callVisionAiJson(promptText,imageList=[]){
     const provider=getActiveAiProviderKey(),key=(document.getElementById('aiGeminiKeyInput').value||'').trim(),model=getSelectedAiModel();
     if(!key)throw new Error(`請先在「AI 參照第1題填題」視窗輸入 ${AI_PROVIDERS[provider]?.label||provider} API Key！`);
     const preparedImgs=[];
-    for(const item of imageList){
-      if(!item||!item.src)continue;
-      preparedImgs.push({label:item.label||'',url:await shrinkImageForAi(item.src,item.maxSide||512)});
-    }
+    for(const item of imageList){if(!item||!item.src)continue;preparedImgs.push({label:item.label||'',url:await shrinkImageForAi(item.src,item.maxSide||512)});}
     if(provider==='gemini'){
       const parts=[{text:promptText}];
-      preparedImgs.forEach(im=>{
-        if(im.label)parts.push({text:im.label});
-        const m=im.url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
-        if(m)parts.push({inline_data:{mime_type:m[1],data:m[2]}});
-      });
-      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','x-goog-api-key':key},
-        body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.3,responseMimeType:'application/json'}})
-      });
-      const data=await res.json();
-      if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
+      preparedImgs.forEach(im=>{if(im.label)parts.push({text:im.label});const m=im.url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);if(m)parts.push({inline_data:{mime_type:m[1],data:m[2]}});});
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.3,responseMimeType:'application/json'}})});
+      const data=await res.json();if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
       return data.candidates?.[0]?.content?.parts?.[0]?.text||'';
     }else{
       const url=provider==='openrouter'?'https://openrouter.ai/api/v1/chat/completions':'https://api.openai.com/v1/chat/completions';
       const content=[{type:'text',text:promptText}];
-      preparedImgs.forEach(im=>{
-        if(im.label)content.push({type:'text',text:im.label});
-        content.push({type:'image_url',image_url:{url:im.url}});
-      });
+      preparedImgs.forEach(im=>{if(im.label)content.push({type:'text',text:im.label});content.push({type:'image_url',image_url:{url:im.url}});});
       const headers={'Content-Type':'application/json','Authorization':`Bearer ${key}`};
       if(provider==='openrouter'){headers['HTTP-Referer']=location.href;headers['X-Title']='Matching Practice App';}
-      const res=await fetch(url,{
-        method:'POST',headers,
-        body:JSON.stringify({model,temperature:0.3,messages:[{role:'user',content}]})
-      });
-      const data=await res.json();
-      if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
+      const res=await fetch(url,{method:'POST',headers,body:JSON.stringify({model,temperature:0.3,messages:[{role:'user',content}]})});
+      const data=await res.json();if(!res.ok)throw new Error(data.error?.message||`HTTP ${res.status}`);
       return data.choices?.[0]?.message?.content||'';
     }
   }
-
   function buildSingleNodeVisionPrompt(q1Ref,targetQ,opts){
-    const {brainstormChoices,targetChoiceCount,extraInstr,parentStory}=opts;
-    const refJson=JSON.stringify(buildCleanQ1TemplateJson(q1Ref),null,2);
+    const {brainstormChoices,targetChoiceCount,extraInstr,parentStory}=opts,refJson=JSON.stringify(buildCleanQ1TemplateJson(q1Ref),null,2);
     const hasImgs=(targetQ.choices||[]).some(c=>!!c.img);
     const existingChoicesDesc=(targetQ.choices||[]).map((c,i)=>`選項${i+1}: 已有文字="${c.text}", 已有連接詞="${c.connective}", isCorrect=${c.isCorrect}, 有圖=${!!c.img}`).join('\n');
-    return`你是一位香港言語治療師的教材設計助手。請看圖片並嚴格模仿【第 1 題範本】的語言風格（如粵語口語、語氣助詞、句式長度、連接詞規則、以及哪些欄位留空 ""）：
-
-【第 1 題範本 JSON】
-${refJson}
-${parentStory?`\n【上層故事脈絡（本題是承接此劇情的層遞延伸頁）】\n${parentStory}\n`:''}
-【欄位對照（1～6 步）】
-- prompt.question：「1. 引入提問」
-- prompt.feedbackText：「2. 情境圖提示」
-- connectiveQuestion：「3. 問題提示」
-- matchFeedbackText：「4. 配對回饋」
-- wrongFeedbackText：「5. 答錯回饋」
-- feedbackText：「6. 過關回饋」
-
-【目標題目現有狀態】
-情境已有文字="${targetQ.prompt.text}", 已有連接詞="${targetQ.prompt.connective}", 有圖=${!!targetQ.prompt.img}
-${existingChoicesDesc||'(目前尚無選項)'}
-${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
-【任務規則】
-1. 若範本第 1 題某個選填欄位留空 ""（例如 prompt.text、prompt.feedbackText、connectiveQuestion、matchFeedbackText、wrongFeedbackText），目標題請盡量比照留空（除非圖片需要特別說明）。
-2. ${hasImgs?'選項已有圖片，請看每個選項的圖片內容填入對應 text、connective、isCorrect、feedbackText，選項數量請與目標題現有數量一致！':(brainstormChoices?`選項尚未放圖，請直接發想 ${targetChoiceCount} 個合理的純文字選項（含正確與干擾）！`:'請依現有選項數量填寫。')}
-3. 請「只輸出」一個合法 JSON 物件：
-{
-  "prompt": { "text": "", "connective": "", "question": "", "feedbackText": "" },
-  "connectiveQuestion": "",
-  "matchFeedbackText": "",
-  "wrongFeedbackText": "",
-  "feedbackText": "",
-  "choices": [ { "text": "", "connective": "", "isCorrect": true, "feedbackText": "" } ]
-}`;
+    return`你是一位香港言語治療師的教材設計助手。請看圖片並嚴格模仿【第 1 題範本】的語言風格：\n\n【第 1 題範本 JSON】\n${refJson}\n${parentStory?`\n【上層故事脈絡】\n${parentStory}\n`:''}\n【目標題目現有狀態】\n情境已有文字="${targetQ.prompt.text}", 已有連接詞="${targetQ.prompt.connective}", 有圖=${!!targetQ.prompt.img}\n${existingChoicesDesc||'(目前尚無選項)'}\n${extraInstr?`【額外教學要求】${extraInstr}\n`:''}\n【任務規則】\n1. 若範本第 1 題某個選填欄位留空 ""，目標題請比照留空。\n2. ${hasImgs?'選項已有圖片，請看每個選項的圖片內容填入對應 text、connective、isCorrect、feedbackText，選項數量請與目標題現有數量一致！':(brainstormChoices?`選項尚未放圖，請發想 ${targetChoiceCount} 個純文字選項（含正確與干擾）！`:'請依現有選項數量填寫。')}\n3. 請「只輸出」一個合法 JSON 物件：{"prompt":{"text":"","connective":"","question":"","feedbackText":""},"connectiveQuestion":"","matchFeedbackText":"","wrongFeedbackText":"","feedbackText":"","choices":[{"text":"","connective":"","isCorrect":true,"feedbackText":""}]}`;
   }
-
   async function processSingleNodeWithAi(targetQ,q1Ref,opts){
     const imgs=[];
     if(q1Ref.prompt?.img)imgs.push({label:'[範本第1題-情境圖]',src:q1Ref.prompt.img});
     if(targetQ.prompt?.img)imgs.push({label:'[目標題-情境圖]',src:targetQ.prompt.img});
     (targetQ.choices||[]).forEach((c,idx)=>{if(c.img)imgs.push({label:`[目標題-選項${idx+1}圖片]`,src:c.img});});
-    const prompt=buildSingleNodeVisionPrompt(q1Ref,targetQ,opts);
-    const raw=await callVisionAiJson(prompt,imgs);
-    const items=extractJsonPayloadFromText(raw);
-    if(!items[0])throw new Error('AI 未回傳有效題目 JSON');
+    const raw=await callVisionAiJson(buildSingleNodeVisionPrompt(q1Ref,targetQ,opts),imgs);
+    const items=extractJsonPayloadFromText(raw);if(!items[0])throw new Error('AI 未回傳有效題目 JSON');
     applyAiDataToQuestionNode(targetQ,items[0],{...opts,q1Ref});
   }
-
   async function runAiBatchFillFromQ1(){
     if(editingQuestions.length<2)return alert('目前只有 1 題！請先新增第 2 題以上（或放好第 2～N 題圖片），再執行參照填題。');
     saveAiSettingsLocal();
-    const q1Ref=editingQuestions[0];
-    const onlyFillEmpty=document.getElementById('aiOnlyFillEmptyCheck').checked;
-    const autoJudgeCorrect=document.getElementById('aiAutoJudgeCorrectCheck').checked;
-    const brainstormChoices=document.getElementById('aiBrainstormChoicesCheck').checked;
-    const inheritTiming=document.getElementById('aiInheritTimingCheck').checked;
-    const cntSel=document.getElementById('aiTargetChoiceCountSelect').value;
-    const targetChoiceCount=cntSel==='same_as_q1'?Math.max(2,(q1Ref.choices||[]).length):parseInt(cntSel)||2;
-    const extraInstr=(document.getElementById('aiExtraInstructionInput').value||'').trim();
-
-    aiUndoSnapshot=JSON.stringify(editingQuestions);
-    document.getElementById('btnAiUndo').style.display='inline-flex';
-    aiBatchAbortFlag=false;
-
+    const q1Ref=editingQuestions[0],onlyFillEmpty=document.getElementById('aiOnlyFillEmptyCheck').checked,autoJudgeCorrect=document.getElementById('aiAutoJudgeCorrectCheck').checked,brainstormChoices=document.getElementById('aiBrainstormChoicesCheck').checked,inheritTiming=document.getElementById('aiInheritTimingCheck').checked;
+    const cntSel=document.getElementById('aiTargetChoiceCountSelect').value,targetChoiceCount=cntSel==='same_as_q1'?Math.max(2,(q1Ref.choices||[]).length):parseInt(cntSel)||2,extraInstr=(document.getElementById('aiExtraInstructionInput').value||'').trim();
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
+    document.getElementById('btnAiUndo').style.display='inline-flex';aiBatchAbortFlag=false;
     const pBox=document.getElementById('aiProgressBox'),pTxt=document.getElementById('aiProgressText'),pFill=document.getElementById('aiProgressBarFill');
-    pBox.style.display='block';
-    const total=editingQuestions.length-1;
-    let done=0;
+    pBox.style.display='block';const total=editingQuestions.length-1;let done=0;
     try{
       for(let i=1;i<editingQuestions.length;i++){
         if(aiBatchAbortFlag)break;
-        pTxt.innerText=`🤖 正在看圖並生成第 ${i+1} / ${editingQuestions.length} 題...`;
-        pFill.style.width=`${Math.round((done/total)*100)}%`;
+        pTxt.innerText=`🤖 正在看圖並生成第 ${i+1} / ${editingQuestions.length} 題...`;pFill.style.width=`${Math.round((done/total)*100)}%`;
         await processSingleNodeWithAi(editingQuestions[i],q1Ref,{onlyFillEmpty,autoJudgeCorrect,brainstormChoices,targetChoiceCount,inheritTiming,extraInstr});
-        done++;
-        pFill.style.width=`${Math.round((done/total)*100)}%`;
-        renderQuestionsEditList();
+        done++;pFill.style.width=`${Math.round((done/total)*100)}%`;renderQuestionsEditList();
       }
       pTxt.innerText=aiBatchAbortFlag?`⏹️ 已停止（已完成 ${done} 題）`:`✅ 全部完成！已參照第 1 題填寫 ${done} 題`;
-    }catch(err){
-      pTxt.innerText=`❌ 已完成 ${done} 題，於下一題發生錯誤：${err.message}`;
-    }
+    }catch(err){pTxt.innerText=`❌ 已完成 ${done} 題，於下一題發生錯誤：${err.message}`;}
   }
-
   function stopAiBatchRun(){aiBatchAbortFlag=true;}
-
   async function runAiFillSingleQuestion(qIdx){
-    const ctx=getEditingContext(),targetQ=ctx.list[qIdx],q1Ref=editingQuestions[0];
-    if(!targetQ||!q1Ref)return;
+    const ctx=getEditingContext(),targetQ=ctx.list[qIdx],q1Ref=editingQuestions[0];if(!targetQ||!q1Ref)return;
     if(!ctx.isFollowUp&&qIdx===0)return alert('第 1 題是範本題，請從第 2 題（或層遞延伸頁）使用 AI 填寫！');
-    loadAiSettingsLocal();
-    const provider=getActiveAiProviderKey(),cfg=AI_PROVIDERS[provider]||AI_PROVIDERS.openrouter;
-    const key=(localStorage.getItem(cfg.keyStorage)||'').trim();
+    loadAiSettingsLocal();const provider=getActiveAiProviderKey(),cfg=AI_PROVIDERS[provider]||AI_PROVIDERS.openrouter,key=(localStorage.getItem(cfg.keyStorage)||'').trim();
     if(!key){openAiAssistModal();switchAiModalTab('api');return alert(`請先設定 ${cfg.label} API Key（或改用「🌐 免 Key 網頁版 AI 橋接」分頁）！`);}
-    aiUndoSnapshot=JSON.stringify(editingQuestions);
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
     document.getElementById('btnAiUndo').style.display='inline-flex';
     const parentStory=ctx.isFollowUp?`${ctx.parentNode?.prompt?.connective||''} ${ctx.parentNode?.prompt?.text||''} ➔ 選了「${ctx.parentChoice?.connective||''} ${ctx.parentChoice?.text||''}」`.trim():'';
     try{
-      await processSingleNodeWithAi(targetQ,q1Ref,{
-        onlyFillEmpty:localStorage.getItem('matching_ai_only_empty')!=='0',
-        autoJudgeCorrect:localStorage.getItem('matching_ai_auto_judge')!=='0',
-        brainstormChoices:localStorage.getItem('matching_ai_brainstorm')!=='0',
-        targetChoiceCount:Math.max(2,(q1Ref.choices||[]).length),
-        inheritTiming:localStorage.getItem('matching_ai_inherit_timing')!=='0',
-        extraInstr:localStorage.getItem('matching_ai_extra_instr')||'',
-        parentStory
-      });
+      await processSingleNodeWithAi(targetQ,q1Ref,{onlyFillEmpty:localStorage.getItem('matching_ai_only_empty')!=='0',autoJudgeCorrect:localStorage.getItem('matching_ai_auto_judge')!=='0',brainstormChoices:localStorage.getItem('matching_ai_brainstorm')!=='0',targetChoiceCount:Math.max(2,(q1Ref.choices||[]).length),inheritTiming:localStorage.getItem('matching_ai_inherit_timing')!=='0',extraInstr:localStorage.getItem('matching_ai_extra_instr')||'',parentStory});
       renderQuestionsEditList();
-    }catch(err){
-      alert('AI 生成失敗：'+err.message);
-    }
+    }catch(err){alert('AI 生成失敗：'+err.message);}
   }
-
   async function handleDirectBlueprintSplit(event){
-    const file=event.target.files?.[0];event.target.value='';
-    if(!file)return;
-    saveAiSettingsLocal();
-    const q1Ref=editingQuestions[0];if(!q1Ref)return;
+    const file=event.target.files?.[0];event.target.value='';if(!file)return;
+    saveAiSettingsLocal();const q1Ref=editingQuestions[0];if(!q1Ref)return;
     const pBox=document.getElementById('aiProgressBox'),pTxt=document.getElementById('aiProgressText'),pFill=document.getElementById('aiProgressBarFill');
     pBox.style.display='block';pTxt.innerText='🗺️ 正在閱讀工作紙藍圖並拆解題目...';pFill.style.width='40%';
     try{
-      const bpUrl=await readImageFileAsDataUrl(file,1400,0.85);
-      blueprintSourceImageBase64=bpUrl;syncBlueprintBadge();
+      const bpUrl=await readImageFileAsDataUrl(file,1400,0.85);blueprintSourceImageBase64=bpUrl;syncBlueprintBadge();
       const extra=(document.getElementById('aiExtraInstructionInput').value||'').trim();
       const prompt=`請看這張工作紙藍圖圖片，並嚴格模仿下方【第 1 題範本 JSON】的粵語口吻、1～6 步欄位結構與留空規則，把藍圖中「第 2 題起」的其餘所有題目拆解並輸出成 JSON。\n【第 1 題範本 JSON】\n${JSON.stringify(buildCleanQ1TemplateJson(q1Ref),null,2)}\n${extra?`【額外指令】${extra}\n`:''}請只輸出 {"questions":[...]} 格式。`;
       const raw=await callVisionAiJson(prompt,[{label:'[工作紙藍圖]',src:bpUrl,maxSide:1280}]);
       const items=extractJsonPayloadFromText(raw);
-      const res=applyImportedQuestionListAfterQ1(items,'merge_after_q1',{
-        onlyFillEmpty:document.getElementById('aiOnlyFillEmptyCheck').checked,
-        autoJudgeCorrect:true,brainstormChoices:true,
-        inheritTiming:document.getElementById('aiInheritTimingCheck').checked,q1Ref
-      });
-      pFill.style.width='100%';
-      pTxt.innerText=`✅ 藍圖拆題完成！已更新 ${res.updated} 題、新增 ${res.added} 題（同時已載入藍圖底圖方便逐卡裁切）。`;
-    }catch(err){
-      pTxt.innerText=`❌ 藍圖拆題失敗：${err.message}`;
-    }
+      const res=applyImportedQuestionListAfterQ1(items,'merge_after_q1',{onlyFillEmpty:document.getElementById('aiOnlyFillEmptyCheck').checked,autoJudgeCorrect:true,brainstormChoices:true,inheritTiming:document.getElementById('aiInheritTimingCheck').checked,q1Ref});
+      pFill.style.width='100%';pTxt.innerText=`✅ 藍圖拆題完成！已更新 ${res.updated} 題、新增 ${res.added} 題（同時已載入藍圖底圖方便逐卡裁切）。`;
+    }catch(err){pTxt.innerText=`❌ 藍圖拆題失敗：${err.message}`;}
   }
-
   function undoLastAiFill(){
     if(!aiUndoSnapshot)return;
-    if(!confirm('確定要復原到執行 AI 填寫前的內容嗎？'))return;
-    editingQuestions=JSON.parse(aiUndoSnapshot);
-    aiUndoSnapshot=null;
+    if(!confirm('確定要復原到修改前的內容嗎？'))return;
+    editingQuestions=JSON.parse(aiUndoSnapshot);aiUndoSnapshot=null;
+    if(captionPoolUndoSnapshot){const p=JSON.parse(captionPoolUndoSnapshot);batchScenarioPool=p.s||[];batchChoicePool=p.c||[];captionPoolUndoSnapshot=null;renderBatchPools();}
     document.getElementById('btnAiUndo').style.display='none';
     editingPathStack=[];renderEditorBreadcrumbBar();renderQuestionsEditList();
   }
@@ -2787,129 +2670,54 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
   // ===== 無限層遞鑽取編輯核心 =====
   function getEditingContext(){
     if(editingPathStack.length===0)return{list:editingQuestions,isFollowUp:false,parentNode:null,parentChoice:null,currentNode:null};
-    let node=editingQuestions[editingPathStack[0].qIdx];
-    let parentNode=null,parentChoice=null;
+    let node=editingQuestions[editingPathStack[0].qIdx],parentNode=null,parentChoice=null;
     for(let i=0;i<editingPathStack.length;i++){
       if(!node)break;
-      const step=editingPathStack[i];
-      parentNode=node;
-      parentChoice=(node.choices||[])[step.cIdx]||null;
-      node=parentChoice?parentChoice.followUp:null;
+      const step=editingPathStack[i];parentNode=node;parentChoice=(node.choices||[])[step.cIdx]||null;node=parentChoice?parentChoice.followUp:null;
     }
     return{list:node?[node]:[],isFollowUp:true,parentNode,parentChoice,currentNode:node};
   }
-
-  function countFollowUpDepth(node){
-    if(!node)return 0;
-    let maxSub=0;
-    (node.choices||[]).forEach(c=>{if(c.followUp)maxSub=Math.max(maxSub,countFollowUpDepth(c.followUp));});
-    return 1+maxSub;
-  }
-
+  function countFollowUpDepth(node){if(!node)return 0;let maxSub=0;(node.choices||[]).forEach(c=>{if(c.followUp)maxSub=Math.max(maxSub,countFollowUpDepth(c.followUp));});return 1+maxSub;}
   function renderEditorBreadcrumbBar(){
     const bar=document.getElementById('editorBreadcrumbBar'),metaTop=document.getElementById('lessonMetaTopWrap');
     if(!bar||!metaTop)return;
-    if(editingPathStack.length===0){
-      bar.style.display='none';bar.innerHTML='';metaTop.style.display='block';
-      return;
-    }
+    if(editingPathStack.length===0){bar.style.display='none';bar.innerHTML='';metaTop.style.display='block';return;}
     metaTop.style.display='none';
-    const ctx=getEditingContext();
-    if(!ctx.currentNode||!ctx.parentChoice){editingPathStack=[];renderEditorBreadcrumbBar();return;}
+    const ctx=getEditingContext();if(!ctx.currentNode||!ctx.parentChoice){editingPathStack=[];renderEditorBreadcrumbBar();return;}
     const trailParts=[`<button type="button" class="ed-crumb-btn" onclick="jumpEditorPath(0)">🏠 主題目列表 (${editingQuestions.length}題)</button>`];
     let walk=editingQuestions[editingPathStack[0].qIdx];
     editingPathStack.forEach((step,i)=>{
-      const pTitle=i===0?`第 ${step.qIdx+1} 題`:`層遞 ${i}`;
-      const ch=walk?(walk.choices||[])[step.cIdx]:null;
-      const chName=(ch?.text||'未命名選項').trim();
-      const isLast=i===editingPathStack.length-1;
+      const pTitle=i===0?`第 ${step.qIdx+1} 題`:`層遞 ${i}`,ch=walk?(walk.choices||[])[step.cIdx]:null,chName=(ch?.text||'未命名選項').trim(),isLast=i===editingPathStack.length-1;
       trailParts.push(`<span style="color:#7C3AED;font-weight:900;">▸</span>`);
       trailParts.push(`<button type="button" class="ed-crumb-btn ${isLast?'active':''}" ${isLast?'':`onclick="jumpEditorPath(${i+1})"`}>🌿 ${escapeHtml(pTitle)}「${escapeHtml(chName.length>12?chName.slice(0,12)+'…':chName)}」延伸 (層遞 ${i+1})</button>`);
       walk=ch?ch.followUp:null;
     });
-    const skipMode=ctx.parentChoice.followUpSkipMode||'inherit';
-    const inheritLabel=editingAllowFollowUpSkip?'允許跳過':'必須進入延伸';
-    bar.innerHTML=`
-      <div class="ed-crumb-trail">${trailParts.join('')}</div>
-      <div class="ed-followup-meta-row">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.84rem;font-weight:800;color:#4C1D95;">
-          <span>⏭️ 跳過延伸設定：</span>
-          <select class="conn-select" onchange="setCurrentFollowUpSkipMode(this.value)">
-            <option value="inherit" ${skipMode==='inherit'?'selected':''}>跟隨整份預設 (${inheritLabel})</option>
-            <option value="allow" ${skipMode==='allow'?'selected':''}>✅ 允許學生跳過此延伸，直接下一題</option>
-            <option value="deny" ${skipMode==='deny'?'selected':''}>🚫 必須點擊「繼續延伸」，不可跳過</option>
-          </select>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline mini-btn" onclick="goBackEditorLayer()">⬅️ 返回上一層</button>
-          <button type="button" class="btn btn-danger mini-btn" onclick="deleteCurrentFollowUpLayer()">🗑️ 刪除此層延伸</button>
-        </div>
-      </div>`;
+    const skipMode=ctx.parentChoice.followUpSkipMode||'inherit',inheritLabel=editingAllowFollowUpSkip?'允許跳過':'必須進入延伸';
+    bar.innerHTML=`<div class="ed-crumb-trail">${trailParts.join('')}</div><div class="ed-followup-meta-row"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.84rem;font-weight:800;color:#4C1D95;"><span>⏭️ 跳過延伸設定：</span><select class="conn-select" onchange="setCurrentFollowUpSkipMode(this.value)"><option value="inherit" ${skipMode==='inherit'?'selected':''}>跟隨整份預設 (${inheritLabel})</option><option value="allow" ${skipMode==='allow'?'selected':''}>✅ 允許學生跳過此延伸，直接下一題</option><option value="deny" ${skipMode==='deny'?'selected':''}>🚫 必須點擊「繼續延伸」，不可跳過</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline mini-btn" onclick="goBackEditorLayer()">⬅️ 返回上一層</button><button type="button" class="btn btn-danger mini-btn" onclick="deleteCurrentFollowUpLayer()">🗑️ 刪除此層延伸</button></div></div>`;
     bar.style.display='flex';
   }
-
-  function setCurrentFollowUpSkipMode(val){
-    const ctx=getEditingContext();
-    if(ctx.parentChoice){ctx.parentChoice.followUpSkipMode=val;renderEditorBreadcrumbBar();}
-  }
-  function goBackEditorLayer(){
-    if(editingPathStack.length>0){editingPathStack.pop();renderEditorBreadcrumbBar();renderQuestionsEditList();document.getElementById('editModalBox').scrollTop=0;}
-  }
-  function jumpEditorPath(depth){
-    editingPathStack=editingPathStack.slice(0,Math.max(0,depth));
-    renderEditorBreadcrumbBar();renderQuestionsEditList();document.getElementById('editModalBox').scrollTop=0;
-  }
-  function deleteCurrentFollowUpLayer(){
-    const ctx=getEditingContext();if(!ctx.parentChoice)return;
-    if(!confirm('確定要刪除此層延伸（包含底下所有更深層的延伸）嗎？'))return;
-    ctx.parentChoice.followUp=null;ctx.parentChoice.followUpSkipMode='inherit';
-    goBackEditorLayer();
-  }
-
+  function setCurrentFollowUpSkipMode(val){const ctx=getEditingContext();if(ctx.parentChoice){ctx.parentChoice.followUpSkipMode=val;renderEditorBreadcrumbBar();}}
+  function goBackEditorLayer(){if(editingPathStack.length>0){editingPathStack.pop();renderEditorBreadcrumbBar();renderQuestionsEditList();document.getElementById('editModalBox').scrollTop=0;}}
+  function jumpEditorPath(depth){editingPathStack=editingPathStack.slice(0,Math.max(0,depth));renderEditorBreadcrumbBar();renderQuestionsEditList();document.getElementById('editModalBox').scrollTop=0;}
+  function deleteCurrentFollowUpLayer(){const ctx=getEditingContext();if(!ctx.parentChoice)return;if(!confirm('確定要刪除此層延伸（包含底下所有更深層的延伸）嗎？'))return;ctx.parentChoice.followUp=null;ctx.parentChoice.followUpSkipMode='inherit';goBackEditorLayer();}
   function drillIntoFollowUp(qIdx,cIdx){
-    const ctx=getEditingContext(),q=ctx.list[qIdx],c=q?.choices[cIdx];
-    if(!c)return;
-    if(!c.followUp){
-      const fu=createEmptyQuestion(2,true);
-      if(!fu.prompt.connective)fu.prompt.connective='但係';
-      if(!fu.prompt.question)fu.prompt.question='結果會點？';
-      if(fu.choices[0]&&!fu.choices[0].connective)fu.choices[0].connective='結果';
-      c.followUp=fu;
-    }
-    editingPathStack.push({qIdx,cIdx});
-    renderEditorBreadcrumbBar();renderQuestionsEditList();
-    document.getElementById('editModalBox').scrollTop=0;
+    const ctx=getEditingContext(),q=ctx.list[qIdx],c=q?.choices[cIdx];if(!c)return;
+    if(!c.followUp){const fu=createEmptyQuestion(2,true);if(!fu.prompt.connective)fu.prompt.connective='但係';if(!fu.prompt.question)fu.prompt.question='結果會點？';if(fu.choices[0]&&!fu.choices[0].connective)fu.choices[0].connective='結果';c.followUp=fu;}
+    editingPathStack.push({qIdx,cIdx});renderEditorBreadcrumbBar();renderQuestionsEditList();document.getElementById('editModalBox').scrollTop=0;
   }
-  function setChoiceFollowUpSkipMode(qIdx,cIdx,val){
-    const ctx=getEditingContext(),c=ctx.list[qIdx]?.choices[cIdx];
-    if(c)c.followUpSkipMode=val;
-  }
-  function removeChoiceFollowUp(qIdx,cIdx){
-    const ctx=getEditingContext(),c=ctx.list[qIdx]?.choices[cIdx];
-    if(!c||!c.followUp)return;
-    if(!confirm(`確定要刪除選項「${c.text||'未命名'}」底下的全部層遞延伸嗎？`))return;
-    c.followUp=null;c.followUpSkipMode='inherit';renderQuestionsEditList();
-  }
-
+  function setChoiceFollowUpSkipMode(qIdx,cIdx,val){const c=getEditingContext().list[qIdx]?.choices[cIdx];if(c)c.followUpSkipMode=val;}
+  function removeChoiceFollowUp(qIdx,cIdx){const c=getEditingContext().list[qIdx]?.choices[cIdx];if(!c||!c.followUp)return;if(!confirm(`確定要刪除選項「${c.text||'未命名'}」底下的全部層遞延伸嗎？`))return;c.followUp=null;c.followUpSkipMode='inherit';renderQuestionsEditList();}
   function openTreeOutlineModal(){
     const body=document.getElementById('treeOutlineBody');body.innerHTML='';
-    if(editingQuestions.length===0){body.innerHTML='<p style="color:#64748B;text-align:center;">目前尚無任何題目。</p>';}
+    if(editingQuestions.length===0)body.innerHTML='<p style="color:#64748B;text-align:center;">目前尚無任何題目。</p>';
     else{
       const renderBranch=(q,pathArr,depth,prefixLabel)=>{
-        const row=document.createElement('div');row.className='tree-node-row';row.style.marginLeft=`${depth*22}px`;
-        if(depth>0)row.style.borderLeft='3px solid #8B5CF6';
+        const row=document.createElement('div');row.className='tree-node-row';row.style.marginLeft=`${depth*22}px`;if(depth>0)row.style.borderLeft='3px solid #8B5CF6';
         const pTxt=`${q.prompt?.connective?`[${q.prompt.connective}] `:''}${q.prompt?.text||q.prompt?.question||'未填情境'}`;
         row.innerHTML=`<span style="font-weight:900;color:${depth===0?'#1D4ED8':'#6D28D9'};">${escapeHtml(prefixLabel)}</span><span style="font-weight:700;color:#1E293B;flex:1;">${escapeHtml(pTxt)}</span><span style="font-size:11px;color:#64748B;">(${(q.choices||[]).length} 選項)</span>`;
         row.addEventListener('click',()=>{editingPathStack=[...pathArr];document.getElementById('treeOutlineModal').style.display='none';renderEditorBreadcrumbBar();renderQuestionsEditList();document.getElementById('editModalBox').scrollTop=0;});
         body.appendChild(row);
-        (q.choices||[]).forEach((c,cIdx)=>{
-          if(c.followUp){
-            const skip=c.followUpSkipMode==='allow'?'✅允許跳過':(c.followUpSkipMode==='deny'?'🚫必入延伸':(editingAllowFollowUpSkip?'跟隨(允許跳過)':'跟隨(必入延伸)'));
-            const nextPath=[...pathArr,{qIdx:depth===0?editingQuestions.indexOf(q):0,cIdx}];
-            const cLabel=`↳ 選「${c.text||'未命名'}」(${skip}) ➔ 層遞 ${depth+1}`;
-            renderBranch(c.followUp,nextPath,depth+1,cLabel);
-          }
-        });
+        (q.choices||[]).forEach((c,cIdx)=>{if(c.followUp){const skip=c.followUpSkipMode==='allow'?'✅允許跳過':(c.followUpSkipMode==='deny'?'🚫必入延伸':(editingAllowFollowUpSkip?'跟隨(允許跳過)':'跟隨(必入延伸)'));const nextPath=[...pathArr,{qIdx:depth===0?editingQuestions.indexOf(q):0,cIdx}];renderBranch(c.followUp,nextPath,depth+1,`↳ 選「${c.text||'未命名'}」(${skip}) ➔ 層遞 ${depth+1}`);}});
       };
       editingQuestions.forEach((q,i)=>renderBranch(q,[],0,`第 ${i+1} 題`));
     }
@@ -2917,9 +2725,8 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
   }
 
   function openEditModal(){
-    editingPathStack=[];aiUndoSnapshot=null;
-    document.getElementById('btnAiUndo').style.display='none';
-    syncBlueprintBadge();
+    editingPathStack=[];aiUndoSnapshot=null;captionPoolUndoSnapshot=null;
+    document.getElementById('btnAiUndo').style.display='none';syncBlueprintBadge();
     if(currentLesson&&currentLesson.questions.length>0){
       editingSourceLessonId=currentLesson.isMixedMode?null:currentLesson.id;
       document.getElementById('lessonTitleInput').value=currentLesson.title;
@@ -2932,160 +2739,134 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
       editingQuestionOrder='sequential';editingLayoutDirection='prompt-left';editingAllowStage1Skip=false;editingAllowFollowUpSkip=false;editingShowQuestionJumpBar=false;
       editingQuestions=[createEmptyQuestion(2,true)];batchScenarioPool=[];batchChoicePool=[];
     }
-    document.getElementById('lessonQuestionOrderSelect').value=editingQuestionOrder;
-    document.getElementById('lessonLayoutDirectionSelect').value=editingLayoutDirection;
-    document.getElementById('lessonAllowStage1SkipCheck').checked=editingAllowStage1Skip;
-    document.getElementById('lessonAllowFollowUpSkipCheck').checked=editingAllowFollowUpSkip;
-    document.getElementById('lessonShowJumpBarCheck').checked=editingShowQuestionJumpBar;
-    document.getElementById('editorAutoFillNameCheck').checked=isAutoFillFilenameEnabled;
+    document.getElementById('lessonQuestionOrderSelect').value=editingQuestionOrder;document.getElementById('lessonLayoutDirectionSelect').value=editingLayoutDirection;
+    document.getElementById('lessonAllowStage1SkipCheck').checked=editingAllowStage1Skip;document.getElementById('lessonAllowFollowUpSkipCheck').checked=editingAllowFollowUpSkip;
+    document.getElementById('lessonShowJumpBarCheck').checked=editingShowQuestionJumpBar;document.getElementById('editorAutoFillNameCheck').checked=isAutoFillFilenameEnabled;
     renderBatchPools();renderEditorBreadcrumbBar();renderQuestionsEditList();
     document.getElementById('editModal').style.display='flex';
   }
   function closeEditModal(){editingPathStack=[];document.getElementById('editModal').style.display='none';}
-  function addBulkQuestions(){
-    const count=Math.max(1,Math.min(30,parseInt(document.getElementById('bulkAddCountInput').value)||1));
-    for(let i=0;i<count;i++)editingQuestions.push(createEmptyQuestion(2,true));
-    renderQuestionsEditList();
-    const box=document.getElementById('editModalBox');setTimeout(()=>{box.scrollTop=box.scrollHeight;},50);
-  }
-  function removeQuestion(qIdx){
-    if(editingPathStack.length>0)return;
-    if(editingQuestions.length<=1)return alert('至少需保留 1 題！');
-    if(!confirm(`確定刪除第 ${qIdx+1} 題？`))return;
-    editingQuestions.splice(qIdx,1);renderQuestionsEditList();
-  }
-  function addChoiceToQuestion(qIdx){
-    const q=getEditingContext().list[qIdx];if(!q)return;
-    const cfg=document.getElementById('bulkAutoApplyNewCheck')?.checked?getBulkDefaultsConfig():null;
-    q.choices.push({id:uid('c'),text:'',connective:(cfg&&cfg.useWrongConn)?cfg.wrongConn:'',isCorrect:false,hidden:false,includeInVocab:true,img:'',feedbackText:'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null});
-    renderQuestionsEditList();
-  }
-  function removeChoiceFromQuestion(qIdx,cIdx){
-    const q=getEditingContext().list[qIdx];if(!q)return;
-    if(q.choices.length<=1)return alert('至少需保留 1 個選項！');
-    q.choices.splice(cIdx,1);renderQuestionsEditList();
-  }
+  function addBulkQuestions(){const count=Math.max(1,Math.min(30,parseInt(document.getElementById('bulkAddCountInput').value)||1));for(let i=0;i<count;i++)editingQuestions.push(createEmptyQuestion(2,true));renderQuestionsEditList();const box=document.getElementById('editModalBox');setTimeout(()=>{box.scrollTop=box.scrollHeight;},50);}
+  function removeQuestion(qIdx){if(editingPathStack.length>0)return;if(editingQuestions.length<=1)return alert('至少需保留 1 題！');if(!confirm(`確定刪除第 ${qIdx+1} 題？`))return;editingQuestions.splice(qIdx,1);renderQuestionsEditList();}
+  function addChoiceToQuestion(qIdx){const q=getEditingContext().list[qIdx];if(!q)return;const cfg=document.getElementById('bulkAutoApplyNewCheck')?.checked?getBulkDefaultsConfig():null;q.choices.push({id:uid('c'),text:'',connective:(cfg&&cfg.useWrongConn)?cfg.wrongConn:'',isCorrect:false,hidden:false,includeInVocab:true,img:'',feedbackText:'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null});renderQuestionsEditList();}
+  function removeChoiceFromQuestion(qIdx,cIdx){const q=getEditingContext().list[qIdx];if(!q)return;if(q.choices.length<=1)return alert('至少需保留 1 個選項！');q.choices.splice(cIdx,1);renderQuestionsEditList();}
 
   function makeConnControl(presets,currentVal,onChangeVal){
     const wrap=document.createElement('span');wrap.style.display='inline-flex';wrap.style.alignItems='center';wrap.style.gap='4px';
-    const val=(currentVal||'').trim(),isCustom=val!==''&&!presets.includes(val);
-    const sel=document.createElement('select');sel.className='conn-select';
+    const val=(currentVal||'').trim(),isCustom=val!==''&&!presets.includes(val),sel=document.createElement('select');sel.className='conn-select';
     sel.innerHTML=`<option value="">(無連接詞)</option>${presets.map(p=>`<option value="${p}" ${val===p?'selected':''}>${p}</option>`).join('')}<option value="__custom__" ${isCustom?'selected':''}>(自訂...)</option>`;
     const inp=document.createElement('input');inp.type='text';inp.className='conn-custom-input';inp.placeholder='打字自訂';inp.value=isCustom?val:'';inp.style.display=isCustom?'inline-block':'none';
     sel.addEventListener('change',()=>{if(sel.value==='__custom__'){inp.style.display='inline-block';inp.focus();onChangeVal(inp.value.trim());}else{inp.style.display='none';onChangeVal(sel.value);}});
-    inp.addEventListener('input',()=>onChangeVal(inp.value.trim()));
-    wrap.appendChild(sel);wrap.appendChild(inp);return wrap;
+    inp.addEventListener('input',()=>onChangeVal(inp.value.trim()));wrap.appendChild(sel);wrap.appendChild(inp);return wrap;
+  }
+
+  function getPreferredDistractorCount(){const n=parseInt(localStorage.getItem('matching_dist_count'),10);return Number.isFinite(n)?Math.max(1,Math.min(20,n)):2;}
+  function savePreferredDistractorCount(val){const n=Math.max(1,Math.min(20,parseInt(val,10)||2));localStorage.setItem('matching_dist_count',String(n));return n;}
+  function isSameChoiceCard(a,b){const aImg=(a?.img||'').trim(),bImg=(b?.img||'').trim();if(aImg&&bImg)return aImg===bImg;const aTxt=(a?.text||'').trim(),bTxt=(b?.text||'').trim();if(!aImg&&!bImg&&aTxt&&bTxt)return aTxt===bTxt;return false;}
+  function cleanupEmptyDistractorPlaceholders(q){if(!q||!Array.isArray(q.choices))return;q.choices=q.choices.filter(c=>c.isCorrect||!!(c.img||'').trim()||!!(c.text||'').trim());}
+  function collectDistractorCandidates(){
+    const primary=[],fallback=[],seen=[];
+    const pushIfNew=(targetArr,item)=>{const txt=(item?.text||'').trim(),img=(item?.img||'').trim();if(!txt&&!img)return;if(seen.some(s=>isSameChoiceCard(s,{text:txt,img})))return;const obj={text:txt,img};seen.push(obj);targetArr.push(obj);};
+    batchChoicePool.forEach(b=>pushIfNew(primary,b));
+    editingQuestions.forEach(q=>(q.choices||[]).forEach(c=>{if(!c.hidden)pushIfNew(fallback,c);}));
+    return[...primary.sort(()=>Math.random()-0.5),...fallback.sort(()=>Math.random()-0.5)];
+  }
+  function fillDistractorsOnNode(q,targetTotal,defaultWrongConn){
+    cleanupEmptyDistractorPlaceholders(q);
+    const existingDistractors=(q.choices||[]).filter(c=>!c.hidden&&!c.isCorrect),need=targetTotal-existingDistractors.length;
+    if(need<=0)return 0;
+    const candidates=collectDistractorCandidates();let added=0;
+    for(const cand of candidates){
+      if(added>=need)break;
+      if((q.choices||[]).some(ex=>isSameChoiceCard(ex,cand)))continue;
+      q.choices.push({id:uid('c'),text:cand.text||'',connective:defaultWrongConn,isCorrect:false,hidden:false,includeInVocab:true,img:cand.img||'',feedbackText:'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null});
+      added++;
+    }
+    return added;
+  }
+  function autoPickDistractorsForQuestion(qIdx){
+    const q=getEditingContext().list[qIdx];if(!q)return;
+    const inp=document.getElementById(`distCountInp_${qIdx}`),targetTotal=savePreferredDistractorCount(inp?inp.value:getPreferredDistractorCount());
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
+    document.getElementById('btnAiUndo').style.display='inline-flex';
+    const cfg=document.getElementById('bulkAutoApplyNewCheck')?.checked?getBulkDefaultsConfig():null,wrongConn=(cfg&&cfg.useWrongConn)?cfg.wrongConn:'';
+    const added=fillDistractorsOnNode(q,targetTotal,wrongConn);renderQuestionsEditList();
+    if(added===0){
+      const currDist=(q.choices||[]).filter(c=>!c.hidden&&!c.isCorrect).length;
+      if(currDist>=targetTotal)alert(`本題已經有 ${currDist} 張干擾卡，已達目標數量 ${targetTotal} 張！`);
+      else alert('候選答案卡區／其他題沒有更多不重複的圖卡可抽了！');
+    }
+  }
+  function autoPickDistractorsForAllQuestions(sourceQIdx){
+    if(editingQuestions.length===0)return;
+    const inp=document.getElementById(`distCountInp_${sourceQIdx}`),targetTotal=savePreferredDistractorCount(inp?inp.value:getPreferredDistractorCount());
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
+    document.getElementById('btnAiUndo').style.display='inline-flex';
+    const cfg=document.getElementById('bulkAutoApplyNewCheck')?.checked?getBulkDefaultsConfig():null,wrongConn=(cfg&&cfg.useWrongConn)?cfg.wrongConn:'';
+    let totalAdded=0;editingQuestions.forEach(q=>{totalAdded+=fillDistractorsOnNode(q,targetTotal,wrongConn);});
+    renderQuestionsEditList();
+    alert(`✅ 已完成全部 ${editingQuestions.length} 題干擾卡補齊！\n• 本次共抽入 ${totalAdded} 張不重複干擾卡\n• 每題維持至多 ${targetTotal} 張干擾卡\n（如需退回，可按編輯器上方「↩️ 復原 AI 修改」）`);
   }
 
   function renderQuestionsEditList(){
     const container=document.getElementById('questionsEditList'),ctx=getEditingContext();
-    document.getElementById('qCountBadge').innerText=editingQuestions.length;
-    container.innerHTML='';
-
+    document.getElementById('qCountBadge').innerText=editingQuestions.length;container.innerHTML='';
     ctx.list.forEach((q,qIdx)=>{
       const box=document.createElement('div');box.className='q-edit-box';
       const titleText=ctx.isFollowUp?`🌿 層遞延伸 ${editingPathStack.length}（針對選項「${escapeHtml(ctx.parentChoice?.text||'')}」）`:`題目 ${qIdx+1}`;
-
       const topRow=document.createElement('div');topRow.className='ed-row';topRow.style.justifyContent='space-between';
       const aiSingleBtn=(ctx.isFollowUp||qIdx>0)?`<button type="button" class="btn btn-ai mini-btn" onclick="runAiFillSingleQuestion(${qIdx})">${ctx.isFollowUp?'✨ AI 承接上層填此頁':'✨ AI 填此題'}</button>`:`<span class="ed-pill" style="background:#EEF2FF;color:#4338CA;font-weight:800;">⭐ AI 模仿範本</span>`;
       topRow.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="color:${ctx.isFollowUp?'#6D28D9':'#1E3A8A'};font-size:0.95rem;">${titleText}</b>${aiSingleBtn}<label class="ed-pill"><input type="checkbox" ${q.shuffleChoices!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].shuffleChoices=this.checked"><span>選項隨機排序</span></label><select class="conn-select" title="思考模式未選圖時是否可跳下一題" onchange="getEditingContext().list[${qIdx}].stage1SkipMode=this.value"><option value="inherit" ${q.stage1SkipMode==='inherit'?'selected':''}>思考跳題：跟隨預設(${editingAllowStage1Skip?'可':'不可'})</option><option value="allow" ${q.stage1SkipMode==='allow'?'selected':''}>思考跳題：允許直接下一題</option><option value="deny" ${q.stage1SkipMode==='deny'?'selected':''}>思考跳題：必須先選圖回答</option></select></div>${ctx.isFollowUp?'':`<button type="button" class="btn btn-danger mini-btn" onclick="removeQuestion(${qIdx})">🗑️ 刪除此題</button>`}`;
       box.appendChild(topRow);
 
-      // 情境卡（左側）
       const pRow=document.createElement('div');pRow.className='ed-grid2';
       const pLeft=document.createElement('div');pLeft.style.cssText='display:flex;flex-direction:column;gap:6px;background:#EFF6FF;padding:8px;border-radius:8px;border:1px solid #BFDBFE;justify-content:center;';
       pLeft.innerHTML=`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><b style="color:#1E40AF;font-size:12px;">🟦 情境卡</b>${q.prompt.img?`<img src="${escapeAttr(q.prompt.img)}" class="edit-thumb-preview">`:''}<label class="ed-pill" style="margin-left:auto;"><input type="checkbox" ${q.prompt.includeInVocab!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].prompt.includeInVocab=this.checked"><span>溫習詞彙</span></label></div><input type="text" class="ed-inp" placeholder="情境名稱（例：我吃薯條）" value="${escapeAttr(q.prompt.text)}" oninput="getEditingContext().list[${qIdx}].prompt.text=this.value">`;
       const pConnSlot=document.createElement('div');pConnSlot.style.cssText='display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11.5px;';
-      pConnSlot.innerHTML='<span>連接詞：</span>';pConnSlot.appendChild(makeConnControl(CONN_PRESETS.prompt,q.prompt.connective,(v)=>{q.prompt.connective=v;}));
-      pLeft.appendChild(pConnSlot);
+      pConnSlot.innerHTML='<span>連接詞：</span>';pConnSlot.appendChild(makeConnControl(CONN_PRESETS.prompt,q.prompt.connective,(v)=>{q.prompt.connective=v;}));pLeft.appendChild(pConnSlot);
       const pBtnBar=document.createElement('div');pBtnBar.style.cssText='display:flex;gap:4px;flex-wrap:wrap;';
       pBtnBar.innerHTML=`<button type="button" class="btn btn-primary mini-btn" onclick="pickImageForField('prompt',${qIdx})">🖼️ 選圖</button><button type="button" class="btn btn-outline mini-btn" onclick="openPasteCatcherForField('prompt',${qIdx})">📋 貼圖</button><button type="button" class="btn btn-blueprint mini-btn" title="從載入的藍圖大圖框選裁切" onclick="cropFromBlueprintForField('prompt',${qIdx})">🗺️ 藍圖</button><button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('prompt',${qIdx})">📚 重用</button>${q.prompt.img?`<button type="button" class="btn btn-outline mini-btn" onclick="cropFieldImage('prompt',${qIdx})">✂️</button><button type="button" class="btn btn-outline mini-btn" onclick="clearFieldImage('prompt',${qIdx})">✕</button>`:''}`;
       pLeft.appendChild(pBtnBar);
 
-      // 右側：1~6 播報流程（Step 2 為情境圖提示，步驟 2~6 均支援 0-300 秒延遲設定）
       const pRight=document.createElement('div');pRight.style.cssText='display:flex;flex-direction:column;gap:5px;';
       const fbMode=(q.prompt.feedbackPlayMode==='auto')?'auto':'click';
       pRight.innerHTML=`
         <div class="ed-step-box"><b style="min-width:88px;">1. 引入提問：</b><input type="text" class="ed-inp" style="flex:1;min-width:120px;" placeholder="例：想食薯條要去邊度？" value="${escapeAttr(q.prompt.question)}" oninput="getEditingContext().list[${qIdx}].prompt.question=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('question',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.prompt.speakQuestion!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].prompt.speakQuestion=this.checked"><span>🔊 讀出</span></label></div>
-        <div class="ed-step-box" style="background:#F5F3FF;border-color:#DDD6FE;"><b style="min-width:88px;color:#5B21B6;">2. 情境圖提示：</b><input type="text" class="ed-inp" style="flex:1;min-width:105px;" placeholder="情境補充／故事（自動接續或點圖播放）" value="${escapeAttr(q.prompt.feedbackText||'')}" oninput="getEditingContext().list[${qIdx}].prompt.feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('promptFeedback',${qIdx})">🕒</button><select class="conn-select" style="font-size:11px;color:#5B21B6;border-color:#C4B5FD;" title="選擇自動接續在 1.引入提問 後播放，或是點情境圖才播放" onchange="getEditingContext().list[${qIdx}].prompt.feedbackPlayMode=this.value"><option value="click" ${fbMode==='click'?'selected':''}>🖱️ 點圖才播</option><option value="auto" ${fbMode==='auto'?'selected':''}>▶️ 自動接續播</option></select><label class="ed-speak-chk"><input type="checkbox" ${q.prompt.speakFeedback!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].prompt.speakFeedback=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap" title="播完 1.引入提問 後等待幾秒才自動播 (0-300秒)">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayPromptFeedback||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayPromptFeedback=v;">秒才播</label></div>
-        <div class="ed-step-box"><b style="min-width:88px;">3. 問題提示：</b><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="選填，答對時先問的連接詞提示" value="${escapeAttr(q.connectiveQuestion)}" oninput="getEditingContext().list[${qIdx}].connectiveQuestion=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('connectiveQuestion',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakConnectiveQuestion!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakConnectiveQuestion=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap" title="播放前等待秒數 (0-300秒)">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayConnQ||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayConnQ=v;">秒才播</label></div>
-        <div class="ed-step-box"><b style="min-width:88px;">4. 配對回饋：</b><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="留空自動讀完整配對句（因為…所以…）" value="${escapeAttr(q.matchFeedbackText)}" oninput="getEditingContext().list[${qIdx}].matchFeedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('matchFeedback',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakMatchSentence!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakMatchSentence=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap" title="播放前等待秒數 (0-300秒)">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayMatchSentence||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayMatchSentence=v;">秒才播</label></div>
-        <div class="ed-step-box"><b style="min-width:88px;">5. 答錯回饋：</b><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="留空用預設（唔係呢個喎，你再試下啦！）" value="${escapeAttr(q.wrongFeedbackText)}" oninput="getEditingContext().list[${qIdx}].wrongFeedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('wrongFeedback',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakWrongFeedback!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakWrongFeedback=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap" title="播放前等待秒數 (0-300秒)">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayWrongFeedback||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayWrongFeedback=v;">秒才播</label></div>
-        <div class="ed-step-box"><b style="min-width:88px;">6. 過關回饋：</b><input type="text" class="ed-inp" style="flex:1;min-width:90px;" placeholder="選填，全部答對後總結" value="${escapeAttr(q.feedbackText)}" oninput="getEditingContext().list[${qIdx}].feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('feedback',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakFeedbackText!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakFeedbackText=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap" title="播放前等待秒數 (0-300秒)">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayFeedbackText||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayFeedbackText=v;">秒才播</label><label class="ed-speak-chk" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;"><input type="checkbox" ${q.repeatMatchAfterPass?'checked':''} onchange="getEditingContext().list[${qIdx}].repeatMatchAfterPass=this.checked"><span>🔁 重複配對句</span></label></div>`;
+        <div class="ed-step-box" style="background:#F5F3FF;border-color:#DDD6FE;"><b style="min-width:88px;color:#5B21B6;">2. 情境圖提示：</b><input type="text" class="ed-inp" style="flex:1;min-width:105px;" placeholder="情境補充／故事（自動接續或點圖播放）" value="${escapeAttr(q.prompt.feedbackText||'')}" oninput="getEditingContext().list[${qIdx}].prompt.feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('promptFeedback',${qIdx})">🕒</button><select class="conn-select" style="font-size:11px;color:#5B21B6;border-color:#C4B5FD;" onchange="getEditingContext().list[${qIdx}].prompt.feedbackPlayMode=this.value"><option value="click" ${fbMode==='click'?'selected':''}>🖱️ 點圖才播</option><option value="auto" ${fbMode==='auto'?'selected':''}>▶️ 自動接續播</option></select><label class="ed-speak-chk"><input type="checkbox" ${q.prompt.speakFeedback!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].prompt.speakFeedback=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap" title="播放前等待秒數 (0-300秒)">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayPromptFeedback||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayPromptFeedback=v;">秒才播</label></div>
+        <div class="ed-step-box"><b style="min-width:88px;">3. 問題提示：</b><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="選填，答對時先問的連接詞提示" value="${escapeAttr(q.connectiveQuestion)}" oninput="getEditingContext().list[${qIdx}].connectiveQuestion=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('connectiveQuestion',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakConnectiveQuestion!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakConnectiveQuestion=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayConnQ||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayConnQ=v;">秒才播</label></div>
+        <div class="ed-step-box"><b style="min-width:88px;">4. 配對回饋：</b><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="留空自動讀完整配對句（因為…所以…）" value="${escapeAttr(q.matchFeedbackText)}" oninput="getEditingContext().list[${qIdx}].matchFeedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('matchFeedback',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakMatchSentence!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakMatchSentence=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayMatchSentence||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayMatchSentence=v;">秒才播</label></div>
+        <div class="ed-step-box"><b style="min-width:88px;">5. 答錯回饋：</b><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="留空用預設（唔係呢個喎，你再試下啦！）" value="${escapeAttr(q.wrongFeedbackText)}" oninput="getEditingContext().list[${qIdx}].wrongFeedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('wrongFeedback',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakWrongFeedback!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakWrongFeedback=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayWrongFeedback||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayWrongFeedback=v;">秒才播</label></div>
+        <div class="ed-step-box"><b style="min-width:88px;">6. 過關回饋：</b><input type="text" class="ed-inp" style="flex:1;min-width:90px;" placeholder="選填，全部答對後總結" value="${escapeAttr(q.feedbackText)}" oninput="getEditingContext().list[${qIdx}].feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('feedback',${qIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${q.speakFeedbackText!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].speakFeedbackText=this.checked"><span>🔊 讀出</span></label><label class="ed-delay-wrap">⏳ 隔<input type="number" min="0" max="300" class="ed-delay-inp" value="${q.delayFeedbackText||0}" onchange="const v=clampDelaySec(this.value);this.value=v;getEditingContext().list[${qIdx}].delayFeedbackText=v;">秒才播</label><label class="ed-speak-chk" style="background:#ECFDF5;border-color:#A7F3D0;color:#065F46;"><input type="checkbox" ${q.repeatMatchAfterPass?'checked':''} onchange="getEditingContext().list[${qIdx}].repeatMatchAfterPass=this.checked"><span>🔁 重複配對句</span></label></div>`;
       pRow.appendChild(pLeft);pRow.appendChild(pRight);box.appendChild(pRow);
 
-      // 選項區
       const cHead=document.createElement('div');cHead.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;flex-wrap:wrap;gap:6px;';
-      cHead.innerHTML=`<b style="font-size:12.5px;color:#92400E;">🟧 選項答案卡 (${q.choices.length})</b><div style="display:flex;gap:6px;"><button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('choice',${qIdx})">📚 從圖卡區／其他題選入</button><button type="button" class="btn btn-outline mini-btn" onclick="addChoiceToQuestion(${qIdx})">➕ 新增選項</button></div>`;
+      cHead.innerHTML=`<b style="font-size:12.5px;color:#92400E;">🟧 選項答案卡 (${q.choices.length})</b><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;"><span style="display:inline-flex;align-items:center;gap:4px;background:#FFFBEB;border:1px solid #FDE68A;padding:2px 6px;border-radius:8px;font-size:11.5px;color:#92400E;"><span>干擾數</span><input type="number" id="distCountInp_${qIdx}" min="1" max="20" value="${getPreferredDistractorCount()}" onchange="savePreferredDistractorCount(this.value)" style="width:42px;padding:1px 3px;border:1px solid #F59E0B;border-radius:5px;text-align:center;font-weight:800;font-size:11.5px;"><button type="button" class="btn btn-outline mini-btn" style="height:24px;border-color:#F59E0B;color:#B45309;font-weight:800;" onclick="autoPickDistractorsForQuestion(${qIdx})">🎲 補干擾</button>${!ctx.isFollowUp?`<button type="button" class="btn btn-outline mini-btn" style="height:24px;border-color:#818CF8;color:#4338CA;font-weight:800;" title="依此數量幫目前全部主題目各補齊干擾卡" onclick="autoPickDistractorsForAllQuestions(${qIdx})">⚡ 全部題補干擾</button>`:''}</span><button type="button" class="btn btn-reuse mini-btn" onclick="openAssetPalette('choice',${qIdx})">📚 從圖卡區／其他題選入</button><button type="button" class="btn btn-outline mini-btn" onclick="addChoiceToQuestion(${qIdx})">➕ 新增選項</button></div>`;
       box.appendChild(cHead);
 
       q.choices.forEach((c,cIdx)=>{
         const cRow=document.createElement('div');cRow.className='choice-chip-row';
         const main=document.createElement('div');main.className='choice-chip-main';
         const fuDepth=c.followUp?countFollowUpDepth(c.followUp):0;
-        main.innerHTML=`
-          ${c.img?`<img src="${escapeAttr(c.img)}" class="edit-thumb-preview">`:''}
-          <input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="選項文字" value="${escapeAttr(c.text)}" oninput="getEditingContext().list[${qIdx}].choices[${cIdx}].text=this.value">`;
+        main.innerHTML=`${c.img?`<img src="${escapeAttr(c.img)}" class="edit-thumb-preview">`:''}<input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="選項文字" value="${escapeAttr(c.text)}" oninput="getEditingContext().list[${qIdx}].choices[${cIdx}].text=this.value">`;
         main.appendChild(makeConnControl(CONN_PRESETS.choice,c.connective,(v)=>{c.connective=v;}));
         const ctrl=document.createElement('div');ctrl.style.cssText='display:flex;align-items:center;gap:5px;flex-wrap:wrap;';
-        ctrl.innerHTML=`
-          <label class="ed-pill" style="background:${c.isCorrect?'#D1FAE5':'#FEE2E2'};color:${c.isCorrect?'#065F46':'#991B1B'};font-weight:800;"><input type="checkbox" ${c.isCorrect?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].isCorrect=this.checked;renderQuestionsEditList();"><span>${c.isCorrect?'✅ 正確':'❌ 干擾'}</span></label>
-          <label class="ed-pill"><input type="checkbox" ${c.hidden?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].hidden=this.checked"><span>隱藏</span></label>
-          <label class="ed-pill"><input type="checkbox" ${c.includeInVocab!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].includeInVocab=this.checked"><span>詞彙</span></label>
-          <button type="button" class="btn btn-primary mini-btn" onclick="pickImageForField('choice',${qIdx},${cIdx})">🖼️</button>
-          <button type="button" class="btn btn-outline mini-btn" onclick="openPasteCatcherForField('choice',${qIdx},${cIdx})">📋</button>
-          <button type="button" class="btn btn-blueprint mini-btn" title="從藍圖大圖裁切" onclick="cropFromBlueprintForField('choice',${qIdx},${cIdx})">🗺️</button>
-          ${c.img?`<button type="button" class="btn btn-outline mini-btn" onclick="cropFieldImage('choice',${qIdx},${cIdx})">✂️</button><button type="button" class="btn btn-outline mini-btn" onclick="clearFieldImage('choice',${qIdx},${cIdx})">✕</button>`:''}
-          ${!ctx.isFollowUp?`<button type="button" class="btn btn-outline mini-btn" title="複製到其他題目" onclick="openSendChoiceModal(${qIdx},${cIdx})">↗</button>`:''}
-          <button type="button" class="btn btn-danger mini-btn" onclick="removeChoiceFromQuestion(${qIdx},${cIdx})">🗑️</button>`;
-        main.appendChild(ctrl);
-        cRow.appendChild(main);
+        ctrl.innerHTML=`<label class="ed-pill" style="background:${c.isCorrect?'#D1FAE5':'#FEE2E2'};color:${c.isCorrect?'#065F46':'#991B1B'};font-weight:800;"><input type="checkbox" ${c.isCorrect?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].isCorrect=this.checked;renderQuestionsEditList();"><span>${c.isCorrect?'✅ 正確':'❌ 干擾'}</span></label><label class="ed-pill"><input type="checkbox" ${c.hidden?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].hidden=this.checked"><span>隱藏</span></label><label class="ed-pill"><input type="checkbox" ${c.includeInVocab!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].includeInVocab=this.checked"><span>詞彙</span></label><button type="button" class="btn btn-primary mini-btn" onclick="pickImageForField('choice',${qIdx},${cIdx})">🖼️</button><button type="button" class="btn btn-outline mini-btn" onclick="openPasteCatcherForField('choice',${qIdx},${cIdx})">📋</button><button type="button" class="btn btn-blueprint mini-btn" title="從藍圖大圖裁切" onclick="cropFromBlueprintForField('choice',${qIdx},${cIdx})">🗺️</button>${c.img?`<button type="button" class="btn btn-outline mini-btn" onclick="cropFieldImage('choice',${qIdx},${cIdx})">✂️</button><button type="button" class="btn btn-outline mini-btn" onclick="clearFieldImage('choice',${qIdx},${cIdx})">✕</button>`:''}${!ctx.isFollowUp?`<button type="button" class="btn btn-outline mini-btn" title="複製到其他題目" onclick="openSendChoiceModal(${qIdx},${cIdx})">↗</button>`:''}<button type="button" class="btn btn-danger mini-btn" onclick="removeChoiceFromQuestion(${qIdx},${cIdx})">🗑️</button>`;
+        main.appendChild(ctrl);cRow.appendChild(main);
 
-        // 回饋＋無限層遞延伸控制列
-        const fbLine=document.createElement('div');fbLine.className='choice-chip-fb';
-        const skipVal=c.followUpSkipMode||'inherit';
-        fbLine.innerHTML=`
-          <span style="font-size:11px;color:#64748B;">個別回饋:</span>
-          <input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="選到此卡時的專屬回饋(選填)" value="${escapeAttr(c.feedbackText||'')}" oninput="getEditingContext().list[${qIdx}].choices[${cIdx}].feedbackText=this.value">
-          <button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('choiceFeedback',${qIdx},${cIdx})">🕒</button>
-          <label class="ed-speak-chk"><input type="checkbox" ${c.speakFeedback!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].speakFeedback=this.checked"><span>🔊</span></label>
-          <span style="border-left:1px solid #CBD5E1;height:18px;margin:0 2px;"></span>
-          ${c.followUp?`
-            <button type="button" class="btn btn-followup-ed has-data mini-btn" onclick="drillIntoFollowUp(${qIdx},${cIdx})">🌿 編輯延伸 (含 ${fuDepth} 層)</button>
-            <select class="conn-select" style="font-size:11px;" title="選擇是否可跳過此延伸直接下一題" onchange="setChoiceFollowUpSkipMode(${qIdx},${cIdx},this.value)">
-              <option value="inherit" ${skipVal==='inherit'?'selected':''}>跳過：跟隨預設(${editingAllowFollowUpSkip?'可':'必入'})</option>
-              <option value="allow" ${skipVal==='allow'?'selected':''}>✅ 允許跳過直接下一題</option>
-              <option value="deny" ${skipVal==='deny'?'selected':''}>🚫 必須進入延伸</option>
-            </select>
-            <button type="button" class="btn btn-outline mini-btn" style="color:#DC2626;" title="刪除此選項的延伸頁" onclick="removeChoiceFollowUp(${qIdx},${cIdx})">✕ 刪延伸</button>
-          `:`
-            <button type="button" class="btn btn-followup-ed mini-btn" onclick="drillIntoFollowUp(${qIdx},${cIdx})">➕ 設定層遞延伸頁</button>
-          `}`;
-        cRow.appendChild(fbLine);
-        box.appendChild(cRow);
+        const fbLine=document.createElement('div');fbLine.className='choice-chip-fb';const skipVal=c.followUpSkipMode||'inherit';
+        fbLine.innerHTML=`<span style="font-size:11px;color:#64748B;">個別回饋:</span><input type="text" class="ed-inp" style="flex:1;min-width:110px;" placeholder="選到此卡時的專屬回饋(選填)" value="${escapeAttr(c.feedbackText||'')}" oninput="getEditingContext().list[${qIdx}].choices[${cIdx}].feedbackText=this.value"><button type="button" class="btn btn-reuse mini-btn" onclick="openSentencePicker('choiceFeedback',${qIdx},${cIdx})">🕒</button><label class="ed-speak-chk"><input type="checkbox" ${c.speakFeedback!==false?'checked':''} onchange="getEditingContext().list[${qIdx}].choices[${cIdx}].speakFeedback=this.checked"><span>🔊</span></label><span style="border-left:1px solid #CBD5E1;height:18px;margin:0 2px;"></span>${c.followUp?`<button type="button" class="btn btn-followup-ed has-data mini-btn" onclick="drillIntoFollowUp(${qIdx},${cIdx})">🌿 編輯延伸 (含 ${fuDepth} 層)</button><select class="conn-select" style="font-size:11px;" onchange="setChoiceFollowUpSkipMode(${qIdx},${cIdx},this.value)"><option value="inherit" ${skipVal==='inherit'?'selected':''}>跳過：跟隨預設(${editingAllowFollowUpSkip?'可':'必入'})</option><option value="allow" ${skipVal==='allow'?'selected':''}>✅ 允許跳過直接下一題</option><option value="deny" ${skipVal==='deny'?'selected':''}>🚫 必須進入延伸</option></select><button type="button" class="btn btn-outline mini-btn" style="color:#DC2626;" onclick="removeChoiceFollowUp(${qIdx},${cIdx})">✕ 刪延伸</button>`:`<button type="button" class="btn btn-followup-ed mini-btn" onclick="drillIntoFollowUp(${qIdx},${cIdx})">➕ 設定層遞延伸頁</button>`}`;
+        cRow.appendChild(fbLine);box.appendChild(cRow);
       });
       container.appendChild(box);
     });
   }
 
-  function initiateSaveLesson(){
-    const title=(document.getElementById('lessonTitleInput').value||'').trim();
-    if(!title)return alert('請輸入練習名稱！');
-    if(editingQuestions.length===0)return alert('請至少保留 1 題！');
-    if(editingSourceLessonId&&getLibrary().some(l=>l.id===editingSourceLessonId))document.getElementById('saveConflictModal').style.display='flex';
-    else confirmSaveLesson('new');
-  }
+  function initiateSaveLesson(){const title=(document.getElementById('lessonTitleInput').value||'').trim();if(!title)return alert('請輸入練習名稱！');if(editingQuestions.length===0)return alert('請至少保留 1 題！');if(editingSourceLessonId&&getLibrary().some(l=>l.id===editingSourceLessonId))document.getElementById('saveConflictModal').style.display='flex';else confirmSaveLesson('new');}
   function confirmSaveLesson(mode){
     document.getElementById('saveConflictModal').style.display='none';
-    const title=(document.getElementById('lessonTitleInput').value||'').trim()||'未命名ST配對練習';
-    const lib=getLibrary(),id=(mode==='overwrite'&&editingSourceLessonId)?editingSourceLessonId:uid('lesson');
-    const lessonObj=normalizeLesson({
-      id,title,questionOrder:editingQuestionOrder,layoutDirection:editingLayoutDirection,
-      allowStage1Skip:editingAllowStage1Skip,allowFollowUpSkip:editingAllowFollowUpSkip,showQuestionJumpBar:editingShowQuestionJumpBar,
-      batchScenarioPool,batchChoicePool,questions:editingQuestions
-    });
-    const idx=lib.findIndex(l=>l.id===id);
-    if(idx>=0)lib[idx]=lessonObj;else lib.push(lessonObj);
+    const title=(document.getElementById('lessonTitleInput').value||'').trim()||'未命名ST配對練習',lib=getLibrary(),id=(mode==='overwrite'&&editingSourceLessonId)?editingSourceLessonId:uid('lesson');
+    const lessonObj=normalizeLesson({id,title,questionOrder:editingQuestionOrder,layoutDirection:editingLayoutDirection,allowStage1Skip:editingAllowStage1Skip,allowFollowUpSkip:editingAllowFollowUpSkip,showQuestionJumpBar:editingShowQuestionJumpBar,batchScenarioPool,batchChoicePool,questions:editingQuestions});
+    const idx=lib.findIndex(l=>l.id===id);if(idx>=0)lib[idx]=lessonObj;else lib.push(lessonObj);
     saveLibrary(lib);closeEditModal();loadLesson(lessonObj,false);
   }
 
@@ -3094,75 +2875,31 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
     inp.onchange=async(e)=>{
       const file=e.target.files[0];if(!file)return;
-      const dataUrl=await readImageFileAsDataUrl(file);
-      const rawName=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
-      const q=getEditingContext().list[qIdx];if(!q)return;
+      const dataUrl=await readImageFileAsDataUrl(file),rawName=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim(),q=getEditingContext().list[qIdx];if(!q)return;
       if(role==='prompt'){q.prompt.img=dataUrl;if(isAutoFillFilenameEnabled&&!q.prompt.text.trim()&&rawName)q.prompt.text=rawName;}
       else if(q.choices[cIdx]){q.choices[cIdx].img=dataUrl;if(isAutoFillFilenameEnabled&&!q.choices[cIdx].text.trim()&&rawName)q.choices[cIdx].text=rawName;}
       renderQuestionsEditList();
-    };
-    inp.click();
+    };inp.click();
   }
-  function clearFieldImage(role,qIdx,cIdx=null){
-    const q=getEditingContext().list[qIdx];if(!q)return;
-    if(role==='prompt')q.prompt.img='';else if(q.choices[cIdx])q.choices[cIdx].img='';
-    renderQuestionsEditList();
-  }
-  function cropFieldImage(role,qIdx,cIdx=null){
-    const q=getEditingContext().list[qIdx];if(!q)return;
-    const src=role==='prompt'?q.prompt.img:(q.choices[cIdx]?.img||'');if(!src)return;
-    openCropperWithSource(src,(cropped)=>{if(role==='prompt')q.prompt.img=cropped;else if(q.choices[cIdx])q.choices[cIdx].img=cropped;renderQuestionsEditList();});
-  }
-  function openPasteCatcherForField(role,qIdx,cIdx=null){
-    pasteCatcherTargetCallback=(dataUrl)=>{
-      const q=getEditingContext().list[qIdx];if(!q)return;
-      if(role==='prompt')q.prompt.img=dataUrl;else if(q.choices[cIdx])q.choices[cIdx].img=dataUrl;
-      renderQuestionsEditList();
-    };
-    document.getElementById('pasteCatcherModal').style.display='flex';
-    setTimeout(()=>document.getElementById('pasteCatcherZone').focus(),50);
-  }
+  function clearFieldImage(role,qIdx,cIdx=null){const q=getEditingContext().list[qIdx];if(!q)return;if(role==='prompt')q.prompt.img='';else if(q.choices[cIdx])q.choices[cIdx].img='';renderQuestionsEditList();}
+  function cropFieldImage(role,qIdx,cIdx=null){const q=getEditingContext().list[qIdx];if(!q)return;const src=role==='prompt'?q.prompt.img:(q.choices[cIdx]?.img||'');if(!src)return;openCropperWithSource(src,(cropped)=>{if(role==='prompt')q.prompt.img=cropped;else if(q.choices[cIdx])q.choices[cIdx].img=cropped;renderQuestionsEditList();});}
+  function openPasteCatcherForField(role,qIdx,cIdx=null){pasteCatcherTargetCallback=(dataUrl)=>{const q=getEditingContext().list[qIdx];if(!q)return;if(role==='prompt')q.prompt.img=dataUrl;else if(q.choices[cIdx])q.choices[cIdx].img=dataUrl;renderQuestionsEditList();};document.getElementById('pasteCatcherModal').style.display='flex';setTimeout(()=>document.getElementById('pasteCatcherZone').focus(),50);}
   function closePasteCatcher(){pasteCatcherTargetCallback=null;document.getElementById('pasteCatcherModal').style.display='none';}
-  document.getElementById('pasteCatcherZone').addEventListener('paste',async(e)=>{
-    const items=e.clipboardData?.items||[];
-    for(const it of items){
-      if(it.type.startsWith('image/')){
-        e.preventDefault();const file=it.getAsFile();if(!file)return;
-        const dataUrl=await readImageFileAsDataUrl(file);
-        if(pasteCatcherTargetCallback)pasteCatcherTargetCallback(dataUrl);
-        closePasteCatcher();return;
-      }
-    }
-  });
+  document.getElementById('pasteCatcherZone').addEventListener('paste',async(e)=>{const items=e.clipboardData?.items||[];for(const it of items){if(it.type.startsWith('image/')){e.preventDefault();const file=it.getAsFile();if(!file)return;const dataUrl=await readImageFileAsDataUrl(file);if(pasteCatcherTargetCallback)pasteCatcherTargetCallback(dataUrl);closePasteCatcher();return;}}});
 
-  function openCropperWithSource(src,cb){
-    rawSourceImageBase64=src;cropperCallback=cb;
-    const imgEl=document.getElementById('cropperTargetImg');imgEl.src=src;
-    document.getElementById('cropperModal').style.display='flex';
-    if(cropper){cropper.destroy();cropper=null;}
-    setTimeout(()=>{if(window.Cropper)cropper=new Cropper(imgEl,{viewMode:1,autoCropArea:0.85});},80);
-  }
+  function openCropperWithSource(src,cb){rawSourceImageBase64=src;cropperCallback=cb;const imgEl=document.getElementById('cropperTargetImg');imgEl.src=src;document.getElementById('cropperModal').style.display='flex';if(cropper){cropper.destroy();cropper=null;}setTimeout(()=>{if(window.Cropper)cropper=new Cropper(imgEl,{viewMode:1,autoCropArea:0.85});},80);}
   function closeCropperModal(){if(cropper){cropper.destroy();cropper=null;}cropperCallback=null;document.getElementById('cropperModal').style.display='none';}
   function applyOriginalFullImage(){if(cropperCallback&&rawSourceImageBase64)cropperCallback(rawSourceImageBase64);closeCropperModal();}
-  async function applyCroppedImage(){
-    if(!cropper){applyOriginalFullImage();return;}
-    const canvas=cropper.getCroppedCanvas({maxWidth:900,maxHeight:900,fillColor:'#FFFFFF'});
-    const out=canvas?canvas.toDataURL('image/jpeg',0.85):rawSourceImageBase64;
-    if(cropperCallback)cropperCallback(out);
-    closeCropperModal();
-  }
+  async function applyCroppedImage(){if(!cropper){applyOriginalFullImage();return;}const canvas=cropper.getCroppedCanvas({maxWidth:900,maxHeight:900,fillColor:'#FFFFFF'}),out=canvas?canvas.toDataURL('image/jpeg',0.85):rawSourceImageBase64;if(cropperCallback)cropperCallback(out);closeCropperModal();}
 
-  // ===== 素材重用盤（支援遞迴掃描所有層遞圖卡） =====
+  // ===== 素材重用盤（支援全選候選卡與優先顯示候選區） =====
   function collectReusableCards(scope){
     const cards=[],seen=new Set();
     const push=(item)=>{const key=`${item.role}|${item.text}|${item.img}`;if((!item.text&&!item.img)||seen.has(key))return;seen.add(key);cards.push(item);};
     const scanNode=(q,label)=>{
       if(!q)return;
       if(q.prompt)push({role:'prompt',text:q.prompt.text,connective:q.prompt.connective,img:q.prompt.img,question:q.prompt.question,connectiveQuestion:q.connectiveQuestion,feedbackText:q.feedbackText,meta:label});
-      (q.choices||[]).forEach(c=>{
-        push({role:'choice',text:c.text,connective:c.connective,img:c.img,feedbackText:c.feedbackText,meta:label});
-        if(c.followUp)scanNode(c.followUp,`${label}·延伸`);
-      });
+      (q.choices||[]).forEach(c=>{push({role:'choice',text:c.text,connective:c.connective,img:c.img,feedbackText:c.feedbackText,meta:label});if(c.followUp)scanNode(c.followUp,`${label}·延伸`);});
     };
     if(scope==='current'||scope==='library'){
       batchScenarioPool.forEach(b=>push({role:'batch_prompt',text:b.text,connective:'',img:b.img,meta:'批次情境區'}));
@@ -3178,7 +2915,8 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     assetPaletteMode=mode;assetTargetQIdx=qIdx;selectedAssetKeys.clear();
     document.getElementById('assetPromptModeBar').style.display=(mode==='prompt')?'block':'none';
     document.getElementById('assetScopeSelect').value=(mode==='batch_scenario'||mode==='batch_choice')?'other_library':'current';
-    document.getElementById('assetRoleSelect').value='all';document.getElementById('assetSearchInput').value='';
+    document.getElementById('assetRoleSelect').value=(mode==='choice'&&batchChoicePool.length>0)?'batch_choice':'all';
+    document.getElementById('assetSearchInput').value='';
     renderAssetPaletteGrid();document.getElementById('assetPaletteModal').style.display='flex';
   }
   function closeAssetPalette(){document.getElementById('assetPaletteModal').style.display='none';}
@@ -3190,19 +2928,23 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     currentAssetList.forEach((c,idx)=>{
       const key=`${idx}`,el=document.createElement('div');el.className='asset-card'+(selectedAssetKeys.has(key)?' selected':'');
       el.innerHTML=`<div class="asset-media">${renderCardVisualHtml(c,'mini')}<span class="asset-role-badge ${c.role}">${c.role.includes('prompt')?'情境':'選項'}</span><span class="asset-check-badge">✓</span></div><div class="asset-info"><div class="asset-text">${escapeHtml(c.text||'(無文字)')}</div><div class="asset-meta">${escapeHtml(c.meta||'')}</div></div>`;
-      el.addEventListener('click',()=>{
-        if(assetPaletteMode==='prompt'){selectedAssetKeys.clear();selectedAssetKeys.add(key);confirmInsertSelectedAssets();return;}
-        if(selectedAssetKeys.has(key))selectedAssetKeys.delete(key);else selectedAssetKeys.add(key);
-        renderAssetPaletteGrid();
-      });
+      el.addEventListener('click',()=>{if(assetPaletteMode==='prompt'){selectedAssetKeys.clear();selectedAssetKeys.add(key);confirmInsertSelectedAssets();return;}if(selectedAssetKeys.has(key))selectedAssetKeys.delete(key);else selectedAssetKeys.add(key);renderAssetPaletteGrid();});
       grid.appendChild(el);
     });
     updateAssetInsertBtn();
   }
   function updateAssetInsertBtn(){
-    const btn=document.getElementById('assetConfirmInsertBtn');
-    if(assetPaletteMode==='prompt'){btn.style.display='none';return;}
+    const btn=document.getElementById('assetConfirmInsertBtn'),selAll=document.getElementById('assetSelectAllBtn'),clrAll=document.getElementById('assetClearAllBtn');
+    const showMulti=(assetPaletteMode!=='prompt');
+    if(selAll)selAll.style.display=showMulti?'inline-flex':'none';
+    if(clrAll)clrAll.style.display=showMulti?'inline-flex':'none';
+    if(!showMulti){btn.style.display='none';return;}
     btn.style.display='inline-flex';btn.innerText=`➕ 加入已選的 ${selectedAssetKeys.size} 張圖卡`;
+  }
+  function toggleSelectAllVisibleAssets(selectAll){
+    selectedAssetKeys.clear();
+    if(selectAll){for(let i=0;i<currentAssetList.length;i++)selectedAssetKeys.add(`${i}`);}
+    renderAssetPaletteGrid();
   }
   function confirmInsertSelectedAssets(){
     const picks=Array.from(selectedAssetKeys).map(k=>currentAssetList[parseInt(k)]).filter(Boolean);
@@ -3212,21 +2954,27 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
       if(q&&p){q.prompt.text=p.text||'';q.prompt.img=p.img||'';if(p.connective)q.prompt.connective=p.connective;if(document.getElementById('assetIncludeQuestionCheck').checked&&p.role==='prompt'){if(p.question)q.prompt.question=p.question;if(p.connectiveQuestion)q.connectiveQuestion=p.connectiveQuestion;if(p.feedbackText)q.feedbackText=p.feedbackText;}renderQuestionsEditList();}
     }else if(assetPaletteMode==='choice'){
       const q=getEditingContext().list[assetTargetQIdx];
-      if(q){picks.forEach(p=>q.choices.push({id:uid('c'),text:p.text||'',connective:p.connective||'',isCorrect:false,hidden:false,includeInVocab:true,img:p.img||'',feedbackText:p.feedbackText||'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null}));renderQuestionsEditList();}
+      if(q){
+        cleanupEmptyDistractorPlaceholders(q);
+        const cfg=document.getElementById('bulkAutoApplyNewCheck')?.checked?getBulkDefaultsConfig():null;
+        picks.forEach(p=>{
+          if((q.choices||[]).some(ex=>isSameChoiceCard(ex,p)))return;
+          q.choices.push({id:uid('c'),text:p.text||'',connective:p.connective||((cfg&&cfg.useWrongConn)?cfg.wrongConn:''),isCorrect:false,hidden:false,includeInVocab:true,img:p.img||'',feedbackText:p.feedbackText||'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null});
+        });
+        renderQuestionsEditList();
+      }
     }else if(assetPaletteMode==='batch_scenario'){
       picks.forEach(p=>{const nq=createEmptyQuestion(2,true);nq.prompt.text=p.text||'';nq.prompt.img=p.img||'';editingQuestions.push(nq);batchScenarioPool.push({id:uid('bs'),text:p.text||'',img:p.img||'',linkedQId:nq.id});});
       renderBatchPools();if(editingPathStack.length===0)renderQuestionsEditList();
     }else if(assetPaletteMode==='batch_choice'){
-      picks.forEach(p=>batchChoicePool.push({id:uid('bc'),text:p.text||'',img:p.img||''}));
-      renderBatchPools();
+      picks.forEach(p=>batchChoicePool.push({id:uid('bc'),text:p.text||'',img:p.img||''}));renderBatchPools();
     }
     closeAssetPalette();
   }
 
   // ===== 複製選項到他題 / 曾用句 =====
   function openSendChoiceModal(qIdx,cIdx){
-    sendSourceQIdx=qIdx;sendSourceCIdx=cIdx;
-    const c=editingQuestions[qIdx]?.choices[cIdx];if(!c)return;
+    sendSourceQIdx=qIdx;sendSourceCIdx=cIdx;const c=editingQuestions[qIdx]?.choices[cIdx];if(!c)return;
     document.getElementById('sendChoicePreview').innerHTML=`${c.img?`<img src="${escapeAttr(c.img)}" style="width:44px;height:44px;object-fit:contain;border-radius:8px;background:#FFF;">`:''}<div><b>${escapeHtml(c.text||'(無文字)')}</b><div style="font-size:11.5px;color:#64748B;">連接詞：${escapeHtml(c.connective||'無')}</div></div>`;
     const list=document.getElementById('sendChoiceTargetList');list.innerHTML='';
     editingQuestions.forEach((q,i)=>{if(i===qIdx)return;const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:6px;cursor:pointer;background:#FFF;';row.innerHTML=`<input type="checkbox" class="send-target-chk" value="${i}"><span><b>第 ${i+1} 題：</b>${escapeHtml(q.prompt.text||'(未填情境)')}</span>`;list.appendChild(row);});
@@ -3235,35 +2983,18 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
   }
   function closeSendChoiceModal(){document.getElementById('sendChoiceModal').style.display='none';}
   function toggleSelectAllTargetQuestions(){const chks=Array.from(document.querySelectorAll('.send-target-chk')),allChecked=chks.every(x=>x.checked);chks.forEach(x=>x.checked=!allChecked);}
-  function confirmSendChoiceToTargets(){
-    const src=editingQuestions[sendSourceQIdx]?.choices[sendSourceCIdx];if(!src)return;
-    const targets=Array.from(document.querySelectorAll('.send-target-chk:checked')).map(x=>parseInt(x.value));
-    if(targets.length===0)return alert('請勾選至少一個目標題目！');
-    targets.forEach(tIdx=>{const clone=JSON.parse(JSON.stringify(src));clone.id=uid('c');clone.followUp=null;editingQuestions[tIdx].choices.push(clone);});
-    closeSendChoiceModal();renderQuestionsEditList();
-  }
-  function duplicateAndSendToNewQuestion(){
-    const src=editingQuestions[sendSourceQIdx]?.choices[sendSourceCIdx];if(!src)return;
-    const nq=createEmptyQuestion(0,true),clone=JSON.parse(JSON.stringify(src));clone.id=uid('c');clone.followUp=null;nq.choices.push(clone);
-    editingQuestions.push(nq);closeSendChoiceModal();renderQuestionsEditList();
-  }
+  function confirmSendChoiceToTargets(){const src=editingQuestions[sendSourceQIdx]?.choices[sendSourceCIdx];if(!src)return;const targets=Array.from(document.querySelectorAll('.send-target-chk:checked')).map(x=>parseInt(x.value));if(targets.length===0)return alert('請勾選至少一個目標題目！');targets.forEach(tIdx=>{const clone=JSON.parse(JSON.stringify(src));clone.id=uid('c');clone.followUp=null;editingQuestions[tIdx].choices.push(clone);});closeSendChoiceModal();renderQuestionsEditList();}
+  function duplicateAndSendToNewQuestion(){const src=editingQuestions[sendSourceQIdx]?.choices[sendSourceCIdx];if(!src)return;const nq=createEmptyQuestion(0,true),clone=JSON.parse(JSON.stringify(src));clone.id=uid('c');clone.followUp=null;nq.choices.push(clone);editingQuestions.push(nq);closeSendChoiceModal();renderQuestionsEditList();}
 
   function openSentencePicker(field,qIdx,cIdx=null){sentencePickerField=field;sentencePickerQIdx=qIdx;sentencePickerCIdx=cIdx;document.getElementById('sentenceSearchInput').value='';renderSentencePickerList();document.getElementById('sentencePickerModal').style.display='flex';}
   function renderSentencePickerList(){
     const scope=document.getElementById('sentenceScopeSelect').value,kw=(document.getElementById('sentenceSearchInput').value||'').trim().toLowerCase(),listEl=document.getElementById('sentencePickerList');
-    const set=new Set(),arr=[];
-    const add=(s)=>{const v=(s||'').trim();if(!v||set.has(v))return;set.add(v);arr.push(v);};
+    const set=new Set(),arr=[];const add=(s)=>{const v=(s||'').trim();if(!v||set.has(v))return;set.add(v);arr.push(v);};
     const scanQ=(q)=>{if(!q)return;add(q.prompt?.question);add(q.prompt?.feedbackText);add(q.connectiveQuestion);add(q.matchFeedbackText);add(q.wrongFeedbackText);add(q.feedbackText);(q.choices||[]).forEach(c=>{add(c.feedbackText);if(c.followUp)scanQ(c.followUp);});};
-    editingQuestions.forEach(scanQ);
-    if(scope==='library')getLibrary().forEach(l=>(l.questions||[]).forEach(scanQ));
-    const filtered=arr.filter(s=>!kw||s.toLowerCase().includes(kw));
-    listEl.innerHTML='';
+    editingQuestions.forEach(scanQ);if(scope==='library')getLibrary().forEach(l=>(l.questions||[]).forEach(scanQ));
+    const filtered=arr.filter(s=>!kw||s.toLowerCase().includes(kw));listEl.innerHTML='';
     if(filtered.length===0){listEl.innerHTML='<p style="color:#64748B;text-align:center;">尚無相符的曾用句</p>';return;}
-    filtered.forEach(s=>{
-      const item=document.createElement('div');item.className='sentence-item';
-      item.innerHTML=`<span>${escapeHtml(s)}</span><button type="button" class="btn btn-primary mini-btn">帶入</button>`;
-      item.addEventListener('click',()=>applyPickedSentence(s));listEl.appendChild(item);
-    });
+    filtered.forEach(s=>{const item=document.createElement('div');item.className='sentence-item';item.innerHTML=`<span>${escapeHtml(s)}</span><button type="button" class="btn btn-primary mini-btn">帶入</button>`;item.addEventListener('click',()=>applyPickedSentence(s));listEl.appendChild(item);});
   }
   function applyPickedSentence(txt){
     if(sentencePickerField.startsWith('bulk_')){
@@ -3283,8 +3014,105 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     document.getElementById('sentencePickerModal').style.display='none';
   }
 
-  // ===== 表格批次匯入 =====
-  function openBatchImportModal(){document.getElementById('batchImportModal').style.display='flex';}
+  // ===== 表格批次匯入 ／ 依題號更新現有題目 & 批次圖片區 Caption =====
+  function openBatchImportModal(){
+    const hasImgsOrPools=batchScenarioPool.length>0||batchChoicePool.length>0||editingQuestions.some(q=>q.prompt?.img||(q.choices||[]).some(c=>c.img));
+    switchBatchImportMode(hasImgsOrPools?'caption':'create');
+    renderCaptionUpdatePreview();
+    document.getElementById('batchImportModal').style.display='flex';
+  }
+  function switchBatchImportMode(mode){
+    document.getElementById('batchModeBtnCaption').classList.toggle('active',mode==='caption');
+    document.getElementById('batchModeBtnCreate').classList.toggle('active',mode==='create');
+    document.getElementById('batchPaneCaption').style.display=(mode==='caption')?'block':'none';
+    document.getElementById('batchPaneCreate').style.display=(mode==='create')?'block':'none';
+  }
+  function extractLeadingQuestionNum(str){
+    const m=String(str||'').trim().match(/^(?:q\s*|第\s*)?(\d+)(?:\s*題|\b)/i);
+    return m?parseInt(m[1],10):null;
+  }
+  function parseCaptionUpdateTable(rawText){
+    const lines=String(rawText||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean),rows=[];
+    let headerPromptConn='',headerChoiceConn='';
+    const connKeywords=['因為','如果','雖然','但係','點知','所以','結果','於是','或者','同埋','就'];
+    const splitCols=(line)=>{if(line.includes('\t'))return line.split('\t').map(s=>s.trim());if(/^\|.*\|$/.test(line))return line.slice(1,-1).split('|').map(s=>s.trim());return line.split(/\s{2,}/).map(s=>s.trim());};
+    for(let i=0;i<lines.length;i++){
+      const line=lines[i];if(/^\|?[\s:-]+(?:\|[\s:-]+)+\|?$/.test(line))continue;
+      const cols=splitCols(line).filter((c,idx,arr)=>!(arr.length>2&&c===''&&idx===arr.length-1));
+      if(cols.length<2)continue;
+      const joined=cols.join(' ');
+      if(i===0&&/題號|檔案名稱|情境|答案|圖\s*1|圖\s*2/.test(joined)&&!/^q\s*\d+/i.test(cols[0])){
+        if(cols.length>=2){const pCol=cols[cols.length-2]||'',cCol=cols[cols.length-1]||'';headerPromptConn=connKeywords.find(k=>pCol.includes(k))||'';headerChoiceConn=connKeywords.find(k=>cCol.includes(k))||'';}
+        continue;
+      }
+      let qNum=null,promptText='',choiceText='';
+      if(cols.length>=4){qNum=extractLeadingQuestionNum(cols[0]);promptText=cols[cols.length-2];choiceText=cols[cols.length-1];}
+      else if(cols.length===3){const maybeQ=extractLeadingQuestionNum(cols[0]);if(maybeQ!==null){qNum=maybeQ;promptText=cols[1];choiceText=cols[2];}else{promptText=cols[1];choiceText=cols[2];}}
+      else{promptText=cols[0];choiceText=cols[1];}
+      if(!promptText&&!choiceText)continue;
+      rows.push({qNum:qNum!==null?qNum:(rows.length+1),promptText:promptText.trim(),choiceText:choiceText.trim()});
+    }
+    return{rows,headerPromptConn,headerChoiceConn};
+  }
+  function findPoolItemForQNum(pool,qNum,usedIndices){
+    for(let i=0;i<pool.length;i++){if(usedIndices.has(i))continue;if(extractLeadingQuestionNum(pool[i].text)===qNum){usedIndices.add(i);return pool[i];}}
+    const idx=qNum-1;
+    if(idx>=0&&idx<pool.length&&!usedIndices.has(idx)){const tagNum=extractLeadingQuestionNum(pool[idx].text);if(tagNum===null||tagNum===qNum){usedIndices.add(idx);return pool[idx];}}
+    return null;
+  }
+  function renderCaptionUpdatePreview(){
+    const raw=document.getElementById('captionUpdateTextarea').value,box=document.getElementById('captionPreviewBox'),hint=document.getElementById('capDetectedConnHint');
+    const{rows,headerPromptConn,headerChoiceConn}=parseCaptionUpdateTable(raw);
+    if(hint)hint.innerText=(headerPromptConn||headerChoiceConn)?`(偵測到：情境「${headerPromptConn||'無'}」／答案「${headerChoiceConn||'無'}」)`:'';
+    if(rows.length===0){box.style.display='none';box.innerHTML='';return;}
+    box.style.display='block';
+    const summary=`<div style="font-weight:800;color:#065F46;margin-bottom:6px;">✅ 成功解析 ${rows.length} 筆資料（目前編輯器有 ${editingQuestions.length} 題、情境圖片區 ${batchScenarioPool.length} 張、候選答案區 ${batchChoicePool.length} 張）：</div>`;
+    const lines=rows.map(r=>{const ok=r.qNum>=1&&r.qNum<=editingQuestions.length,tag=ok?`<span style="color:#059669;">✓ 第 ${r.qNum} 題</span>`:`<span style="color:#D97706;">⚠️ 超出目前題數(第 ${r.qNum} 題)</span>`;return`<div style="padding:2px 0;border-bottom:1px dashed #A7F3D0;">${tag} ｜ 🟦 情境：<b>${escapeHtml(r.promptText)}</b> ｜ 🟧 答案：<b>${escapeHtml(r.choiceText)}</b></div>`;}).join('');
+    box.innerHTML=summary+lines;
+  }
+  function executeCaptionUpdate(){
+    const raw=document.getElementById('captionUpdateTextarea').value,{rows,headerPromptConn,headerChoiceConn}=parseCaptionUpdateTable(raw);
+    if(rows.length===0)return alert('請先貼上有效的表格資料！');
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
+    document.getElementById('btnAiUndo').style.display='inline-flex';
+    const overwrite=document.getElementById('capOverwriteCheck').checked,renamePools=document.getElementById('capRenamePoolsCheck').checked,autoAssignChoice=document.getElementById('capAutoAssignChoiceCheck').checked,syncDistractors=document.getElementById('capSyncDistractorCheck').checked,applyConn=document.getElementById('capApplyHeaderConnCheck').checked;
+    const usedS=new Set(),usedC=new Set(),imgToCaptionMap=new Map();
+    let updatedQCount=0,renamedPoolCount=0,autoAssignedCount=0;
+    rows.forEach(r=>{
+      const qi=r.qNum-1,q=(qi>=0&&qi<editingQuestions.length)?editingQuestions[qi]:null,ansParts=r.choiceText.split('/').map(s=>s.trim()).filter(Boolean),primaryAns=ansParts[0]||r.choiceText;
+      if(renamePools&&batchScenarioPool.length){
+        let sIdx=q?batchScenarioPool.findIndex((b,i)=>!usedS.has(i)&&b.linkedQId===q.id):-1,sItem=null;
+        if(sIdx>=0){usedS.add(sIdx);sItem=batchScenarioPool[sIdx];}else sItem=findPoolItemForQNum(batchScenarioPool,r.qNum,usedS);
+        if(sItem&&(overwrite||!String(sItem.text||'').trim())){sItem.text=r.promptText;renamedPoolCount++;}
+      }
+      let matchedCItem=null;
+      if(batchChoicePool.length){
+        matchedCItem=findPoolItemForQNum(batchChoicePool,r.qNum,usedC);
+        if(matchedCItem&&renamePools&&(overwrite||!String(matchedCItem.text||'').trim())){matchedCItem.text=primaryAns;renamedPoolCount++;}
+        if(matchedCItem&&matchedCItem.img&&primaryAns)imgToCaptionMap.set(matchedCItem.img,primaryAns);
+      }
+      if(q){
+        if(r.promptText&&(overwrite||!String(q.prompt.text||'').trim()))q.prompt.text=r.promptText;
+        if(applyConn&&headerPromptConn)q.prompt.connective=headerPromptConn;
+        const correctChoices=(q.choices||[]).filter(c=>!c.hidden&&c.isCorrect),targets=correctChoices.length?correctChoices:(q.choices[0]?[q.choices[0]]:[]);
+        targets.forEach((tc,idx)=>{
+          const newText=ansParts[idx]||primaryAns;
+          if(idx===0&&autoAssignChoice&&matchedCItem&&matchedCItem.img&&!tc.img){tc.img=matchedCItem.img;tc.isCorrect=true;autoAssignedCount++;}
+          if(newText&&(overwrite||!String(tc.text||'').trim()))tc.text=newText;
+          if(applyConn&&headerChoiceConn)tc.connective=headerChoiceConn;
+          if(tc.img&&tc.text)imgToCaptionMap.set(tc.img,tc.text);
+        });
+        updatedQCount++;
+      }
+    });
+    let syncedDistractors=0;
+    if(syncDistractors&&imgToCaptionMap.size>0){
+      editingQuestions.forEach(q=>{(q.choices||[]).forEach(c=>{if(!c.isCorrect&&c.img&&imgToCaptionMap.has(c.img)){if(overwrite||!String(c.text||'').trim()){c.text=imgToCaptionMap.get(c.img);syncedDistractors++;}}});});
+    }
+    renderBatchPools();renderQuestionsEditList();document.getElementById('batchImportModal').style.display='none';
+    alert(`✅ Caption 更新完成！\n• 更新題目：${updatedQCount} 題\n• 更新批次圖片區名稱：${renamedPoolCount} 張\n• 自動配對放入正確答案圖：${autoAssignedCount} 題\n• 同步相同圖片干擾卡：${syncedDistractors} 張\n（如需退回，可按編輯器上方「↩️ 復原 AI 修改」）`);
+  }
+
   function fillBatchImportExample(){document.getElementById('batchImportTextarea').value=`我吃薯條\t因為\t想食薯條要去邊度？\t去麥當勞\t所以\t去刷牙/去游水\t所以\t無錯啦！\n下雨了\t因為\t落雨出門要帶咩？\t雨傘/雨衣\t所以\t太陽眼鏡/泳衣\t所以\t無錯，唔會淋濕啦！`;}
   function downloadExcelCsvTemplate(){
     const csv='\uFEFF情境名稱,情境連接詞,引入提問,正確答案(多個用/分隔),正確連接詞,干擾選項(多個用/分隔),干擾連接詞,過關前回饋,問題提示\n我吃薯條,因為,想食薯條要去邊度？,去麥當勞,所以,去刷牙/去游水,所以,無錯啦！,\n';
@@ -3295,14 +3123,9 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean),newQs=[];
     lines.forEach((line,idx)=>{
       const cols=line.split('\t');if(idx===0&&cols[0]==='情境名稱')return;
-      const pText=(cols[0]||'').trim(),pConn=(cols[1]||'').trim(),pQ=(cols[2]||'').trim();
-      const okArr=(cols[3]||'').split('/').map(x=>x.trim()).filter(Boolean),okConn=(cols[4]||'').trim();
-      const ngArr=(cols[5]||'').split('/').map(x=>x.trim()).filter(Boolean),ngConn=(cols[6]||'').trim();
-      const fb=(cols[7]||'').trim(),cQ=(cols[8]||'').trim();
+      const pText=(cols[0]||'').trim(),pConn=(cols[1]||'').trim(),pQ=(cols[2]||'').trim(),okArr=(cols[3]||'').split('/').map(x=>x.trim()).filter(Boolean),okConn=(cols[4]||'').trim(),ngArr=(cols[5]||'').split('/').map(x=>x.trim()).filter(Boolean),ngConn=(cols[6]||'').trim(),fb=(cols[7]||'').trim(),cQ=(cols[8]||'').trim();
       if(!pText&&okArr.length===0)return;
-      const q=createEmptyQuestion(0,true);
-      q.prompt.text=pText;if(pConn)q.prompt.connective=pConn;if(pQ)q.prompt.question=pQ;
-      if(fb)q.feedbackText=fb;if(cQ)q.connectiveQuestion=cQ;
+      const q=createEmptyQuestion(0,true);q.prompt.text=pText;if(pConn)q.prompt.connective=pConn;if(pQ)q.prompt.question=pQ;if(fb)q.feedbackText=fb;if(cQ)q.connectiveQuestion=cQ;
       okArr.forEach(t=>q.choices.push({id:uid('c'),text:t,connective:okConn,isCorrect:true,hidden:false,includeInVocab:true,img:'',feedbackText:'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null}));
       ngArr.forEach(t=>q.choices.push({id:uid('c'),text:t,connective:ngConn,isCorrect:false,hidden:false,includeInVocab:true,img:'',feedbackText:'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null}));
       if(q.choices.length===0)q.choices.push({id:uid('c'),text:'',connective:'',isCorrect:true,hidden:false,includeInVocab:true,img:'',feedbackText:'',speakFeedback:true,followUpSkipMode:'inherit',followUp:null});
@@ -3313,13 +3136,16 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     editingPathStack=[];document.getElementById('batchImportModal').style.display='none';renderEditorBreadcrumbBar();renderQuestionsEditList();
   }
 
-  // ===== PDF 工作紙 =====
+  // ===== PDF 工作紙（官方逐頁組裝法，絕不空白、不偏移、滿頁排版） =====
   const PDF_THEMES=[{id:'sky',name:'粉藍',bg:'#F0F7FF',accent:'#2563EB',border:'#93C5FD'},{id:'mint',name:'薄荷',bg:'#ECFDF5',accent:'#059669',border:'#6EE7B7'},{id:'peach',name:'粉桃',bg:'#FFF1F2',accent:'#E11D48',border:'#FDA4AF'},{id:'lemon',name:'淡黃',bg:'#FEFCE8',accent:'#D97706',border:'#FDE047'},{id:'clean',name:'純白',bg:'#FFFFFF',accent:'#334155',border:'#CBD5E1'}];
   let activePdfTheme=PDF_THEMES[0],customPdfBgColor='';
   function openPdfOptionsModal(){
     const savedInstr=localStorage.getItem('matching_pdf_instr')||'請看左邊的情境圖，從最後的「圖卡選擇頁」剪下最適合的圖卡貼在右方格內，並說出完整句子：';
     document.getElementById('pdfInstructionInput').value=savedInstr;
     document.getElementById('pdfRowsPerPageSelect').value=localStorage.getItem('matching_pdf_rows')||'4';
+    const cSel=document.getElementById('pdfCutoutColsSelect'),rSel=document.getElementById('pdfCutoutRowsSelect');
+    if(cSel)cSel.value=localStorage.getItem('matching_pdf_cutout_cols')||'3';
+    if(rSel)rSel.value=localStorage.getItem('matching_pdf_cutout_rows')||'4';
     renderPdfThemeSwatches();updatePdfCutoutCountPreview();
     document.getElementById('pdfOptionsModal').style.display='flex';
   }
@@ -3328,8 +3154,7 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     PDF_THEMES.forEach(th=>{
       const btn=document.createElement('button');btn.type='button';btn.className='btn mini-btn';
       btn.style.cssText=`background:${th.bg};color:${th.accent};border:${(!customPdfBgColor&&activePdfTheme.id===th.id)?'2.5px solid '+th.accent:'1px solid #CBD5E1'};`;
-      btn.innerText=th.name;btn.onclick=()=>{customPdfBgColor='';activePdfTheme=th;renderPdfThemeSwatches();};
-      box.appendChild(btn);
+      btn.innerText=th.name;btn.onclick=()=>{customPdfBgColor='';activePdfTheme=th;renderPdfThemeSwatches();};box.appendChild(btn);
     });
   }
   function selectCustomPdfBg(hex){customPdfBgColor=hex;renderPdfThemeSwatches();}
@@ -3338,15 +3163,7 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     const walk=(q,numStr,parentHint)=>{
       if(!q)return;
       flat.push({q,numStr,parentHint});
-      if(includeFollowUps){
-        let subIdx=1;
-        (q.choices||[]).forEach(c=>{
-          if(!c.hidden&&c.followUp){
-            walk(c.followUp,`${numStr}-${subIdx}`,`承接「${c.text||'選項'}」`);
-            subIdx++;
-          }
-        });
-      }
+      if(includeFollowUps){let subIdx=1;(q.choices||[]).forEach(c=>{if(!c.hidden&&c.followUp){walk(c.followUp,`${numStr}-${subIdx}`,`承接「${c.text||'選項'}」`);subIdx++;}});}
     };
     editingQuestions.forEach((q,i)=>walk(q,`${i+1}`,''));
     return flat;
@@ -3362,18 +3179,24 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     return items.sort(()=>Math.random()-0.5);
   }
   function updatePdfCutoutCountPreview(){
-    const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked;
-    const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+    const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked,dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+    const cols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3,rows=parseInt(document.getElementById('pdfCutoutRowsSelect')?.value)||4,perPage=cols*rows;
+    const tag=document.getElementById('pdfCutoutPerPageTag');if(tag)tag.innerText=`(每頁 ${perPage} 張)`;
     const flat=collectFlattenedPdfNodes(includeFU),cutouts=collectPdfCutoutItems(flat,dupMode);
-    document.getElementById('pdfCutoutCountInfo').innerText=`將產生 ${flat.length} 題配對題，共 ${cutouts.length} 張剪貼圖卡。`;
+    const qPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect')?.value)||4;
+    const qPages=Math.max(1,Math.ceil(flat.length/qPerPage)),cPages=cutouts.length>0?Math.ceil(cutouts.length/perPage):0;
+    document.getElementById('pdfCutoutCountInfo').innerText=`將產生 ${flat.length} 題配對題（約 ${qPages} 頁），共 ${cutouts.length} 張剪貼圖卡（採 橫${cols}×直${rows}，共 ${cPages} 頁）。`;
   }
- async function confirmGenerateWorksheetPDF(){
+  async function confirmGenerateWorksheetPDF(){
     if(typeof html2pdf==='undefined')return alert('PDF 元件載入中，請稍候再試！');
     const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
     if(flat.length===0)return alert('目前沒有可匯出的題目！');
 
     const instr=document.getElementById('pdfInstructionInput').value.trim();localStorage.setItem('matching_pdf_instr',instr);
     const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
+    const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
+    const cutoutRows=parseInt(document.getElementById('pdfCutoutRowsSelect')?.value)||4;
+    const cutoutsPerPage=cutoutCols*cutoutRows;
     const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
     document.getElementById('pdfOptionsModal').style.display='none';
     document.getElementById('pdfStagingOverlay').style.display='flex';
@@ -3382,59 +3205,61 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
     const bg=customPdfBgColor||activePdfTheme.bg,accent=activePdfTheme.accent,border=activePdfTheme.border;
     const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
 
-    const makeImgHtml=(src,maxH)=>(src&&src.trim())?`<img src="${escapeAttr(src)}" ${/^https?:\/\//i.test(src)?'crossorigin="anonymous"':''} style="max-height:${maxH}px;max-width:100%;object-fit:contain;display:block;margin:0 auto 4px;">`:'';
+    // A4 margin 6mm (198mm x 285mm) 在 730px 寬下滿頁高約 1050px；設 1020px 撐滿且每頁各自成頁絕不溢頁
+    const PAGE_W=730,PAGE_H=1020;
+    const makeImgHtml=(src,maxH)=>(src&&src.trim())?`<img src="${escapeAttr(src)}" ${/^https?:\/\//i.test(src)?'crossorigin="anonymous"':''} style="max-height:${maxH}px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;">`:'';
     const pageChunks=[];
+
+    const qRowAvailH=Math.floor((PAGE_H-28-58-10*(rowsPerPage-1))/rowsPerPage);
+    const qImgMaxH=Math.max(54,qRowAvailH-64);
+    const qFontSize=rowsPerPage<=3?14.5:(rowsPerPage>=6?12:13);
 
     for(let i=0;i<flat.length;i+=rowsPerPage){
       const slice=flat.slice(i,i+rowsPerPage);
-      const rowMinH=Math.round(740/rowsPerPage);
-      const imgMaxH=Math.round(500/rowsPerPage);
       const rowsHtml=slice.map(({q,numStr,parentHint})=>{
         const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
         return`
-        <div class="pdf-avoid-break" style="box-sizing:border-box;display:flex;align-items:stretch;gap:12px;border:1.5px solid ${border};border-radius:12px;padding:8px 10px;background:#FFF;margin-bottom:8px;min-height:${rowMinH}px;">
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1.5px dashed #CBD5E1;padding-right:10px;text-align:center;">
-            <div style="font-size:11px;font-weight:800;color:${accent};margin-bottom:3px;">第 ${escapeHtml(numStr)} 題 ${parentHint?`<span style="color:#6D28D9;">(${escapeHtml(parentHint)})</span>`:''}</div>
-            ${makeImgHtml(q.prompt.img,imgMaxH)}
-            <div style="font-size:13px;font-weight:800;color:#1E293B;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
+        <div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;display:flex;align-items:stretch;gap:12px;border:1.5px solid ${border};border-radius:12px;padding:8px 12px;background:#FFF;">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-right:1.5px dashed #CBD5E1;padding-right:10px;text-align:center;">
+            <div style="font-size:11.5px;font-weight:800;color:${accent};line-height:1.15;">第 ${escapeHtml(numStr)} 題 ${parentHint?`<span style="color:#6D28D9;">(${escapeHtml(parentHint)})</span>`:''}</div>
+            <div style="flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;">${makeImgHtml(q.prompt.img,qImgMaxH)}</div>
+            <div style="font-size:${qFontSize}px;font-weight:800;color:#1E293B;line-height:1.2;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12.5px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
         </div>`;
       }).join('');
-      pageChunks.push(`<div style="box-sizing:border-box;width:100%;background:${bg};padding:14px;border-radius:12px;"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:6px;margin-bottom:8px;"><div style="max-width:72%;"><div style="font-size:17px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(instr)}</div></div><div style="font-size:11px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div>${rowsHtml}</div>`);
+      pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:14px 16px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:6px;margin-bottom:10px;"><div style="max-width:72%;"><div style="font-size:17px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(instr)}</div></div><div style="font-size:11px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:10px;">${rowsHtml}</div></div>`);
     }
 
-    const CUTOUTS_PER_PAGE=20;
-    for(let i=0;i<cutouts.length;i+=CUTOUTS_PER_PAGE){
-      const slice=cutouts.slice(i,i+CUTOUTS_PER_PAGE);
-      const cardsHtml=slice.map(c=>`<div class="pdf-avoid-break" style="box-sizing:border-box;border:1.5px dashed #64748B;border-radius:10px;padding:6px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;height:132px;text-align:center;">${makeImgHtml(c.img,82)}<div style="font-size:12px;font-weight:800;color:#1E293B;line-height:1.2;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`).join('');
-      pageChunks.push(`<div style="box-sizing:border-box;width:100%;background:#FFF;padding:14px;"><div style="font-size:15px;font-weight:900;color:${accent};margin-bottom:8px;">✂️ 圖卡選擇頁（請沿虛線剪下）${cutouts.length>CUTOUTS_PER_PAGE?` - ${Math.floor(i/CUTOUTS_PER_PAGE)+1}`:''}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">${cardsHtml}</div></div>`);
+    const cutoutGap=10,cutoutCellH=Math.floor((PAGE_H-24-30-cutoutGap*(cutoutRows-1))/cutoutRows);
+    const cutoutImgMaxH=Math.max(44,cutoutCellH-48),cutoutFontSize=cutoutCols>=5?11:(cutoutCols<=3?13.5:12),totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
+
+    for(let i=0;i<cutouts.length;i+=cutoutsPerPage){
+      const slice=cutouts.slice(i,i+cutoutsPerPage);
+      const cardsHtml=slice.map(c=>`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:7px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;text-align:center;"><div style="flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div><div style="flex-shrink:0;font-size:${cutoutFontSize}px;font-weight:800;color:#1E293B;line-height:1.2;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`).join('');
+      pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:12px 14px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:15px;font-weight:900;color:${accent};margin-bottom:8px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
     }
 
-    // 用純靜態容器（不使用 position:fixed / z-index:-10 的 #pdfRenderHost）
-    const pdfRoot=document.createElement('div');
-    pdfRoot.style.cssText='width:730px;margin:0;padding:0;background:#FFFFFF;color:#0F172A;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;';
-    pdfRoot.innerHTML=pageChunks.join('<div class="html2pdf__page-break"></div>');
+    const pdfWrapper=document.createElement('div');
+    pdfWrapper.style.cssText=`position:fixed;left:0;top:0;width:${PAGE_W}px;margin:0;padding:0;background:#FFFFFF;color:#0F172A;z-index:2999;pointer-events:none;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;`;
+    pdfWrapper.innerHTML=pageChunks.join('');
+    document.body.appendChild(pdfWrapper);
 
-    // 等待所有圖片預載解碼，避免圖卡空白
-    const imgEls=Array.from(pdfRoot.querySelectorAll('img'));
+    const imgEls=Array.from(pdfWrapper.querySelectorAll('img'));
     await Promise.all(imgEls.map(im=>new Promise(res=>{
-      const loader=new Image();
-      const src=im.getAttribute('src')||'';
+      const loader=new Image(),src=im.getAttribute('src')||'';
       if(/^https?:\/\//i.test(src))loader.crossOrigin='anonymous';
       const done=()=>{clearTimeout(t);res();};
       const t=setTimeout(done,4000);
-      loader.onload=done;
-      loader.onerror=()=>{im.style.display='none';done();};
-      loader.src=src;
+      loader.onload=done;loader.onerror=()=>{im.style.display='none';done();};loader.src=src;
     })));
 
     try{
-      await html2pdf().set({
+      const pageEls=Array.from(pdfWrapper.querySelectorAll('.pdf-page-sheet'));
+      const pdfOpt={
         margin:[6,6,6,6],
         filename:`${title}.pdf`,
         image:{type:'jpeg',quality:0.92},
-        pagebreak:{mode:['css','legacy'],avoid:['.pdf-avoid-break']},
         html2canvas:{
           scale:2,
           useCORS:true,
@@ -3443,23 +3268,30 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
           scrollY:0,
           backgroundColor:'#FFFFFF',
           onclone:(clonedDoc)=>{
-            clonedDoc.documentElement.style.cssText='height:auto!important;overflow:visible!important;';
-            clonedDoc.body.style.cssText='height:auto!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;';
+            clonedDoc.documentElement.style.cssText=`height:auto!important;width:${PAGE_W}px!important;overflow:visible!important;`;
+            clonedDoc.body.style.cssText=`display:block!important;width:${PAGE_W}px!important;height:auto!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
+            Array.from(clonedDoc.body.children).forEach(ch=>{
+              if(!ch.classList.contains('html2pdf__overlay'))ch.style.display='none';
+            });
             const ov=clonedDoc.querySelector('.html2pdf__overlay');
-            if(ov){
-              ov.style.position='static';
-              ov.style.overflow='visible';
-              ov.style.opacity='1';
-              ov.style.width='auto';
-              ov.style.height='auto';
-            }
+            if(ov)ov.style.cssText=`position:static!important;width:${PAGE_W}px!important;height:auto!important;overflow:visible!important;opacity:1!important;margin:0!important;padding:0!important;left:0!important;top:0!important;`;
+            const ct=clonedDoc.querySelector('.html2pdf__container');
+            if(ct)ct.style.cssText=`position:static!important;display:block!important;width:${PAGE_W}px!important;height:auto!important;margin:0!important;padding:0!important;left:0!important;top:0!important;background:#FFFFFF!important;`;
           }
         },
         jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
-      }).from(pdfRoot).save();
+      };
+      let worker=html2pdf().set(pdfOpt).from(pageEls[0]).toPdf();
+      for(let pIdx=1;pIdx<pageEls.length;pIdx++){
+        worker=worker.get('pdf').then(pdf=>{pdf.addPage();}).from(pageEls[pIdx]).toContainer().toCanvas().toPdf();
+      }
+      await worker.save();
     }
     catch(e){alert('產生 PDF 失敗：'+e.message);}
-    finally{document.getElementById('pdfStagingOverlay').style.display='none';}
+    finally{
+      if(pdfWrapper.parentNode)pdfWrapper.parentNode.removeChild(pdfWrapper);
+      document.getElementById('pdfStagingOverlay').style.display='none';
+    }
   }
 
   // ===== 題庫 / 匯出 / 匯入 =====
@@ -3502,59 +3334,135 @@ ${extraInstr?`【額外教學要求】${extraInstr}\n`:''}
   function showImportStatus(msg,isErr=false){const el=document.getElementById('importStatusMsg');el.className=`import-status-msg ${isErr?'error':'info'}`;el.innerText=msg;}
   function processImportedPayload(rawObj){
     const arr=Array.isArray(rawObj)?rawObj:[rawObj],lib=getLibrary();let first=null,count=0;
-    arr.forEach(r=>{
-      const norm=normalizeLesson(r);
-      if(norm&&norm.questions.length>0){
-        const idx=lib.findIndex(x=>x.id===norm.id);
-        if(idx>=0)norm.id=uid('lesson');
-        lib.push(norm);if(!first)first=norm;count++;
-      }
-    });
+    arr.forEach(r=>{const norm=normalizeLesson(r);if(norm&&norm.questions.length>0){const idx=lib.findIndex(x=>x.id===norm.id);if(idx>=0)norm.id=uid('lesson');lib.push(norm);if(!first)first=norm;count++;}});
     if(count===0)return showImportStatus('❌ 檔案內找不到有效的配對題目！',true);
     saveLibrary(lib);closeImportModal();loadLesson(first,false);
   }
-  function importByFile(e){
-    const file=e.target.files[0];e.target.value='';if(!file)return;
-    const r=new FileReader();
-    r.onload=(ev)=>{try{processImportedPayload(JSON.parse(ev.target.result));}catch(err){showImportStatus('❌ JSON 格式錯誤：'+err.message,true);}};
-    r.readAsText(file);
+  function importByFile(e){const file=e.target.files[0];e.target.value='';if(!file)return;const r=new FileReader();r.onload=(ev)=>{try{processImportedPayload(JSON.parse(ev.target.result));}catch(err){showImportStatus('❌ JSON 格式錯誤：'+err.message,true);}};r.readAsText(file);}
+  function normalizeImportUrl(url){let u=String(url||'').trim();const gh=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);if(gh)u=`https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3]}`;return u;}
+  async function importByUrlInput(){const raw=document.getElementById('importUrlInput').value;if(!raw.trim())return showImportStatus('請先輸入網址！',true);const url=normalizeImportUrl(raw);showImportStatus('🌐 正在下載教材，請稍候...');try{const res=await fetch(url);if(!res.ok)throw new Error(`HTTP ${res.status}`);const json=await res.json();processImportedPayload(json);}catch(err){showImportStatus('❌ 下載或解析失敗：'+err.message,true);}}
+  function handleQrDecodedText(txt){const s=String(txt||'').trim();if(/^https?:\/\//i.test(s)){document.getElementById('importUrlInput').value=s;importByUrlInput();}else{try{processImportedPayload(JSON.parse(s));}catch(e){showImportStatus('QR 內容非有效網址或 JSON：'+s,true);}}}
+  async function startQrScanner(){if(typeof Html5Qrcode==='undefined')return showImportStatus('QR 掃描模組載入失敗！',true);document.getElementById('qrReaderContainer').style.display='block';try{html5QrScanner=new Html5Qrcode('qrReader');await html5QrScanner.start({facingMode:'environment'},{fps:10,qrbox:220},(txt)=>{stopQrScanner();handleQrDecodedText(txt);},()=>{});}catch(err){showImportStatus('無法開啟相機：'+err,true);stopQrScanner();}}
+  function stopQrScanner(){if(html5QrScanner){try{html5QrScanner.stop().then(()=>html5QrScanner.clear()).catch(()=>{});}catch(e){}html5QrScanner=null;}const c=document.getElementById('qrReaderContainer');if(c)c.style.display='none';}
+  async function scanQrImageFile(e){const file=e.target.files[0];e.target.value='';if(!file||typeof Html5Qrcode==='undefined')return;try{const qr=new Html5Qrcode('qrFileTempReader'),res=await qr.scanFile(file,true);qr.clear();handleQrDecodedText(res);}catch(err){showImportStatus('❌ 無法從圖片辨識出 QR Code',true);}}
+
+// ===== WebP 智慧壓縮 ＋ 一鍵瘦身舊圖 ＋ 去重複匯出 =====
+  const CAN_EXPORT_WEBP=(()=>{try{const c=document.createElement('canvas');c.width=2;c.height=2;return c.toDataURL('image/webp',0.8).startsWith('data:image/webp');}catch(e){return false;}})();
+  function compressImageDataUrl(dataUrl,maxSide=720,quality=0.82){
+    return new Promise((resolve)=>{
+      if(!dataUrl||!String(dataUrl).startsWith('data:image/')){resolve(dataUrl);return;}
+      const img=new Image();
+      img.onload=()=>{
+        const maxDim=Math.max(img.width,img.height);
+        if(dataUrl.startsWith('data:image/webp')&&maxDim<=maxSide){resolve(dataUrl);return;}
+        const scale=Math.min(1,maxSide/Math.max(1,maxDim));
+        const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const ctx=c.getContext('2d');
+        if(!CAN_EXPORT_WEBP){ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);}
+        ctx.drawImage(img,0,0,w,h);
+        const mime=CAN_EXPORT_WEBP?'image/webp':'image/jpeg';
+        const out=c.toDataURL(mime,quality);
+        resolve((maxDim<=maxSide&&out.length>=dataUrl.length)?dataUrl:out);
+      };
+      img.onerror=()=>resolve(dataUrl);
+      img.src=dataUrl;
+    });
   }
-  function normalizeImportUrl(url){
-    let u=String(url||'').trim();
-    const gh=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);
-    if(gh)u=`https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3]}`;
-    return u;
+  function exportJSON(){
+    if(!currentLesson)return alert('目前沒有載入練習可匯出！');
+    const packed=packLessonAssets(currentLesson);
+    const data=JSON.stringify(packed);
+    const blob=new Blob([data],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${currentLesson.title||'matching_lesson'}.json`;a.click();
   }
-  async function importByUrlInput(){
-    const raw=document.getElementById('importUrlInput').value;if(!raw.trim())return showImportStatus('請先輸入網址！',true);
-    const url=normalizeImportUrl(raw);showImportStatus('🌐 正在下載教材，請稍候...');
-    try{const res=await fetch(url);if(!res.ok)throw new Error(`HTTP ${res.status}`);const json=await res.json();processImportedPayload(json);}
-    catch(err){showImportStatus('❌ 下載或解析失敗：'+err.message,true);}
+  function openOptimizeImagesDialog(){
+    const rawPreviewObj={id:'tmp',title:document.getElementById('lessonTitleInput')?.value||'',batchScenarioPool,batchChoicePool,questions:editingQuestions};
+    const rawBytes=JSON.stringify(rawPreviewObj).length;
+    const packedObj=packLessonAssets(rawPreviewObj);
+    const dedupBytes=JSON.stringify(packedObj).length;
+    const uniqueCount=Object.keys(packedObj.assets||{}).length;
+    if(uniqueCount===0)return alert('目前練習內沒有可瘦身的內嵌圖片！');
+
+    const toMB=(b)=>(b/1048576).toFixed(2)+' MB';
+    let modal=document.getElementById('optimizeImgModal');
+    if(!modal){
+      modal=document.createElement('div');modal.id='optimizeImgModal';modal.className='modal-overlay';modal.style.zIndex='1360';
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML=`
+      <div class="modal-box" style="max-width:500px;">
+        <div class="modal-title">🪄 圖片瘦身與畫質保留設定</div>
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:9px 12px;font-size:0.84rem;color:#1E3A8A;margin-bottom:10px;line-height:1.5;">
+          • 偵測到 <b>${uniqueCount}</b> 張獨立圖片（未去重複前約 <b>${toMB(rawBytes)}</b>）<br>
+          • 匯出時已會自動去重複，目前約 <b>${toMB(dedupBytes)}</b>（畫質 100% 不變）<br>
+          • 系統支援格式：<b>${CAN_EXPORT_WEBP?'WebP 高壓縮插畫無毛邊':'JPEG 相容模式'}</b>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;font-size:0.85rem;">
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1.5px solid #A7F3D0;background:#ECFDF5;border-radius:10px;cursor:pointer;">
+            <input type="radio" name="optImgPreset" value="760,0.85" style="margin-top:3px;accent-color:#059669;">
+            <div><b style="color:#065F46;">✨ 高畫質保留（760px・WebP 0.85）</b><div style="font-size:0.76rem;color:#047857;">肉眼幾乎看不出與原圖差別，適合細字或列印放大</div></div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1.5px solid #93C5FD;background:#EFF6FF;border-radius:10px;cursor:pointer;">
+            <input type="radio" name="optImgPreset" value="640,0.80" checked style="margin-top:3px;accent-color:#2563EB;">
+            <div><b style="color:#1E40AF;">⚖️ 均衡推薦（640px・WebP 0.80）</b><div style="font-size:0.76rem;color:#1D4ED8;">平板作答＋A4 工作紙列印皆清晰，容量通常縮至 ~1MB</div></div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1.5px solid #CBD5E1;background:#F8FAFC;border-radius:10px;cursor:pointer;">
+            <input type="radio" name="optImgPreset" value="480,0.74" style="margin-top:3px;accent-color:#475569;">
+            <div><b style="color:#334155;">🚀 極致輕量（480px・WebP 0.74）</b><div style="font-size:0.76rem;color:#64748B;">題目超多或想用通訊軟體秒傳時使用</div></div>
+          </label>
+        </div>
+        <div id="optImgRunStatus" style="display:none;font-size:0.84rem;font-weight:800;color:#059669;margin-bottom:10px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('optimizeImgModal').style.display='none'">取消</button>
+          <button type="button" class="btn btn-success" id="btnRunOptImgs" onclick="runOptimizeLessonImages()">🪄 立即瘦身目前圖片</button>
+        </div>
+      </div>`;
+    modal.style.display='flex';
   }
-  function handleQrDecodedText(txt){
-    const s=String(txt||'').trim();
-    if(/^https?:\/\//i.test(s)){document.getElementById('importUrlInput').value=s;importByUrlInput();}
-    else{try{processImportedPayload(JSON.parse(s));}catch(e){showImportStatus('QR 內容非有效網址或 JSON：'+s,true);}}
-  }
-  async function startQrScanner(){
-    if(typeof Html5Qrcode==='undefined')return showImportStatus('QR 掃描模組載入失敗！',true);
-    document.getElementById('qrReaderContainer').style.display='block';
-    try{
-      html5QrScanner=new Html5Qrcode('qrReader');
-      await html5QrScanner.start({facingMode:'environment'},{fps:10,qrbox:220},(txt)=>{stopQrScanner();handleQrDecodedText(txt);},()=>{});
-    }catch(err){showImportStatus('無法開啟相機：'+err,true);stopQrScanner();}
-  }
-  function stopQrScanner(){
-    if(html5QrScanner){try{html5QrScanner.stop().then(()=>html5QrScanner.clear()).catch(()=>{});}catch(e){}html5QrScanner=null;}
-    const c=document.getElementById('qrReaderContainer');if(c)c.style.display='none';
-  }
-  async function scanQrImageFile(e){
-    const file=e.target.files[0];e.target.value='';if(!file||typeof Html5Qrcode==='undefined')return;
-    try{const qr=new Html5Qrcode('qrFileTempReader'),res=await qr.scanFile(file,true);qr.clear();handleQrDecodedText(res);}
-    catch(err){showImportStatus('❌ 無法從圖片辨識出 QR Code',true);}
+  async function runOptimizeLessonImages(){
+    const sel=document.querySelector('input[name="optImgPreset"]:checked')?.value||'640,0.80';
+    const[maxSideStr,qualStr]=sel.split(',');
+    const maxSide=parseInt(maxSideStr)||640,quality=parseFloat(qualStr)||0.80;
+    const btn=document.getElementById('btnRunOptImgs'),st=document.getElementById('optImgRunStatus');
+    if(btn)btn.disabled=true;
+    if(st){st.style.display='block';st.style.color='#0369A1';st.innerText='🔄 正在以高畫質 WebP 優化圖片中...';}
+
+    const beforeBytes=JSON.stringify(packLessonAssets({id:'tmp',batchScenarioPool,batchChoicePool,questions:editingQuestions})).length;
+    aiUndoSnapshot=JSON.stringify(editingQuestions);captionPoolUndoSnapshot=JSON.stringify({s:batchScenarioPool,c:batchChoicePool});
+    document.getElementById('btnAiUndo').style.display='inline-flex';
+
+    const cache=new Map();
+    const optUrl=async(src)=>{
+      const s=String(src||'').trim();
+      if(!s||!s.startsWith('data:image/'))return src;
+      if(cache.has(s))return cache.get(s);
+      const out=await compressImageDataUrl(s,maxSide,quality);
+      cache.set(s,out);return out;
+    };
+    for(const b of batchScenarioPool){if(b.img)b.img=await optUrl(b.img);}
+    for(const b of batchChoicePool){if(b.img)b.img=await optUrl(b.img);}
+    const walkOpt=async(q)=>{
+      if(!q)return;
+      if(q.prompt?.img)q.prompt.img=await optUrl(q.prompt.img);
+      for(const c of (q.choices||[])){
+        if(c.img)c.img=await optUrl(c.img);
+        if(c.followUp)await walkOpt(c.followUp);
+      }
+    };
+    for(const q of editingQuestions)await walkOpt(q);
+
+    renderBatchPools();renderQuestionsEditList();
+    const afterBytes=JSON.stringify(packLessonAssets({id:'tmp',batchScenarioPool,batchChoicePool,questions:editingQuestions})).length;
+    const toMB=(b)=>(b/1048576).toFixed(2)+' MB',pct=beforeBytes>0?Math.max(0,Math.round((1-afterBytes/beforeBytes)*100)):0;
+    if(btn)btn.disabled=false;
+    document.getElementById('optimizeImgModal').style.display='none';
+    alert(`✅ 圖片瘦身完成（共優化 ${cache.size} 張獨立圖卡）！\n• 去重複後預計匯出大小：${toMB(beforeBytes)} ➔ ${toMB(afterBytes)}（再省 ${pct}%）\n• 記得按右下角「儲存並開始練習」並可匯出超輕量 .json！\n（若想恢復原本高清圖，可按上方「↩ 復原 AI 修改」）`);
   }
 
-  window.addEventListener('DOMContentLoaded',bootstrap);
+  window.addEventListener('DOMContentLoaded',bootstrap);  
+
+
 </script>
 </body>
 </html>
