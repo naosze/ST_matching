@@ -4534,41 +4534,70 @@ function resolveAssetRef(src,assets){
     }
   }
 
-  function buildStudentQrCardCanvas(stu,url){
-    const tmpBox=document.createElement('div');
-    tmpBox.style.cssText='position:fixed;left:-9999px;top:-9999px;';
-    document.body.appendChild(tmpBox);
+function drawQrMatrixCanvas(url,size=240){
+    let qr;
     try{
+      qr=qrcode(0,'M');qr.addData(url);qr.make();
+    }catch(_){
+      qr=qrcode(0,'L');qr.addData(url);qr.make();
+    }
+    const count=qr.getModuleCount();
+    const c=document.createElement('canvas');
+    c.width=size;c.height=size;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#FFFFFF';
+    ctx.fillRect(0,0,size,size);
+    const quiet=2,cell=size/(count+quiet*2);
+    ctx.fillStyle='#0F172A';
+    for(let r=0;r<count;r++){
+      for(let col=0;col<count;col++){
+        if(qr.isDark(r,col)){
+          const x=Math.floor((col+quiet)*cell),y=Math.floor((r+quiet)*cell);
+          const w=Math.ceil((col+quiet+1)*cell)-x,h=Math.ceil((r+quiet+1)*cell)-y;
+          ctx.fillRect(x,y,w,h);
+        }
+      }
+    }
+    return c;
+  }
+
+  function buildStudentQrCardCanvas(stu,url){
+    let qrCanvas=null;
+    if(typeof qrcode==='function'){
+      qrCanvas=drawQrMatrixCanvas(url,240);
+    }else if(typeof QRCode!=='undefined'){
+      const tmpBox=document.createElement('div');
+      tmpBox.style.cssText='position:fixed;left:-9999px;top:-9999px;';
+      document.body.appendChild(tmpBox);
       try{
-        new QRCode(tmpBox,{text:url,width:240,height:240,colorDark:'#0F172A',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.M});
-      }catch(_){
-        tmpBox.innerHTML='';
-        new QRCode(tmpBox,{text:url,width:240,height:240,colorDark:'#0F172A',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.L});
-      }
-      const qrCanvas=tmpBox.querySelector('canvas');
-      const card=document.createElement('canvas');
-      card.width=360;card.height=440;
-      const ctx=card.getContext('2d');
-      ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,360,440);
-      ctx.strokeStyle='#3B82F6';ctx.lineWidth=4;ctx.strokeRect(8,8,344,424);
-      ctx.fillStyle='#EFF6FF';ctx.fillRect(10,10,340,46);
-      ctx.fillStyle='#1E40AF';ctx.font='bold 18px "PingFang HK","Microsoft JhengHei",sans-serif';ctx.textAlign='center';
-      ctx.fillText('🎯 ST 配對練習 · 專屬登入卡',180,40);
-      if(qrCanvas)ctx.drawImage(qrCanvas,60,70,240,240);
-      ctx.fillStyle='#0F172A';ctx.font='bold 28px "PingFang HK","Microsoft JhengHei",sans-serif';
-      ctx.fillText(`👤 ${stu.studentName}`,180,352);
-      if(stu.groupNote){
-        ctx.fillStyle='#475569';ctx.font='bold 16px "PingFang HK","Microsoft JhengHei",sans-serif';
-        ctx.fillText(`組別：${stu.groupNote}`,180,382);
-      }
-      ctx.fillStyle='#64748B';ctx.font='13px "PingFang HK","Microsoft JhengHei",sans-serif';
-      ctx.fillText('請用手機或平板相機掃描即可開始',180,414);
-      return card;
-    }finally{document.body.removeChild(tmpBox);}
+        try{new QRCode(tmpBox,{text:url,width:240,height:240,colorDark:'#0F172A',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.M});}
+        catch(_){tmpBox.innerHTML='';new QRCode(tmpBox,{text:url,width:240,height:240,colorDark:'#0F172A',colorLight:'#FFFFFF',correctLevel:QRCode.CorrectLevel.L});}
+        qrCanvas=tmpBox.querySelector('canvas');
+      }finally{document.body.removeChild(tmpBox);}
+    }
+
+    const card=document.createElement('canvas');
+    card.width=360;card.height=440;
+    const ctx=card.getContext('2d');
+    ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,360,440);
+    ctx.strokeStyle='#3B82F6';ctx.lineWidth=4;ctx.strokeRect(8,8,344,424);
+    ctx.fillStyle='#EFF6FF';ctx.fillRect(10,10,340,46);
+    ctx.fillStyle='#1E40AF';ctx.font='bold 18px "PingFang HK","Microsoft JhengHei",sans-serif';ctx.textAlign='center';
+    ctx.fillText('🎯 ST 配對練習 · 專屬登入卡',180,40);
+    if(qrCanvas)ctx.drawImage(qrCanvas,60,70,240,240);
+    ctx.fillStyle='#0F172A';ctx.font='bold 28px "PingFang HK","Microsoft JhengHei",sans-serif';
+    ctx.fillText(`👤 ${stu.studentName}`,180,352);
+    if(stu.groupNote){
+      ctx.fillStyle='#475569';ctx.font='bold 16px "PingFang HK","Microsoft JhengHei",sans-serif';
+      ctx.fillText(`組別：${stu.groupNote}`,180,382);
+    }
+    ctx.fillStyle='#64748B';ctx.font='13px "PingFang HK","Microsoft JhengHei",sans-serif';
+    ctx.fillText('請用手機或平板相機掃描即可開始',180,414);
+    return card;
   }
 
   function showStudentQrPopup(studentName){
-    if(typeof QRCode==='undefined')return alert('QR Code 元件載入中，請稍候再試！');
+    if(typeof qrcode==='undefined'&&typeof QRCode==='undefined')return alert('QR Code 元件載入中，請稍候再試！');
     const stu=teacherCloudStudents.find(s=>s.studentName===studentName)||{studentName,groupNote:'',lessonUrl:''};
     const url=buildStudentQrUrl(stu);
     if(!url)return alert('請先在上方「🌐 網頁網址」填入你的 GitHub Pages 網址！');
@@ -4600,7 +4629,7 @@ function resolveAssetRef(src,assets){
     copyTextWithAlert(url);
   }
   async function exportAllStudentQrPdf(){
-    if(typeof QRCode==='undefined'||typeof html2pdf==='undefined')return alert('QR 或 PDF 元件載入中，請稍候再試！');
+    if((typeof qrcode==='undefined'&&typeof QRCode==='undefined')||typeof html2pdf==='undefined')return alert('QR 或 PDF 元件載入中，請稍候再試！');
     if(teacherCloudStudents.length===0)return alert('目前學生名單是空的，請先新增或同步學生！');
     const testUrl=buildStudentQrUrl(teacherCloudStudents[0]);
     if(!testUrl)return alert('請先填入「🌐 網頁網址」（你的 GitHub Pages 網址）！');
