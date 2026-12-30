@@ -4747,206 +4747,254 @@ function resolveAssetRef(src,assets){
     downloadRecordsCsv(list,`學生雲端成績報表_${formatLocalDateTime(Date.now()).slice(0,10)}.csv`);
   }
 
-  // ===== 播放提示／回饋時自動隱藏【上一題】【重答此題】【連貫展示】，並確保絕不卡死 =====
-  const _trOrigRunSpeechSequence=runSpeechSequence;
-  runSpeechSequence=function(steps,sessionId,onComplete){
-    const hasSpeakable=Array.isArray(steps)&&steps.some(s=>s&&s.text&&s.text.trim());
-    if(hasSpeakable)document.body.classList.add('speech-playing-lock');
-    return _trOrigRunSpeechSequence(steps,sessionId,()=>{
-      if(sessionId===feedbackSpeakSessionId)document.body.classList.remove('speech-playing-lock');
-      if(typeof onComplete==='function')onComplete();
-    });
-  };
-  const _trOrigCancelPendingFeedbackSpeech=cancelPendingFeedbackSpeech;
-  cancelPendingFeedbackSpeech=function(){
-    _trOrigCancelPendingFeedbackSpeech();
-    document.body.classList.remove('speech-playing-lock');
-  };
-  const _trOrigRenderFollowUpControls=renderFollowUpControls;
-  renderFollowUpControls=function(){
-    _trOrigRenderFollowUpControls();
-    const cohBtn=document.getElementById('btnCoherentDisplay');
-    if(cohBtn)cohBtn.style.display=(isAnsweredCorrectly&&!isPassSpeechPending)?'inline-flex':'none';
-  };
-  const _trOrigCloseReviewMode=closeReviewMode;
-  closeReviewMode=function(){
-    _trOrigCloseReviewMode();
-    if(isAnsweredCorrectly)renderFollowUpControls();
-  };
+  // ===== 播放提示／回饋時自動隱藏【上一題】【重答此題】【連貫展示】，並安全掛載追蹤引擎 =====
+  function safeWrapGlobal(name,wrapFn){
+    try{wrapFn();}catch(err){console.warn(`[TrackRecord] 無法覆寫 ${name}（可能原本為 const，請改為 let）：`,err);}
+  }
 
-  // ===== 裝飾現有函數以掛載追蹤引擎 =====
-  const _trOrigNormalizeLesson=normalizeLesson;
-  normalizeLesson=function(raw){
-    const res=_trOrigNormalizeLesson(raw);
-    if(res&&raw&&typeof raw==='object')res.trackerUrl=String(raw.trackerUrl||'').trim();
-    return res;
-  };
-  const _trOrigExportJSON=exportJSON;
-  exportJSON=function(){
-    if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
-      const u=getEffectiveTrackerUrl();
-      if(u)currentLesson.trackerUrl=u;
-    }
-    return _trOrigExportJSON();
-  };
-  const _trOrigConfirmSaveLesson=confirmSaveLesson;
-  confirmSaveLesson=function(mode){
-    _trOrigConfirmSaveLesson(mode);
-    if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
-      const u=getSavedGasUrl()||getEffectiveTrackerUrl();
-      if(u){
-        currentLesson.trackerUrl=u;
-        const lib=getLibrary();
-        const item=lib.find(x=>x.id===currentLesson.id);
-        if(item){item.trackerUrl=u;saveLibrary(lib);}
+  safeWrapGlobal('runSpeechSequence',()=>{
+    const _orig=runSpeechSequence;
+    runSpeechSequence=function(steps,sessionId,onComplete){
+      const hasSpeakable=Array.isArray(steps)&&steps.some(s=>s&&s.text&&s.text.trim());
+      if(hasSpeakable)document.body.classList.add('speech-playing-lock');
+      return _orig(steps,sessionId,()=>{
+        if(sessionId===feedbackSpeakSessionId)document.body.classList.remove('speech-playing-lock');
+        if(typeof onComplete==='function')onComplete();
+      });
+    };
+  });
+
+  safeWrapGlobal('cancelPendingFeedbackSpeech',()=>{
+    const _orig=cancelPendingFeedbackSpeech;
+    cancelPendingFeedbackSpeech=function(){
+      _orig();
+      document.body.classList.remove('speech-playing-lock');
+    };
+  });
+
+  safeWrapGlobal('renderFollowUpControls',()=>{
+    const _orig=renderFollowUpControls;
+    renderFollowUpControls=function(){
+      _orig();
+      const cohBtn=document.getElementById('btnCoherentDisplay');
+      if(cohBtn)cohBtn.style.display=(isAnsweredCorrectly&&!isPassSpeechPending)?'inline-flex':'none';
+    };
+  });
+
+  safeWrapGlobal('closeReviewMode',()=>{
+    const _orig=closeReviewMode;
+    closeReviewMode=function(){
+      _orig();
+      if(isAnsweredCorrectly)renderFollowUpControls();
+    };
+  });
+
+  safeWrapGlobal('normalizeLesson',()=>{
+    const _orig=normalizeLesson;
+    normalizeLesson=function(raw){
+      const res=_orig(raw);
+      if(res&&raw&&typeof raw==='object')res.trackerUrl=String(raw.trackerUrl||'').trim();
+      return res;
+    };
+  });
+
+  safeWrapGlobal('exportJSON',()=>{
+    const _orig=exportJSON;
+    exportJSON=function(){
+      if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
+        const u=getEffectiveTrackerUrl();
+        if(u)currentLesson.trackerUrl=u;
       }
-    }
-  };
-  const _trOrigOpenEntryGate=openEntryGate;
-  openEntryGate=function(){
-    _trOrigOpenEntryGate();
-    const inp=document.getElementById('gateStudentNameInput');
-    if(inp)inp.value=getStudentName();
-  };
-  const _trOrigStartPairingMode=startPairingMode;
-  startPairingMode=function(){
-    _trOrigStartPairingMode();
-    initTrackSession();
-  };
-  const _trOrigShowEmptyGuide=showEmptyGuide;
-  showEmptyGuide=function(){
-    activeSession=null;
-    _trOrigShowEmptyGuide();
-  };
-  const _trOrigTriggerInitialCue=triggerInitialCue;
-  triggerInitialCue=function(){
-    _trOrigTriggerInitialCue();
-    if(isCueModeActive&&activeSession){
-      const st=ensureNodeStat(getActiveQuestionNode());
-      if(st&&!st.cueUsed){st.cueUsed=true;activeSession.cueUsedCount++;}
-    }
-  };
-  const _trOrigToggleConnectivesVisibility=toggleConnectivesVisibility;
-  toggleConnectivesVisibility=function(){
-    _trOrigToggleConnectivesVisibility();
-    if(isConnectivesVisible&&activeSession){
-      const st=ensureNodeStat(getActiveQuestionNode());
-      if(st&&!st.connUsed){st.connUsed=true;activeSession.connShownCount++;}
-    }
-  };
-  const _trOrigRetryCurrentQuestion=retryCurrentQuestion;
-  retryCurrentQuestion=function(){
-    if(activeSession)activeSession.retryCount++;
-    _trOrigRetryCurrentQuestion();
-  };
-  const _trOrigHandleChoiceClick=handleChoiceClick;
-  handleChoiceClick=function(choice,cardEl){
-    const q=getActiveQuestionNode();
-    _trOrigHandleChoiceClick(choice,cardEl);
-    if(!activeSession&&currentLesson&&runtimeQuestions.length)initTrackSession();
-    if(!activeSession||!q)return;
-    const st=ensureNodeStat(q);
-    if(!st)return;
-    if(!choice.isCorrect){
-      if(!st.firstAttemptMade){st.firstAttemptMade=true;st.firstTryCorrect=false;}
-      st.wrongClicks++;
-      st.wrongChoices.push((choice.text||'圖卡').trim());
-    }else{
-      if(!st.firstAttemptMade){st.firstAttemptMade=true;st.firstTryCorrect=true;}
-      const totalCorrect=(q.choices||[]).filter(c=>!c.hidden&&c.isCorrect).length;
-      const remaining=totalCorrect-foundCorrectChoiceIds.size;
-      if(remaining<=0&&!st.completed){
-        st.completed=true;
-        if(!st.isFollowUp){
-          activeSession.completedMainIds.add(q.id);
-          st.pointsAwarded=10+(st.firstTryCorrect?(st.cueUsed?2:5):0);
-        }else{
-          activeSession.followUpCompletedCount++;
-          st.pointsAwarded=10+(st.firstTryCorrect?5:0);
+      return _orig();
+    };
+  });
+
+  safeWrapGlobal('confirmSaveLesson',()=>{
+    const _orig=confirmSaveLesson;
+    confirmSaveLesson=function(mode){
+      _orig(mode);
+      if(currentLesson&&localStorage.getItem(TR_KEY_EMBED)!=='0'){
+        const u=getSavedGasUrl()||getEffectiveTrackerUrl();
+        if(u){
+          currentLesson.trackerUrl=u;
+          const lib=getLibrary();
+          const item=lib.find(x=>x.id===currentLesson.id);
+          if(item){item.trackerUrl=u;saveLibrary(lib);}
         }
       }
-    }
-  };
-const _trOrigOpenCertificateModal=openCertificateModal;
-  openCertificateModal=async function(){
-    _trOrigOpenCertificateModal();
-    const box=document.getElementById('certUploadBox');
-    const sumEl=document.getElementById('certScoreSummary');
-    try{
-      if(!activeSession){
-        if(currentLesson&&Array.isArray(runtimeQuestions)&&runtimeQuestions.length>0){
-          initTrackSession();
-          runtimeQuestions.forEach(q=>{if(activeSession&&q)activeSession.completedMainIds.add(q.id);});
-        }else{
-          if(box)box.innerHTML='<span style="color:#B45309;font-weight:800;">⚠️ 未偵測到作答紀錄，請重新開始練習一次再提交。</span>';
+    };
+  });
+
+  safeWrapGlobal('openEntryGate',()=>{
+    const _orig=openEntryGate;
+    openEntryGate=function(){
+      _orig();
+      const inp=document.getElementById('gateStudentNameInput');
+      if(inp)inp.value=getStudentName();
+    };
+  });
+
+  safeWrapGlobal('startPairingMode',()=>{
+    const _orig=startPairingMode;
+    startPairingMode=function(){
+      _orig();
+      initTrackSession();
+    };
+  });
+
+  safeWrapGlobal('showEmptyGuide',()=>{
+    const _orig=showEmptyGuide;
+    showEmptyGuide=function(){
+      activeSession=null;
+      _orig();
+    };
+  });
+
+  safeWrapGlobal('triggerInitialCue',()=>{
+    const _orig=triggerInitialCue;
+    triggerInitialCue=function(){
+      _orig();
+      if(isCueModeActive&&activeSession){
+        const st=ensureNodeStat(getActiveQuestionNode());
+        if(st&&!st.cueUsed){st.cueUsed=true;activeSession.cueUsedCount++;}
+      }
+    };
+  });
+
+  safeWrapGlobal('toggleConnectivesVisibility',()=>{
+    const _orig=toggleConnectivesVisibility;
+    toggleConnectivesVisibility=function(){
+      _orig();
+      if(isConnectivesVisible&&activeSession){
+        const st=ensureNodeStat(getActiveQuestionNode());
+        if(st&&!st.connUsed){st.connUsed=true;activeSession.connShownCount++;}
+      }
+    };
+  });
+
+  safeWrapGlobal('retryCurrentQuestion',()=>{
+    const _orig=retryCurrentQuestion;
+    retryCurrentQuestion=function(){
+      if(activeSession)activeSession.retryCount++;
+      _orig();
+    };
+  });
+
+  safeWrapGlobal('handleChoiceClick',()=>{
+    const _orig=handleChoiceClick;
+    handleChoiceClick=function(choice,cardEl){
+      const q=getActiveQuestionNode();
+      _orig(choice,cardEl);
+      if(!activeSession&&currentLesson&&runtimeQuestions.length)initTrackSession();
+      if(!activeSession||!q)return;
+      const st=ensureNodeStat(q);
+      if(!st)return;
+      if(!choice.isCorrect){
+        if(!st.firstAttemptMade){st.firstAttemptMade=true;st.firstTryCorrect=false;}
+        st.wrongClicks++;
+        st.wrongChoices.push((choice.text||'圖卡').trim());
+      }else{
+        if(!st.firstAttemptMade){st.firstAttemptMade=true;st.firstTryCorrect=true;}
+        const totalCorrect=(q.choices||[]).filter(c=>!c.hidden&&c.isCorrect).length;
+        const remaining=totalCorrect-foundCorrectChoiceIds.size;
+        if(remaining<=0&&!st.completed){
+          st.completed=true;
+          if(!st.isFollowUp){
+            activeSession.completedMainIds.add(q.id);
+            st.pointsAwarded=10+(st.firstTryCorrect?(st.cueUsed?2:5):0);
+          }else{
+            activeSession.followUpCompletedCount++;
+            st.pointsAwarded=10+(st.firstTryCorrect?5:0);
+          }
+        }
+      }
+    };
+  });
+
+  safeWrapGlobal('openCertificateModal',()=>{
+    const _orig=openCertificateModal;
+    openCertificateModal=async function(){
+      _orig();
+      const box=document.getElementById('certUploadBox');
+      const sumEl=document.getElementById('certScoreSummary');
+      try{
+        if(!activeSession){
+          if(currentLesson&&Array.isArray(runtimeQuestions)&&runtimeQuestions.length>0){
+            initTrackSession();
+            runtimeQuestions.forEach(q=>{if(activeSession&&q)activeSession.completedMainIds.add(q.id);});
+          }else{
+            if(box)box.innerHTML='<span style="color:#B45309;font-weight:800;">⚠️ 未偵測到作答紀錄，請重新開始練習一次再提交。</span>';
+            return;
+          }
+        }
+        if(!activeSession.submitted){
+          activeSession.submitted=true;
+          lastFinishedRecord=buildSessionRecord();
+          const arr=getLocalTrackRecords();
+          arr.unshift(lastFinishedRecord);
+          saveLocalTrackRecords(arr);
+        }
+        const rec=lastFinishedRecord;
+        if(!rec){
+          if(box)box.innerHTML='<span style="color:#DC2626;font-weight:800;">⚠️ 無法建立成績紀錄。</span>';
           return;
         }
-      }
-      if(!activeSession.submitted){
-        activeSession.submitted=true;
-        lastFinishedRecord=buildSessionRecord();
-        const arr=getLocalTrackRecords();
-        arr.unshift(lastFinishedRecord);
-        saveLocalTrackRecords(arr);
-      }
-      const rec=lastFinishedRecord;
-      if(!rec){
-        if(box)box.innerHTML='<span style="color:#DC2626;font-weight:800;">⚠️ 無法建立成績紀錄。</span>';
-        return;
-      }
-      const starEl=document.getElementById('certStarsDisplay');
-      if(starEl)starEl.innerText='⭐'.repeat(rec.stars);
-      if(sumEl){
-        sumEl.innerHTML=`🌟 本次獲得 <b style="color:#D97706;font-size:1.08rem;">+${rec.points} 分</b>（累積總分：<b>${getTotalAccumulatedPoints()} 分</b>）<br>🎯 首答正確率：<b>${rec.firstTryRate}%</b> (${rec.firstTryCount}/${rec.totalQuestions}) ｜ ❌ 誤按：<b>${rec.wrongClicks}</b> 次 ｜ ⏱️ 用時：<b>${rec.durationSec}</b> 秒`;
-      }
-      const targetUrl=(getEffectiveTrackerUrl()||rec.trackerUrl||'').trim();
-      if(rec.studentName&&targetUrl){
-        renderCertUploadBox(rec,`<span style="color:#2563EB;font-weight:800;">☁️ 正在自動上傳成績給老師...</span>`);
-        const res=await uploadSingleRecordToGas(rec,targetUrl);
-        if(res.ok)renderCertUploadBox(rec);
-        else renderCertUploadBox(rec,`<span style="color:#DC2626;font-weight:800;">⚠️ ${escapeHtml(res.reason)}</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">🔄 重試</button>`);
-      }else{
-        renderCertUploadBox(rec);
-      }
-    }catch(err){
-      if(box)box.innerHTML=`<span style="color:#DC2626;font-weight:800;">❌ 結算／上傳發生錯誤：${escapeHtml(err.message)}</span>`;
-    }
-  };
-
-  const _trOrigBootstrap=bootstrap;
-  bootstrap=async function(){
-    const params=new URLSearchParams(location.search);
-    const pStu=(params.get('student')||'').trim();
-    const pTrk=(params.get('tracker')||'').trim();
-    const pLes=(params.get('lesson')||'').trim();
-    const pTeacher=(params.get('teacher')||params.get('admin')||'').trim();
-    if(pStu){
-      localStorage.setItem(TR_KEY_STUDENT,pStu);
-      sessionForceStudentMode=true;
-    }else if(pTeacher==='1'||pTeacher==='true'){
-      sessionForceStudentMode=false;
-      localStorage.setItem(TR_KEY_TEACHER_UNLOCK,'1');
-    }
-    if(pTrk){
-      sessionUrlTrackerOverride=pTrk;
-      localStorage.setItem(TR_KEY_GAS_URL,pTrk);
-    }
-    await _trOrigBootstrap();
-    updateTopScoreBadge();
-    window.addEventListener('online',()=>flushPendingTrackUploads());
-    flushPendingTrackUploads();
-
-    if(pLes){
-      try{
-        const res=await fetch(normalizeImportUrl(pLes));
-        if(res.ok){
-          const raw=await res.json();
-          const norm=normalizeLesson(Array.isArray(raw)?raw[0]:raw);
-          if(norm&&norm.questions.length>0)loadLesson(norm,false);
+        const starEl=document.getElementById('certStarsDisplay');
+        if(starEl)starEl.innerText='⭐'.repeat(rec.stars);
+        if(sumEl){
+          sumEl.innerHTML=`🌟 本次獲得 <b style="color:#D97706;font-size:1.08rem;">+${rec.points} 分</b>（累積總分：<b>${getTotalAccumulatedPoints()} 分</b>）<br>🎯 首答正確率：<b>${rec.firstTryRate}%</b> (${rec.firstTryCount}/${rec.totalQuestions}) ｜ ❌ 誤按：<b>${rec.wrongClicks}</b> 次 ｜ ⏱️ 用時：<b>${rec.durationSec}</b> 秒`;
         }
-      }catch(e){}
-    }
-  };
+        const targetUrl=(getEffectiveTrackerUrl()||rec.trackerUrl||'').trim();
+        if(rec.studentName&&targetUrl){
+          renderCertUploadBox(rec,`<span style="color:#2563EB;font-weight:800;">☁️ 正在自動上傳成績給老師...</span>`);
+          const res=await uploadSingleRecordToGas(rec,targetUrl);
+          if(res.ok)renderCertUploadBox(rec);
+          else renderCertUploadBox(rec,`<span style="color:#DC2626;font-weight:800;">⚠️ ${escapeHtml(res.reason)}</span> <button type="button" class="btn btn-primary mini-btn" onclick="retryCurrentCertUpload()">🔄 重試</button>`);
+        }else{
+          renderCertUploadBox(rec);
+        }
+      }catch(err){
+        if(box)box.innerHTML=`<span style="color:#DC2626;font-weight:800;">❌ 結算／上傳發生錯誤：${escapeHtml(err.message)}</span>`;
+      }
+    };
+  });
+
+  safeWrapGlobal('bootstrap',()=>{
+    const _orig=bootstrap;
+    bootstrap=async function(){
+      const params=new URLSearchParams(location.search);
+      const pStu=(params.get('student')||'').trim();
+      const pTrk=(params.get('tracker')||'').trim();
+      const pLes=(params.get('lesson')||'').trim();
+      const pTeacher=(params.get('teacher')||params.get('admin')||'').trim();
+      if(pStu){
+        localStorage.setItem(TR_KEY_STUDENT,pStu);
+        sessionForceStudentMode=true;
+      }else if(pTeacher==='1'||pTeacher==='true'){
+        sessionForceStudentMode=false;
+        localStorage.setItem(TR_KEY_TEACHER_UNLOCK,'1');
+      }
+      if(pTrk){
+        sessionUrlTrackerOverride=pTrk;
+        localStorage.setItem(TR_KEY_GAS_URL,pTrk);
+      }
+      await _orig();
+      updateTopScoreBadge();
+      window.addEventListener('online',()=>flushPendingTrackUploads());
+      flushPendingTrackUploads();
+
+      if(pLes){
+        try{
+          const res=await fetch(normalizeImportUrl(pLes));
+          if(res.ok){
+            const raw=await res.json();
+            const norm=normalizeLesson(Array.isArray(raw)?raw[0]:raw);
+            if(norm&&norm.questions.length>0)loadLesson(norm,false);
+          }
+        }catch(e){}
+      }
+    };
+  });
 
   window.addEventListener('DOMContentLoaded',bootstrap);
 
