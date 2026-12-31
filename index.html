@@ -3486,7 +3486,7 @@ function collectGridModeDecks(flatNodes){
     infoEl.innerHTML=html;
   }
 
-  async function confirmGenerateWorksheetPDF(){
+async function confirmGenerateWorksheetPDF(){
     if(typeof html2pdf==='undefined')return alert('PDF 元件載入中，請稍候再試！');
     const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
     if(flat.length===0)return alert('目前沒有可匯出的題目！');
@@ -3641,6 +3641,9 @@ function collectGridModeDecks(flatNodes){
     if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
     stagingEl.style.display='flex';
 
+    const prevScrollX=window.scrollX,prevScrollY=window.scrollY;
+    window.scrollTo(0,0);
+
     const pdfWrapper=document.createElement('div');
     pdfWrapper.style.cssText=`position:fixed;left:0;top:0;width:${PAGE_W}px;margin:0;padding:0;background:#FFFFFF;color:#0F172A;z-index:2997;pointer-events:none;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;`;
     pdfWrapper.innerHTML=pageChunks.join('');
@@ -3663,8 +3666,21 @@ function collectGridModeDecks(flatNodes){
         ov.style.cssText=`position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;z-index:2998!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
       });
       document.querySelectorAll('.html2pdf__container').forEach(ct=>{
-        ct.style.cssText=`position:relative!important;left:0!important;top:0!important;right:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+        ct.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
       });
+    };
+    const isCanvasBlank=(c)=>{
+      try{
+        const ctx=c.getContext('2d'),w=c.width,h=c.height;
+        if(!w||!h)return true;
+        for(let py=0.1;py<=0.9;py+=0.2){
+          for(let px=0.1;px<=0.9;px+=0.2){
+            const d=ctx.getImageData(Math.floor(w*px),Math.floor(h*py),1,1).data;
+            if(d[3]>0&&(d[0]<250||d[1]<250||d[2]<250))return false;
+          }
+        }
+        return true;
+      }catch(_){return false;}
     };
 
     try{
@@ -3678,6 +3694,8 @@ function collectGridModeDecks(flatNodes){
           scale:2,
           useCORS:true,
           allowTaint:false,
+          x:0,
+          y:0,
           scrollX:0,
           scrollY:0,
           width:PAGE_W,
@@ -3686,16 +3704,18 @@ function collectGridModeDecks(flatNodes){
           windowHeight:PAGE_H,
           backgroundColor:'#FFFFFF',
           onclone:(clonedDoc)=>{
+            clonedDoc.documentElement.scrollTop=0;clonedDoc.documentElement.scrollLeft=0;
+            clonedDoc.body.scrollTop=0;clonedDoc.body.scrollLeft=0;
             clonedDoc.documentElement.style.cssText=`height:${PAGE_H}px!important;width:${PAGE_W}px!important;overflow:visible!important;margin:0!important;padding:0!important;`;
-            clonedDoc.body.style.cssText=`display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
+            clonedDoc.body.style.cssText=`display:block!important;position:relative!important;transform:none!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
             Array.from(clonedDoc.body.children).forEach(ch=>{
               if(!ch.classList.contains('html2pdf__overlay'))ch.style.display='none';
             });
             clonedDoc.querySelectorAll('.html2pdf__overlay').forEach(ov=>{
-              ov.style.cssText=`position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+              ov.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;z-index:9999!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
             });
             clonedDoc.querySelectorAll('.html2pdf__container').forEach(ct=>{
-              ct.style.cssText=`position:relative!important;left:0!important;top:0!important;right:auto!important;display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+              ct.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;opacity:1!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
             });
           }
         },
@@ -3703,15 +3723,10 @@ function collectGridModeDecks(flatNodes){
       };
 
       clearHtml2PdfOverlays();
-      if(stagingTextEl)stagingTextEl.innerText=`正在產生第 1 / ${pageEls.length} 頁 PDF...`;
-      let w0=html2pdf().set(pdfOpt).from(pageEls[0]).toContainer();
-      await w0;
-      fixLiveContainerPos();
-      w0=w0.toCanvas().toPdf();
-      const pdf=await w0.get('pdf');
-      clearHtml2PdfOverlays();
+      const pdf=await html2pdf().set({jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.createElement('div')).toPdf().get('pdf');
+      let blankWarned=false;
 
-      for(let pIdx=1;pIdx<pageEls.length;pIdx++){
+      for(let pIdx=0;pIdx<pageEls.length;pIdx++){
         if(stagingTextEl)stagingTextEl.innerText=`正在產生第 ${pIdx+1} / ${pageEls.length} 頁 PDF...`;
         await new Promise(r=>setTimeout(r,20));
         let wp=html2pdf().set(pdfOpt).from(pageEls[pIdx]).toContainer();
@@ -3720,27 +3735,32 @@ function collectGridModeDecks(flatNodes){
         wp=wp.toCanvas();
         const canvas=await wp.get('canvas');
         clearHtml2PdfOverlays();
+        if(!blankWarned&&isCanvasBlank(canvas)){
+          blankWarned=true;
+          console.warn(`[PDF] 第 ${pIdx+1} 頁畫布偵測為全白`,{w:canvas?.width,h:canvas?.height,mode:activePdfMode});
+        }
         const imgData=canvas.toDataURL('image/jpeg',0.92);
         const pageW=pdf.internal.pageSize.getWidth()-8;
         const pageH=pdf.internal.pageSize.getHeight()-8;
         let drawW=pageW,drawH=drawW*(canvas.height/canvas.width);
         if(drawH>pageH){drawH=pageH;drawW=drawH*(canvas.width/canvas.height);}
         const offsetX=4+(pageW-drawW)/2;
-        pdf.addPage();
+        if(pIdx>0)pdf.addPage();
         pdf.addImage(imgData,'JPEG',offsetX,4,drawW,drawH);
       }
 
       pdf.save(`${outName}.pdf`);
+      if(blankWarned)alert('偵測到輸出畫布為全白，請按 Option+Cmd+J 打開 Console 查看紅／黃字並截圖給我！');
     }
     catch(e){alert('產生 PDF 失敗：'+e.message);}
     finally{
       clearHtml2PdfOverlays();
       if(pdfWrapper.parentNode)pdfWrapper.parentNode.removeChild(pdfWrapper);
-      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF 工作紙，請稍候...';
+      window.scrollTo(prevScrollX,prevScrollY);
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
       stagingEl.style.display='none';
     }
   }
-
   // ===== 題庫 / 匯出 / 匯入 =====
   function openLibraryModal(){
     const listEl=document.getElementById('libraryList'),lib=getLibrary();listEl.innerHTML='';
