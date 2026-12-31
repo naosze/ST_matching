@@ -6645,8 +6645,25 @@ async function ensureQrLibLoaded(){
   });
 
   window.addEventListener('DOMContentLoaded',bootstrap);
+const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
+  function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringify(obj));}
 
-function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringify(obj));}
+  const _origGetDefaultTeachingGuide=getDefaultTeachingGuide;
+  getDefaultTeachingGuide=function(){
+    const d=_origGetDefaultTeachingGuide();
+    const cols=parseInt(localStorage.getItem(TG_KEY_EVAL_COLS),10);
+    d.evalCols=[6,8,9].includes(cols)?cols:9;
+    return d;
+  };
+
+  const _origNormalizeTeachingGuide=normalizeTeachingGuide;
+  normalizeTeachingGuide=function(raw){
+    const res=_origNormalizeTeachingGuide(raw);
+    const cols=Number(raw&&raw.evalCols);
+    const defCols=parseInt(localStorage.getItem(TG_KEY_EVAL_COLS),10);
+    res.evalCols=[6,8,9].includes(cols)?cols:([6,8,9].includes(defCols)?defCols:9);
+    return res;
+  };
 
   getGroupedStepBlocks=function(tg){
     const goals=getTgGoalsList(tg),blocks=[];
@@ -6673,6 +6690,96 @@ function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringi
         combinedGoalText:b.goals.map(x=>(x.g.goalText||'').trim()).filter(Boolean).join('；')
       };
     });
+  };
+
+  getTgEvalGoalLines=function(tg){
+    const custom=(tg?.evalGoalTitle||'').trim();
+    if(custom)return custom.split('\n').map(s=>s.trim()).filter(Boolean);
+    const goals=getTgGoalsList(tg);
+    const filled=goals.map((g,i)=>{
+      const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
+      return txt?`${i+1}. → ${txt}`:'';
+    }).filter(Boolean);
+    if(filled.length>0)return filled;
+    return goals.map((_,i)=>`${i+1}. → `);
+  };
+
+  const _origSyncTgScalarField=syncTgScalarField;
+  syncTgScalarField=function(field,val){
+    if(field==='evalCols'){
+      if(!editingTeachingGuide)editingTeachingGuide=getDefaultTeachingGuide();
+      const n=[6,8,9].includes(Number(val))?Number(val):9;
+      editingTeachingGuide.evalCols=n;
+      localStorage.setItem(TG_KEY_EVAL_COLS,String(n));
+      syncEvalGoalPreviewBox();
+      return;
+    }
+    _origSyncTgScalarField(field,val);
+    if(field==='evalGoalTitle')syncEvalGoalPreviewBox();
+  };
+
+  syncEvalGoalPreviewBox=function(){
+    const el=document.getElementById('tgEvalGoalInput');
+    if(el&&editingTeachingGuide&&!(editingTeachingGuide.evalGoalTitle||'').trim()){
+      el.placeholder=getTgGoalsList(editingTeachingGuide).map((g,i)=>{
+        const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
+        return txt?`${i+1}. → ${txt}`:'';
+      }).filter(Boolean).join('\n')||'留空將自動同步上方所有溫習目標（每題獨立一列）';
+    }
+    const box=document.getElementById('tgEvalTablePreviewBox');
+    if(!box||!editingTeachingGuide)return;
+    const tg=editingTeachingGuide;
+    const lines=getTgEvalGoalLines(tg);
+    const cols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
+    const tdCss='border:1px solid #475569;padding:4px 6px;';
+    const emptyCells=Array.from({length:cols},()=>`<td style="border:1px solid #475569;width:24px;"></td>`).join('');
+    const rowsHtml=lines.map(l=>`<tr><td style="${tdCss}text-align:left;font-weight:700;color:#0F172A;background:#FFF;">${escapeHtml(l)}</td>${emptyCells}</tr>`).join('');
+    box.innerHTML=`
+      <div style="font-size:0.74rem;font-weight:800;color:#059669;margin-bottom:4px;">👁️ 即時對應欄目預覽（共 ${lines.length} 列目標 × ${cols} 格紀錄）：</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.78rem;background:#FFF;">
+          <tr><td style="${tdCss}width:46%;text-align:center;font-weight:900;background:#F1F5F9;">練習日期</td>${emptyCells}</tr>
+          <tr><td style="${tdCss}text-align:center;font-weight:900;background:#F1F5F9;">目標</td><td colspan="${cols}" style="${tdCss}text-align:center;font-weight:900;background:#F1F5F9;">學生表現</td></tr>
+          ${rowsHtml}
+        </table>
+      </div>`;
+  };
+
+  const _origOpenTgEditorModalV2=openTeachingGuideEditorModal;
+  openTeachingGuideEditorModal=function(){
+    _origOpenTgEditorModalV2();
+    const ta=document.getElementById('tgEvalGoalInput');
+    if(ta&&!document.getElementById('tgEvalTablePreviewBox')){
+      const wrapDiv=ta.parentElement,grid=wrapDiv?.parentElement;
+      if(grid){
+        grid.style.gridTemplateColumns='1fr 1fr';
+        wrapDiv.style.cssText='grid-column:1 / -1;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 10px;';
+        const hdr=document.createElement('div');
+        hdr.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;';
+        const lbl=wrapDiv.querySelector('label');
+        if(lbl){lbl.innerText='📋 表現表「目標」欄（留空＝自動同步上方全部目標，自動建立獨立欄目）：';hdr.appendChild(lbl);}
+        const colCtrl=document.createElement('label');
+        colCtrl.style.cssText='display:inline-flex;align-items:center;gap:5px;font-weight:800;color:#1E40AF;font-size:0.78rem;';
+        colCtrl.innerHTML='<span>右側表現格數：</span><select id="tgEvalColsSelect" class="conn-select" style="font-size:0.78rem;" onchange="syncTgScalarField(\'evalCols\',this.value)"><option value="6">6 格</option><option value="8">8 格</option><option value="9">9 格</option></select>';
+        hdr.appendChild(colCtrl);
+        wrapDiv.insertBefore(hdr,ta);
+        const pv=document.createElement('div');
+        pv.id='tgEvalTablePreviewBox';
+        pv.style.marginTop='7px';
+        wrapDiv.appendChild(pv);
+      }
+    }
+    const sel=document.getElementById('tgEvalColsSelect');
+    if(sel&&editingTeachingGuide)sel.value=String(editingTeachingGuide.evalCols||9);
+    syncEvalGoalPreviewBox();
+  };
+
+  const _origReadTgFormValuesV2=readTeachingGuideFormValues;
+  readTeachingGuideFormValues=function(){
+    const tg=_origReadTgFormValuesV2();
+    const cols=parseInt(document.getElementById('tgEvalColsSelect')?.value,10);
+    tg.evalCols=[6,8,9].includes(cols)?cols:(tg.evalCols||9);
+    return tg;
   };
 
   aiGenerateTeachingGuideForm=async function(){
@@ -6719,6 +6826,467 @@ function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringi
       stagingEl.style.display='none';
     }
   };
+
+  buildTeachingGuidePdfPageHtml=function(overrideTg=null){
+    const tg=overrideTg||getActiveTeachingGuide();
+    const stu=(typeof getStudentName==='function')?getStudentName():'';
+    const stuDisplay=stu?escapeHtml(stu):'______________';
+    const goalLinesArr=getTgGoalSummaryLines(tg);
+    const goalLinesHtml=goalLinesArr.length>0?goalLinesArr.map(l=>escapeHtml(l)).join('<br>'):'1. → ';
+    const stepBlocks=getGroupedStepBlocks(tg);
+    const totalStepLines=stepBlocks.reduce((sum,b)=>sum+(b.stepsText||'').split('\n').length+1,0);
+    const evalLines=getTgEvalGoalLines(tg);
+    const evalCols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
+    const tdBorder='1.5px solid #0F172A';
+    const fontCss=`'DFKai-SB','BiauKai','標楷體','PingFang HK','Microsoft JhengHei',serif`;
+    const symCss=`font-family:'PingFang HK','Apple Symbols','Segoe UI Symbol','Arial Unicode MS',sans-serif;`;
+
+    const buildHeaderHtml=()=>`
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px;">
+          <div style="border:1.2px solid #93C5FD;background:#F8FAFC;padding:4px 9px;font-size:12px;line-height:1.45;color:#1E3A8A;max-width:50%;">
+            <div>${escapeHtml(tg.box1Text)}</div>
+            <div>${escapeHtml(tg.box2Text)}</div>
+          </div>
+          <div style="font-size:15px;font-weight:700;padding-top:4px;white-space:nowrap;">（學生）<span style="display:inline-block;min-width:95px;border-bottom:1.2px solid #0F172A;text-align:center;">${stu?stuDisplay:'&nbsp;'}</span></div>
+        </div>
+        <div style="text-align:center;margin:4px 0 6px;">
+          <div style="font-size:18.5px;font-weight:900;letter-spacing:1px;"><span style="text-decoration:underline;">${escapeHtml(tg.schoolName||'')}</span></div>
+          <div style="font-size:18.5px;font-weight:900;margin-top:2px;">${escapeHtml(tg.docTitle||'言語治療家課')}</div>
+        </div>
+        <div style="font-size:15.5px;font-weight:700;margin-bottom:6px;">日期：${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}</div>
+      </div>`;
+
+    const renderBlocksHtml=(arr)=>arr.map((b,i)=>`
+      <div style="${i>0?'margin-top:7px;':''}">
+        ${b.stepTitle?`<div style="font-weight:900;text-decoration:underline;margin-bottom:2px;">${escapeHtml(b.stepTitle)}</div>`:''}
+        <div>${escapeHtml(b.stepsText||'').replace(/\n/g,'<br>')}</div>
+      </div>`).join('');
+
+    const compactMode=(stepBlocks.length<=1&&totalStepLines<=13);
+    const evalRowH=compactMode?(evalLines.length<=1?'96px':(evalLines.length===2?'60px':'46px')):(evalLines.length<=1?'120px':'76px');
+    const emptyTds=Array.from({length:evalCols},()=>`<td style="border:${tdBorder};padding:4px 2px;"></td>`).join('');
+    const evalRowsHtml=evalLines.map(l=>`<tr style="height:${evalRowH};"><td style="border:${tdBorder};padding:6px 8px;vertical-align:top;line-height:1.42;">${escapeHtml(l)}</td>${emptyTds}</tr>`).join('');
+
+    const bottomEvalHtml=`
+      <div>
+        <div style="font-size:14.5px;line-height:1.5;margin-bottom:8px;">
+          <div>${escapeHtml(tg.ratingIntro)}</div>
+          <div style="padding-left:24px;">→　表現良好，能自發說出目標，請填「<b style="${symCss}">${escapeHtml(tg.ratingGoodSym)}</b>」；</div>
+          <div style="padding-left:24px;">→　表現尚可，需提示／給予模範，請填「<b style="${symCss}">${escapeHtml(tg.ratingMidSym)}</b>」（半剔）；</div>
+          <div style="padding-left:24px;">→　表現欠佳，不能說出／不專心／不合作，請填「<b style="${symCss}">${escapeHtml(tg.ratingPoorSym)}</b>」。</div>
+          <div>${escapeHtml(tg.ratingNote)}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:14.5px;margin-bottom:10px;">
+          <tr>
+            <td style="width:45%;border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">練習日期</td>
+            ${emptyTds}
+          </tr>
+          <tr>
+            <td style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">目標</td>
+            <td colspan="${evalCols}" style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">學生表現</td>
+          </tr>
+          ${evalRowsHtml}
+        </table>
+      </div>
+      <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;">
+        <tr style="height:${compactMode?'78px':'120px'};">
+          <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.parentCommentLabel)}</td>
+          <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.therapistCommentLabel)}</td>
+        </tr>
+      </table>`;
+
+    if(compactMode){
+      return`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:20px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div>
+            ${buildHeaderHtml()}
+            <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:14.5px;line-height:1.44;margin-bottom:8px;">
+              <tr>
+                <td style="width:96px;border:${tdBorder};padding:5px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+                <td style="border:${tdBorder};padding:5px 9px;vertical-align:top;">${goalLinesHtml}</td>
+              </tr>
+              <tr>
+                <td style="border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+                <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${renderBlocksHtml(stepBlocks)}</td>
+              </tr>
+            </table>
+            ${bottomEvalHtml}
+          </div>
+        </div>`;
+    }
+
+    const midSplit=stepBlocks.length>=3&&totalStepLines>24?Math.ceil(stepBlocks.length/2):stepBlocks.length;
+    const p1Blocks=stepBlocks.slice(0,midSplit),p2Blocks=stepBlocks.slice(midSplit);
+
+    let pagesHtml=`
+      <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:22px 30px;display:flex;flex-direction:column;justify-content:flex-start;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+        ${buildHeaderHtml()}
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;line-height:1.46;">
+          <tr>
+            <td style="width:100px;border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+            <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${goalLinesHtml}</td>
+          </tr>
+          <tr>
+            <td style="border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+            <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">${renderBlocksHtml(p1Blocks)}</td>
+          </tr>
+        </table>
+      </div>`;
+
+    if(p2Blocks.length>0){
+      pagesHtml+=`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:22px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div>
+            <div style="font-size:16px;font-weight:900;margin-bottom:8px;">${escapeHtml(tg.schoolName)} · ${escapeHtml(tg.docTitle)}（續頁）</div>
+            <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;line-height:1.46;margin-bottom:12px;">
+              <tr>
+                <td style="width:100px;border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+                <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">${renderBlocksHtml(p2Blocks)}</td>
+              </tr>
+            </table>
+            ${bottomEvalHtml}
+          </div>
+        </div>`;
+    }else{
+      pagesHtml+=`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:24px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div style="font-size:16px;font-weight:900;margin-bottom:8px;">${escapeHtml(tg.schoolName)} · ${escapeHtml(tg.docTitle)}（學生表現紀錄）</div>
+          ${bottomEvalHtml}
+        </div>`;
+    }
+    return pagesHtml;
+  };
+
+  confirmGenerateWorksheetDOCX=async function(){
+    const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
+    if(flat.length===0)return alert('目前沒有可匯出的題目！');
+    document.getElementById('pdfOptionsModal').style.display='none';
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在載入 Word (.docx) 元件並打包圖片，請稍候...';
+    stagingEl.style.display='flex';
+
+    try{
+      const ok=await ensureDocxLibLoaded();
+      if(!ok)throw new Error('無法載入 docx 元件，請檢查網路後重試！');
+
+      const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,VerticalAlign,ImageRun,PageBreak,HeightRule}=window.docx;
+      const includeGuide=!!document.getElementById('pdfIncludeGuideCheck')?.checked;
+      const showPromptQ=!!document.getElementById('pdfShowPromptQuestionCheck')?.checked;
+      const showPromptHint=!!document.getElementById('pdfShowPromptHintCheck')?.checked;
+      const showCardFb=!!document.getElementById('pdfShowChoiceFeedbackCheck')?.checked;
+      const customCapPt=Math.round((parseFloat(document.getElementById('pdfFontCaptionSizeSelect')?.value)||15)*0.75);
+      const customHintPt=Math.round((parseFloat(document.getElementById('pdfFontHintSizeSelect')?.value)||14)*0.75);
+      const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
+      const imgMap=buildPdfTextImageMap();
+      const imgCache=new Map();
+
+      const KAI_FONT={ascii:'Times New Roman',eastAsia:'DFKai-SB',hAnsi:'Times New Roman',cs:'DFKai-SB'};
+      const SYM_FONT={ascii:'Arial Unicode MS',eastAsia:'DFKai-SB',hAnsi:'Arial Unicode MS',cs:'Arial Unicode MS'};
+      const dataUrlToBytes=(dataUrl)=>{
+        const b64=dataUrl.split(',')[1]||'';
+        const bin=atob(b64),bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return bytes;
+      };
+      const makeFittedImageRun=async(src,maxPxW,maxPxH)=>{
+        const info=await loadImageForPptx(src,imgCache);
+        if(!info||!info.dataUrl)return null;
+        const ratio=info.w/info.h;
+        let w=maxPxW,h=w/ratio;
+        if(h>maxPxH){h=maxPxH;w=h*ratio;}
+        return new ImageRun({data:dataUrlToBytes(info.dataUrl),transformation:{width:Math.max(10,Math.round(w)),height:Math.max(10,Math.round(h))},type:'png'});
+      };
+      const solidBorder={style:BorderStyle.SINGLE,size:8,color:'0F172A'};
+      const dashedBorder={style:BorderStyle.DASHED,size:6,color:'64748B'};
+      const noBorder={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
+      const allSolid={top:solidBorder,bottom:solidBorder,left:solidBorder,right:solidBorder};
+      const allDashed={top:dashedBorder,bottom:dashedBorder,left:dashedBorder,right:dashedBorder};
+      const allNone={top:noBorder,bottom:noBorder,left:noBorder,right:noBorder};
+      const mkRun=(text,opts={})=>new TextRun({text:String(text||''),font:KAI_FONT,size:24,...opts});
+      const mkSymRun=(text,opts={})=>new TextRun({text:String(text||''),font:SYM_FONT,size:24,bold:true,...opts});
+
+      const children=[];
+
+      if(includeGuide){
+        const tg=getActiveTeachingGuide();
+        const stu=(typeof getStudentName==='function')?getStudentName():'';
+        const goalLines=getTgGoalSummaryLines(tg);
+        const stepBlocks=getGroupedStepBlocks(tg);
+        const evalLines=getTgEvalGoalLines(tg);
+        const evalCols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
+        const rightColW=Math.floor(5760/evalCols),leftColW=10460-rightColW*evalCols;
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5600,4860],
+          borders:{top:noBorder,bottom:noBorder,left:noBorder,right:noBorder,insideHorizontal:noBorder,insideVertical:noBorder},
+          rows:[new TableRow({children:[
+            new TableCell({
+              width:{size:5600,type:WidthType.DXA},
+              borders:{top:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},bottom:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},left:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},right:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'}},
+              shading:{fill:'F8FAFC'},
+              margins:{top:70,bottom:70,left:110,right:110},
+              children:[
+                new Paragraph({spacing:{after:20},children:[mkRun(tg.box1Text,{size:19,color:'1E3A8A'})]}),
+                new Paragraph({children:[mkRun(tg.box2Text,{size:19,color:'1E3A8A'})]})
+              ]
+            }),
+            new TableCell({
+              width:{size:4860,type:WidthType.DXA},
+              borders:allNone,
+              children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[
+                mkRun('（學生）',{size:24,bold:true}),
+                mkRun(stu||'______________',{size:24,bold:true,underline:stu?{}:undefined})
+              ]})]
+            })
+          ]})]
+        }));
+
+        children.push(new Paragraph({
+          alignment:AlignmentType.CENTER,
+          spacing:{before:100,after:30},
+          children:[mkRun(tg.schoolName,{size:28,bold:true,underline:{}})]
+        }));
+        children.push(new Paragraph({
+          alignment:AlignmentType.CENTER,
+          spacing:{after:80},
+          children:[mkRun(tg.docTitle||'言語治療家課',{size:28,bold:true})]
+        }));
+        children.push(new Paragraph({
+          spacing:{after:90},
+          children:[mkRun(`日期：${tg.dateText||formatTodayDdMmYyyy()}`,{size:24,bold:true})]
+        }));
+
+        const goalParas=(goalLines.length>0?goalLines:['1. → ']).map(l=>new Paragraph({spacing:{after:40},children:[mkRun(l,{size:24})]}));
+        const stepParas=[];
+        stepBlocks.forEach((b,idx)=>{
+          if(b.stepTitle){
+            stepParas.push(new Paragraph({spacing:{before:idx>0?100:0,after:40},children:[mkRun(b.stepTitle,{size:24,bold:true,underline:{}})]}));
+          }
+          (b.stepsText||'').split('\n').forEach(l=>stepParas.push(new Paragraph({spacing:{after:35},children:[mkRun(l,{size:24})]})));
+        });
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[1500,8960],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('温習目標',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:goalParas})
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('練習步驟',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:stepParas.length?stepParas:[new Paragraph('')]})
+            ]})
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{before:130,after:40},children:[mkRun(tg.ratingIntro,{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun('→　表現良好，能自發說出目標，請填「',{size:24}),mkSymRun(tg.ratingGoodSym),mkRun('」；',{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun('→　表現尚可，需提示／給予模範，請填「',{size:24}),mkSymRun(tg.ratingMidSym),mkRun('」（半剔）；',{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:40},children:[mkRun('→　表現欠佳，不能說出／不專心／不合作，請填「',{size:24}),mkSymRun(tg.ratingPoorSym),mkRun('」。',{size:24})]}));
+        children.push(new Paragraph({spacing:{after:110},children:[mkRun(tg.ratingNote,{size:24})]}));
+
+        const emptyEvalCells=()=>Array.from({length:evalCols},()=>new TableCell({width:{size:rightColW,type:WidthType.DXA},borders:allSolid,children:[new Paragraph('')]}));
+        const rowH=evalLines.length<=1?1500:(evalLines.length===2?1050:820);
+        const evalGoalRows=evalLines.map(l=>new TableRow({
+          height:{value:rowH,rule:HeightRule.ATLEAST},
+          children:[
+            new TableCell({width:{size:leftColW,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun(l,{size:24})]})]}),
+            ...emptyEvalCells()
+          ]
+        }));
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[leftColW,...Array(evalCols).fill(rightColW)],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:leftColW,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('練習日期',{size:24,bold:true})]})]}),
+              ...emptyEvalCells()
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:leftColW,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('目標',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:rightColW*evalCols,type:WidthType.DXA},columnSpan:evalCols,borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('學生表現',{size:24,bold:true})]})]})
+            ]}),
+            ...evalGoalRows
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{after:110}}));
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5230,5230],
+          rows:[new TableRow({
+            height:{value:1150,rule:HeightRule.ATLEAST},
+            children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.parentCommentLabel,{size:24,bold:true})]})]}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.therapistCommentLabel,{size:24,bold:true})]})]})
+            ]
+          })]
+        }));
+        children.push(new Paragraph({children:[new PageBreak()]}));
+      }
+
+      if(activePdfMode==='grid'){
+        const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
+        const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
+        const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+        const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
+        const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
+        const numMode=document.getElementById('pdfGridNumberModeSelect')?.value||'scenario_only';
+        const{scenarioCards,answerCards}=collectGridModeDecks(flat);
+
+        const buildDocxGrid=async(cards,heading,showNums)=>{
+          if(!cards||cards.length===0)return;
+          const perPage=gCols*gRows,totalP=Math.ceil(cards.length/perPage);
+          const colW=Math.floor(10460/gCols),imgPxW=Math.max(90,Math.floor(620/gCols)),imgPxH=Math.max(80,Math.floor(720/gRows));
+          for(let p=0;p<totalP;p++){
+            if(p>0)children.push(new Paragraph({children:[new PageBreak()]}));
+            children.push(new Paragraph({spacing:{after:100},children:[mkRun(totalP>1?`${heading} - ${p+1}/${totalP}`:heading,{size:28,bold:true})]}));
+            const slice=cards.slice(p*perPage,(p+1)*perPage);
+            const actualRows=Math.ceil(slice.length/gCols);
+            const tableRows=[];
+            for(let r=0;r<actualRows;r++){
+              const rowCells=[];
+              for(let c=0;c<gCols;c++){
+                const item=slice[r*gCols+c];
+                if(!item){rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+                const cChildren=[];
+                if(showNums)cChildren.push(new Paragraph({children:[mkRun(`${item.num}.`,{size:22,bold:true,color:'1E3A8A'})]}));
+                if(showPromptQ&&item.question)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${item.question}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+                if(showPromptHint&&item.hintText)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${item.hintText}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+                if(showCardFb&&(item.pairFeedback||item.cardFeedback))cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.pairFeedback||item.cardFeedback}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+                if(item.img){
+                  const ir=await makeFittedImageRun(item.img,imgPxW,imgPxH);
+                  if(ir)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+                }
+                if(showCaption&&item.text){
+                  const runs=[];
+                  if(showConn&&item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+                  runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+                  cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+                }
+                if(cChildren.length===0)cChildren.push(new Paragraph(''));
+                rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:80,right:80},children:cChildren}));
+              }
+              tableRows.push(new TableRow({children:rowCells}));
+            }
+            children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(gCols).fill(colW),rows:tableRows}));
+          }
+        };
+
+        let needBreak=false;
+        if(scope==='both'||scope==='scenario_only'){
+          await buildDocxGrid(scenarioCards,'情境卡',numMode==='scenario_only'||numMode==='all');
+          needBreak=true;
+        }
+        if(scope==='both'||scope==='choices_only'){
+          if(needBreak)children.push(new Paragraph({children:[new PageBreak()]}));
+          await buildDocxGrid(answerCards,'答案卡',numMode==='all');
+        }
+        if(scope==='mixed'){
+          await buildDocxGrid([...scenarioCards,...answerCards].map((c,i)=>({...c,num:`${i+1}`})),`${title} - 圖卡`,numMode==='all');
+        }
+      }else{
+        const instr=document.getElementById('pdfInstructionInput').value.trim();
+        const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
+        const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
+        const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+        const cutouts=collectPdfCutoutItems(flat,dupMode);
+
+        for(let i=0;i<flat.length;i+=rowsPerPage){
+          if(i>0)children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:40},children:[mkRun(title,{size:28,bold:true,color:'1D4ED8'})]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun(`${instr}    姓名：_________  日期：_________`,{size:20,color:'475569'})]}));
+
+          const slice=flat.slice(i,i+rowsPerPage),tRows=[];
+          const qImgMaxH=Math.max(90,Math.floor(680/rowsPerPage));
+          for(const{q,numStr,parentHint}of slice){
+            const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
+            const pImg=(q.prompt.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+            const pQuestion=(q.prompt.question||'').trim();
+            const pHint=(q.prompt.hint||q.prompt.hintText||q.prompt.cueText||q.prompt.questionHint||q.prompt.feedbackText||'').trim();
+            const pPairFb=(q.prompt.pairFeedback||q.prompt.passFeedback||(q.prompt.hint?q.prompt.feedbackText:'')||'').trim();
+            const lChildren=[new Paragraph({children:[mkRun(`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`,{size:20,bold:true,color:'1D4ED8'})]})];
+            if(showPromptQ&&pQuestion&&pQuestion!==pLabel)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${pQuestion}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+            if(showPromptHint&&pHint)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${pHint}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+            if(showCardFb&&pPairFb)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${pPairFb}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+            if(pImg){
+              const ir=await makeFittedImageRun(pImg,250,qImgMaxH);
+              if(ir)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+            }
+            const capRuns=[];
+            if(q.prompt.connective)capRuns.push(mkRun(`${q.prompt.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+            capRuns.push(mkRun(pLabel,{size:customCapPt*2,bold:true}));
+            lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:capRuns}));
+
+            tRows.push(new TableRow({children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:lChildren}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,shading:{fill:'F8FAFC'},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('✂️ 請將圖卡貼於此處',{size:22,bold:true,color:'94A3B8'})]})]})
+            ]}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:[5230,5230],rows:tRows}));
+        }
+
+        if(cutouts.length>0){
+          children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun('✂️ 圖卡選擇頁（請沿虛線剪下）',{size:28,bold:true,color:'1D4ED8'})]}));
+          const colW=Math.floor(10460/cutoutCols),cImgW=Math.max(80,Math.floor(580/cutoutCols));
+          const cRows=[];
+          for(let i=0;i<cutouts.length;i+=cutoutCols){
+            const cells=[];
+            for(let c=0;c<cutoutCols;c++){
+              const item=cutouts[i+c];
+              if(!item){cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+              const cCh=[];
+              if(showCardFb&&item.feedbackText)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.feedbackText}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+              if(item.img){
+                const ir=await makeFittedImageRun(item.img,cImgW,cImgW);
+                if(ir)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:30,after:30},children:[ir]}));
+              }
+              const runs=[];
+              if(item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'EA580C'}));
+              runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+              cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+              cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,margins:{top:70,bottom:70,left:70,right:70},children:cCh}));
+            }
+            cRows.push(new TableRow({children:cells}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(cutoutCols).fill(colW),rows:cRows}));
+        }
+      }
+
+      if(stagingTextEl)stagingTextEl.innerText='正在封裝 Word (.docx) 檔案...';
+      const doc=new Document({
+        styles:{
+          default:{
+            document:{
+              run:{font:KAI_FONT,size:24}
+            }
+          }
+        },
+        sections:[{
+          properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:720,right:720}}},
+          children
+        }]
+      });
+      const blob=await Packer.toBlob(doc);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=`${title}_工作紙.docx`;
+      a.click();
+    }catch(err){
+      alert('匯出 Word (.docx) 失敗：'+(err&&err.message?err.message:err));
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  };
+
 </script>
 </body>
 </html>
