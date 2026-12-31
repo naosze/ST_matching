@@ -669,6 +669,8 @@
         
 
 <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#6D28D9;" onclick="openPdfOptionsModal()">📄 下載 PDF 工作紙</button>
+<button type="button" class="btn btn-outline mini-btn" onclick="openPptxOptionsModal()" style="background:#FFF7ED;color:#C2410C;border-color:#FDBA74;">📽️ 匯出 16:9 PPTX</button>
+        
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#10B981;color:#047857;" onclick="openOptimizeImagesDialog()">🪄 瘦身圖片</button>
       </div>
     </div>
@@ -1073,6 +1075,42 @@
         <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
           <input type="checkbox" id="pdfShowChoiceFeedbackCheck" onchange="localStorage.setItem('matching_pdf_show_fb',this.checked?'1':'0');updatePdfCutoutCountPreview();" style="width:15px;height:15px;accent-color:#0D9488;">
           <span>💬 答案／配對回饋語</span>
+        </label>
+      </div>
+    </div>
+    <div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+      <div style="font-size:0.84rem;font-weight:800;color:#9A3412;margin-bottom:6px;">🔠 文字字體大小設定（兩種模式通用）：</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.82rem;font-weight:700;color:#1E293B;">
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>🖼️ Caption：</span>
+          <select id="pdfFontCaptionSizeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_font_cap',this.value);">
+            <option value="12">12px (小)</option>
+            <option value="14">14px (中)</option>
+            <option value="15" selected>15px (預設)</option>
+            <option value="17">17px (大)</option>
+            <option value="19">19px (特大)</option>
+            <option value="22">22px (超大)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>💬 提示詞：</span>
+          <select id="pdfFontHintSizeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_font_hint',this.value);">
+            <option value="11">11px (小)</option>
+            <option value="12.5">12.5px (中)</option>
+            <option value="14" selected>14px (預設放大)</option>
+            <option value="16">16px (大)</option>
+            <option value="18">18px (特大)</option>
+            <option value="20">20px (超大)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>🔢 標題與編號：</span>
+          <select id="pdfFontTitleScaleSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_font_title',this.value);">
+            <option value="small">小</option>
+            <option value="normal" selected>中 (預設)</option>
+            <option value="large">大</option>
+            <option value="xlarge">特大</option>
+          </select>
         </label>
       </div>
     </div>
@@ -3443,15 +3481,18 @@ function collectGridModeDecks(flatNodes){
     }
     return{scenarioCards,answerCards};
   }
-
 function updatePdfCutoutCountPreview(){
     if(!window._pdfHintOptsInited){
       window._pdfHintOptsInited=true;
       const qEl=document.getElementById('pdfShowPromptQuestionCheck'),hEl=document.getElementById('pdfShowPromptHintCheck'),fEl=document.getElementById('pdfShowChoiceFeedbackCheck'),eEl=document.getElementById('pdfGridEmptyModeSelect');
+      const fcEl=document.getElementById('pdfFontCaptionSizeSelect'),fhEl=document.getElementById('pdfFontHintSizeSelect'),ftEl=document.getElementById('pdfFontTitleScaleSelect');
       if(qEl)qEl.checked=localStorage.getItem('matching_pdf_show_q')==='1';
       if(hEl)hEl.checked=localStorage.getItem('matching_pdf_show_hint')==='1';
       if(fEl)fEl.checked=localStorage.getItem('matching_pdf_show_fb')==='1';
       if(eEl)eEl.value=localStorage.getItem('matching_pdf_grid_empty')||'smart_fill';
+      if(fcEl)fcEl.value=localStorage.getItem('matching_pdf_font_cap')||'15';
+      if(fhEl)fhEl.value=localStorage.getItem('matching_pdf_font_hint')||'14';
+      if(ftEl)ftEl.value=localStorage.getItem('matching_pdf_font_title')||'normal';
     }
     const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked;
     const flat=collectFlattenedPdfNodes(includeFU);
@@ -3504,19 +3545,37 @@ function updatePdfCutoutCountPreview(){
     const showPromptHint=!!document.getElementById('pdfShowPromptHintCheck')?.checked;
     const showCardFb=!!document.getElementById('pdfShowChoiceFeedbackCheck')?.checked;
 
+    const customCapFont=parseFloat(document.getElementById('pdfFontCaptionSizeSelect')?.value)||15;
+    const customHintFont=parseFloat(document.getElementById('pdfFontHintSizeSelect')?.value)||14;
+    const titleScaleKey=document.getElementById('pdfFontTitleScaleSelect')?.value||'normal';
+    const titleScale={small:0.85,normal:1,large:1.2,xlarge:1.4}[titleScaleKey]||1;
+
     const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
     const bg=customPdfBgColor||activePdfTheme.bg,accent=activePdfTheme.accent,border=activePdfTheme.border;
     const PAGE_W=760,PAGE_H=1085;
     const makeImgHtml=(src,maxH)=>(src&&src.trim())?`<img src="${escapeAttr(src)}" ${/^https?:\/\//i.test(src)?'crossorigin="anonymous"':''} style="max-height:${maxH}px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;">`:'';
-    const buildTopHintHtml=(lines,fontSize,numBadgeText='')=>{
+    const numBadgeFs=Math.round(13*titleScale*10)/10;
+    const qBadgeFs=Math.round(11.5*titleScale*10)/10;
+
+    const buildTopHintHtml=(lines,fontSize,numBadgeText='',badgePx=12)=>{
       if((!lines||lines.length===0)&&!numBadgeText)return'';
       if(!lines||lines.length===0){
-        return`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:13px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.9);padding:0 5px;border-radius:5px;line-height:1.2;">${escapeHtml(numBadgeText)}</div>`;
+        return`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:${badgePx}px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.92);border:1px solid #CBD5E1;padding:0 5px;border-radius:5px;line-height:1.25;">${escapeHtml(numBadgeText)}</div>`;
       }
-      const badge=numBadgeText?`<span style="display:inline-block;font-size:11.5px;font-weight:900;color:#0F172A;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:5px;padding:0 5px;margin-right:4px;vertical-align:baseline;">${escapeHtml(numBadgeText)}</span>`:'';
-      return`<div style="flex-shrink:0;width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:1px 3px;">${lines.map((ln,idx)=>`<div style="font-size:${fontSize}px;font-weight:700;color:${ln.color};line-height:1.22;word-break:break-word;">${idx===0?badge:''}${ln.tag} ${escapeHtml(ln.txt)}</div>`).join('')}</div>`;
+      const badge=numBadgeText?`<span style="display:inline-block;font-size:${badgePx}px;font-weight:900;color:#0F172A;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:5px;padding:0 5px;margin-right:4px;vertical-align:baseline;">${escapeHtml(numBadgeText)}</span>`:'';
+      return`<div style="flex-shrink:0;width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:1px 3px;">${lines.map((ln,idx)=>`<div style="font-size:${fontSize}px;font-weight:700;color:${ln.color};line-height:1.24;word-break:break-word;">${idx===0?badge:''}${ln.tag} ${escapeHtml(ln.txt)}</div>`).join('')}</div>`;
     };
-    const calcHintOverhead=(lines,charsPerLine,lineH)=>lines.reduce((sum,ln)=>sum+Math.ceil(Math.max(1,(ln.txt||'').length+3)/charsPerLine)*lineH+3,0);
+    const calcTextBlockH=(lines,boxWidthPx,fontSize)=>{
+      if(!lines||lines.length===0)return 0;
+      const cpl=Math.max(5,Math.floor(Math.max(60,boxWidthPx-12)/(fontSize*0.98)));
+      const lh=Math.ceil(fontSize*1.28);
+      return lines.reduce((sum,ln)=>sum+Math.ceil(Math.max(1,(ln.txt||'').length+3)/cpl)*lh+3,0);
+    };
+    const calcCaptionH=(txt,boxWidthPx,fontSize)=>{
+      if(!txt)return 0;
+      const cpl=Math.max(5,Math.floor(Math.max(60,boxWidthPx-12)/(fontSize*0.98)));
+      return Math.ceil(Math.max(1,txt.length)/cpl)*Math.ceil(fontSize*1.25)+8;
+    };
     const pickSmartGridDims=(rem,gCols,gRows)=>{
       if(rem>=gCols*gRows)return{cols:gCols,rows:gRows};
       if(rem===1)return{cols:1,rows:1};
@@ -3552,27 +3611,27 @@ function updatePdfCutoutCountPreview(){
         const conns=[...new Set(cards.map(c=>(c.connective||'').trim()).filter(Boolean))];
         return conns.length>0?`${baseName}（${conns.slice(0,3).join('／')}...）`:baseName;
       };
+      const gridTitleFs=Math.round(16*titleScale*10)/10;
+      const headerRowH=Math.max(24,Math.ceil(gridTitleFs*1.5));
+
       const buildGridPages=(cards,heading,showNums)=>{
         if(!cards||cards.length===0)return;
         const totalP=Math.ceil(cards.length/perPage);
-        const gridW=PAGE_W-20,gridH=PAGE_H-20-28;
+        const gridW=PAGE_W-20,gridH=PAGE_H-20-headerRowH-4;
         for(let p=0;p<totalP;p++){
           const slice=cards.slice(p*perPage,(p+1)*perPage);
           const isPartial=(slice.length<perPage);
           const dims=(emptyMode==='smart_fill'&&isPartial)?pickSmartGridDims(slice.length,gCols,gRows):{cols:gCols,rows:gRows};
           const pCols=dims.cols,pRows=dims.rows,pSlots=pCols*pRows;
           const hideEmpty=(emptyMode==='hide_empty'||emptyMode==='smart_fill');
-          const cellH=Math.floor(gridH/pRows);
-          const capFont=pCols<=2?(pRows<=3?16:14.5):(pCols===3?13:11.5);
-          const hintFont=pCols<=2?11.5:(pCols===3?10.5:9.5);
-          const charsPerLine=pCols<=1?42:(pCols===2?24:(pCols===3?15:11));
+          const cellW=Math.floor(gridW/pCols),cellH=Math.floor(gridH/pRows);
+          const capFont=customCapFont,hintFont=customHintFont;
 
           const cells=[];
           for(let k=0;k<pSlots;k++){
             const c=slice[k],row=Math.floor(k/pCols),col=k%pCols;
             if(!c){
-              if(hideEmpty)cells.push(`<div style="background:transparent;width:100%;height:100%;"></div>`);
-              else cells.push(`<div style="background:#FFFFFF;width:100%;height:100%;"></div>`);
+              cells.push(`<div style="background:${hideEmpty?'transparent':'#FFFFFF'};width:100%;height:100%;"></div>`);
               continue;
             }
             const hasImg=!!(c.img&&c.img.trim());
@@ -3581,26 +3640,24 @@ function updatePdfCutoutCountPreview(){
             if(showPromptQ&&c.question)hintLines.push({tag:'❓',color:'#1D4ED8',txt:c.question});
             if(showPromptHint&&c.hintText)hintLines.push({tag:'💡',color:'#0F766E',txt:c.hintText});
             if(showCardFb&&(c.pairFeedback||c.cardFeedback))hintLines.push({tag:'💬',color:'#7C3AED',txt:c.pairFeedback||c.cardFeedback});
-            const capOverhead=capText?(capText.length>charsPerLine?36:24):0;
-            const hintOverhead=calcHintOverhead(hintLines,charsPerLine,hintFont+4);
-            const imgMaxH=Math.max(36,cellH-capOverhead-hintOverhead-10);
+            const capOverhead=calcCaptionH(capText,cellW,capFont);
+            const hintOverhead=calcTextBlockH(hintLines,cellW,hintFont);
+            const imgMaxH=Math.max(36,cellH-capOverhead-hintOverhead-12);
             const borderCss=hideEmpty
               ?`border-top:${row===0?'1.5px solid #1E293B':'none'};border-left:${col===0?'1.5px solid #1E293B':'none'};border-right:1.5px solid #1E293B;border-bottom:1.5px solid #1E293B;`
               :'';
             cells.push(`
               <div style="position:relative;box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;background:#FFFFFF;padding:4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;text-align:center;${borderCss}">
-                ${buildTopHintHtml(hintLines,hintFont,showNums?c.num:'')}
+                ${buildTopHintHtml(hintLines,hintFont,showNums?c.num:'',numBadgeFs)}
                 ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,imgMaxH)}</div>`:''}
-                ${capText?`<div style="flex-shrink:0;font-size:${hasImg?capFont:(capFont+4)}px;font-weight:800;color:#0F172A;line-height:1.2;word-break:break-word;padding:1px 3px;">${(showConn&&c.connective)?`<span style="color:#1D4ED8;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>`:''}
+                ${capText?`<div style="flex-shrink:0;font-size:${hasImg?capFont:(capFont+4)}px;font-weight:800;color:#0F172A;line-height:1.22;word-break:break-word;padding:1px 3px;">${(showConn&&c.connective)?`<span style="color:#1D4ED8;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>`:''}
               </div>`);
           }
           const pageHeading=totalP>1?`${heading} - ${p+1}/${totalP}`:heading;
-          const gridBoxCss=hideEmpty
-            ?`background:transparent;gap:0;padding:0;`
-            :`background:#1E293B;gap:1.5px;padding:1.5px;`;
+          const gridBoxCss=hideEmpty?`background:transparent;gap:0;padding:0;`:`background:#1E293B;gap:1.5px;padding:1.5px;`;
           pageChunks.push(`
             <div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFFFFF;padding:10px;display:flex;flex-direction:column;overflow:hidden;">
-              <div style="flex-shrink:0;height:24px;line-height:24px;font-size:16px;font-weight:800;color:#0F172A;margin-bottom:4px;padding-left:2px;">${escapeHtml(pageHeading)}</div>
+              <div style="flex-shrink:0;height:${headerRowH}px;line-height:${headerRowH}px;font-size:${gridTitleFs}px;font-weight:800;color:#0F172A;margin-bottom:4px;padding-left:2px;">${escapeHtml(pageHeading)}</div>
               <div style="flex:1 1 0;min-height:0;width:${gridW}px;display:grid;grid-template-columns:repeat(${pCols},minmax(0,1fr));grid-template-rows:repeat(${pRows},minmax(0,1fr));${gridBoxCss}">${cells.join('')}</div>
             </div>`);
         }
@@ -3626,10 +3683,11 @@ function updatePdfCutoutCountPreview(){
       const imgMap=buildPdfTextImageMap();
       const cutouts=collectPdfCutoutItems(flat,dupMode);
 
-      const qRowGap=6;
-      const qRowAvailH=Math.floor((PAGE_H-20-54-qRowGap*(rowsPerPage-1))/rowsPerPage);
-      const qFontSize=rowsPerPage<=3?15:(rowsPerPage>=6?12.5:14);
-      const qHintFont=rowsPerPage>=5?10:11;
+      const wsTitleFs=Math.round(17*titleScale*10)/10,wsInstrFs=Math.round(11*titleScale*10)/10;
+      const headerEstH=Math.round(54*Math.max(1,titleScale));
+      const qRowGap=6,qRowAvailH=Math.floor((PAGE_H-20-headerEstH-qRowGap*(rowsPerPage-1))/rowsPerPage);
+      const qLeftW=Math.floor((PAGE_W-24-32)/2);
+      const qFontSize=customCapFont,qHintFont=customHintFont;
 
       for(let i=0;i<flat.length;i+=rowsPerPage){
         const slice=flat.slice(i,i+rowsPerPage);
@@ -3644,29 +3702,31 @@ function updatePdfCutoutCountPreview(){
           if(showPromptQ&&pQuestion&&pQuestion!==pLabel)hintLines.push({tag:'❓',color:'#1D4ED8',txt:pQuestion});
           if(showPromptHint&&pHint)hintLines.push({tag:'💡',color:'#0F766E',txt:pHint});
           if(showCardFb&&pPairFb)hintLines.push({tag:'💬',color:'#7C3AED',txt:pPairFb});
-          const captionOverhead=pLabel.length>18?54:36;
-          const hintOverhead=calcHintOverhead(hintLines,22,qHintFont+4);
-          const rowImgMaxH=Math.max(46,qRowAvailH-captionOverhead-hintOverhead);
+          const fullCap=(q.prompt.connective?`${q.prompt.connective} `:'')+pLabel;
+          const captionOverhead=calcCaptionH(fullCap,qLeftW,qFontSize)+10;
+          const hintOverhead=calcTextBlockH(hintLines,qLeftW,qHintFont);
+          const rowImgMaxH=Math.max(42,qRowAvailH-captionOverhead-hintOverhead);
           const qBadge=`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`;
           const topHtml=hintLines.length>0
-            ?buildTopHintHtml(hintLines,qHintFont,qBadge)
-            :`<div style="position:absolute;top:2px;left:2px;z-index:2;font-size:11px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">${escapeHtml(qBadge)}</div>`;
+            ?buildTopHintHtml(hintLines,qHintFont,qBadge,qBadgeFs)
+            :`<div style="position:absolute;top:2px;left:2px;z-index:2;font-size:${qBadgeFs}px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">${escapeHtml(qBadge)}</div>`;
           return`
           <div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;display:flex;align-items:stretch;gap:8px;border:1.5px solid ${border};border-radius:12px;padding:4px 8px;background:#FFF;">
             <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;border-right:1.5px dashed #CBD5E1;padding:2px 8px 2px 2px;text-align:center;">
               ${topHtml}
               ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(pImg,rowImgMaxH)}</div>`:''}
-              <div style="flex-shrink:0;font-size:${hasImg?qFontSize:(qFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
+              <div style="flex-shrink:0;font-size:${hasImg?qFontSize:(qFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.22;word-break:break-word;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
             </div>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12.5px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
           </div>`;
         }).join('');
-        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:10px 12px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;"><div style="max-width:74%;"><div style="font-size:17px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:11px;color:#475569;margin-top:1px;line-height:1.25;">${escapeHtml(instr)}</div></div><div style="font-size:11px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:${qRowGap}px;">${rowsHtml}</div></div>`);
+        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:10px 12px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;"><div style="max-width:74%;"><div style="font-size:${wsTitleFs}px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:${wsInstrFs}px;color:#475569;margin-top:1px;line-height:1.25;">${escapeHtml(instr)}</div></div><div style="font-size:${wsInstrFs}px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:${qRowGap}px;">${rowsHtml}</div></div>`);
       }
 
-      const cutoutGap=8,cutoutCellH=Math.floor((PAGE_H-20-30-cutoutGap*(cutoutRows-1))/cutoutRows);
-      const cutoutFontSize=cutoutCols>=5?11.5:(cutoutCols<=3?14:12.5),totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
-      const cutoutFbFont=cutoutCols>=4?9.5:10.5,cutoutCharsPerLine=cutoutCols<=3?15:11;
+      const cutoutTitleFs=Math.round(15*titleScale*10)/10;
+      const cutoutGap=8,cutoutCellW=Math.floor((PAGE_W-24-cutoutGap*(cutoutCols-1))/cutoutCols);
+      const cutoutCellH=Math.floor((PAGE_H-20-Math.ceil(cutoutTitleFs*1.8)-cutoutGap*(cutoutRows-1))/cutoutRows);
+      const cutoutFontSize=customCapFont,cutoutFbFont=customHintFont,totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
 
       for(let i=0;i<cutouts.length;i+=cutoutsPerPage){
         const slice=cutouts.slice(i,i+cutoutsPerPage);
@@ -3674,11 +3734,13 @@ function updatePdfCutoutCountPreview(){
           const hasImg=!!(c.img&&c.img.trim());
           const cFb=(showCardFb&&c.feedbackText)?c.feedbackText.trim():'';
           const fbLines=cFb?[{tag:'💬',color:'#7C3AED',txt:cFb}]:[];
-          const fbOverhead=calcHintOverhead(fbLines,cutoutCharsPerLine,cutoutFbFont+3);
-          const cutoutImgMaxH=Math.max(40,cutoutCellH-34-fbOverhead);
-          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:2px;text-align:center;">${buildTopHintHtml(fbLines,cutoutFbFont)}${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`;
+          const fullCap=(c.connective?`${c.connective} `:'')+c.text;
+          const capOverhead=calcCaptionH(fullCap,cutoutCellW,cutoutFontSize);
+          const fbOverhead=calcTextBlockH(fbLines,cutoutCellW,cutoutFbFont);
+          const cutoutImgMaxH=Math.max(36,cutoutCellH-capOverhead-fbOverhead-10);
+          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:2px;text-align:center;">${buildTopHintHtml(fbLines,cutoutFbFont)}${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.22;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`;
         }).join('');
-        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:15px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
+        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:${cutoutTitleFs}px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
       }
     }
 
@@ -3717,19 +3779,6 @@ function updatePdfCutoutCountPreview(){
       document.querySelectorAll('.html2pdf__container').forEach(ct=>{
         ct.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
       });
-    };
-    const isCanvasBlank=(c)=>{
-      try{
-        const ctx=c.getContext('2d'),w=c.width,h=c.height;
-        if(!w||!h)return true;
-        for(let py=0.1;py<=0.9;py+=0.2){
-          for(let px=0.1;px<=0.9;px+=0.2){
-            const d=ctx.getImageData(Math.floor(w*px),Math.floor(h*py),1,1).data;
-            if(d[3]>0&&(d[0]<250||d[1]<250||d[2]<250))return false;
-          }
-        }
-        return true;
-      }catch(_){return false;}
     };
 
     try{
@@ -3773,7 +3822,6 @@ function updatePdfCutoutCountPreview(){
 
       clearHtml2PdfOverlays();
       const pdf=await html2pdf().set({jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.createElement('div')).toPdf().get('pdf');
-      let blankWarned=false;
 
       for(let pIdx=0;pIdx<pageEls.length;pIdx++){
         if(stagingTextEl)stagingTextEl.innerText=`正在產生第 ${pIdx+1} / ${pageEls.length} 頁 PDF...`;
@@ -3784,10 +3832,6 @@ function updatePdfCutoutCountPreview(){
         wp=wp.toCanvas();
         const canvas=await wp.get('canvas');
         clearHtml2PdfOverlays();
-        if(!blankWarned&&isCanvasBlank(canvas)){
-          blankWarned=true;
-          console.warn(`[PDF] 第 ${pIdx+1} 頁畫布偵測為全白`,{w:canvas?.width,h:canvas?.height,mode:activePdfMode});
-        }
         const imgData=canvas.toDataURL('image/jpeg',0.92);
         const pageW=pdf.internal.pageSize.getWidth()-8;
         const pageH=pdf.internal.pageSize.getHeight()-8;
@@ -3809,6 +3853,7 @@ function updatePdfCutoutCountPreview(){
       stagingEl.style.display='none';
     }
   }
+
   // ===== 題庫 / 匯出 / 匯入 =====
   function openLibraryModal(){
     const listEl=document.getElementById('libraryList'),lib=getLibrary();listEl.innerHTML='';
@@ -3974,7 +4019,287 @@ function updatePdfCutoutCountPreview(){
     document.getElementById('optimizeImgModal').style.display='none';
     alert(`✅ 圖片瘦身完成（共優化 ${cache.size} 張獨立圖卡）！\n• 去重複後預計匯出大小：${toMB(beforeBytes)} ➔ ${toMB(afterBytes)}（再省 ${pct}%）\n• 記得按右下角「儲存並開始練習」並可匯出超輕量 .json！\n（若想恢復原本高清圖，可按上方「↩ 復原 AI 修改」）`);
   }
+// ===== 16:9 教學簡報 PPTX 匯出引擎 (每個零件完全獨立可拖曳編輯) =====
+  async function ensurePptxLibLoaded(){
+    if(typeof PptxGenJS!=='undefined')return true;
+    const loadScript=(src)=>new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src=src;
+      s.onload=()=>res(true);
+      s.onerror=()=>rej(new Error('無法載入 '+src));
+      document.head.appendChild(s);
+    });
+    const cdns=[
+      'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.min.js',
+      'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.min.js'
+    ];
+    for(const src of cdns){
+      try{
+        await loadScript(src);
+        if(typeof PptxGenJS!=='undefined')return true;
+      }catch(_){}
+    }
+    return false;
+  }
 
+  function openPptxOptionsModal(){
+    let modal=document.getElementById('pptxOptionsModal');
+    if(!modal){
+      modal=document.createElement('div');
+      modal.id='pptxOptionsModal';
+      modal.className='modal-overlay';
+      modal.style.zIndex='1360';
+      modal.innerHTML=`
+        <div class="modal-box" style="max-width:480px;">
+          <div class="modal-title">📽️ 匯出 16:9 互動教學簡報 (.pptx)</div>
+          <p style="font-size:0.84rem;color:#475569;margin:0 0 10px;line-height:1.45;">
+            每題會產生一頁 16:9 簡報，<b>卡片底框、圖片、連接詞標籤、文字框全為獨立零件</b>，在 PowerPoint / Keynote / Google Slides 中皆可自由拖曳、縮放與修改！
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.86rem;font-weight:700;color:#1E293B;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShowTopPromptsCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>❓ 顯示上方「引入提問／問題提示」橫幅</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShowConnBadgeCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>🔗 連接詞做成獨立小標籤（可單獨搬動）</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShowChoiceTextCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>📝 選項圖卡顯示文字 (Caption)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxIncludeFollowUpsCheck" checked style="width:16px;height:16px;accent-color:#7C3AED;">
+              <span>🌿 一併匯出層遞延伸題目（獨立後續投影片）</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShuffleChoicesCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>🔀 隨機打亂右側選項排列順序</span>
+            </label>
+          </div>
+          <div style="font-size:0.78rem;color:#0F766E;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:7px 10px;margin-bottom:12px;">
+            💡 正確答案與回饋語會自動幫你寫入每一頁的「簡報備忘錄 (Speaker Notes)」，上課投影時不怕劇透！
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('pptxOptionsModal').style.display='none'">取消</button>
+            <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#EA580C 0%,#C2410C 100%);" onclick="confirmExportPptx()">📽️ 立即匯出 PPTX</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+    modal.style.display='flex';
+  }
+
+  async function loadImageForPptx(src,cache){
+    const key=(src||'').trim();
+    if(!key)return null;
+    if(cache.has(key))return cache.get(key);
+    const res=await new Promise((resolve)=>{
+      const im=new Image();
+      if(/^https?:\/\//i.test(key))im.crossOrigin='anonymous';
+      const timer=setTimeout(()=>resolve(null),5000);
+      im.onload=()=>{
+        clearTimeout(timer);
+        if(!im.naturalWidth||!im.naturalHeight)return resolve(null);
+        try{
+          const maxDim=1100;
+          let w=im.naturalWidth,h=im.naturalHeight;
+          if(w>maxDim||h>maxDim){
+            const ratio=Math.min(maxDim/w,maxDim/h);
+            w=Math.max(1,Math.round(w*ratio));
+            h=Math.max(1,Math.round(h*ratio));
+          }
+          const c=document.createElement('canvas');
+          c.width=w;c.height=h;
+          const ctx=c.getContext('2d');
+          ctx.drawImage(im,0,0,w,h);
+          resolve({dataUrl:c.toDataURL('image/png'),w:im.naturalWidth,h:im.naturalHeight});
+        }catch(_){
+          if(/^data:image\/(png|jpeg|jpg|gif);base64,/i.test(key)){
+            resolve({dataUrl:key,w:im.naturalWidth,h:im.naturalHeight});
+          }else{
+            resolve(null);
+          }
+        }
+      };
+      im.onerror=()=>{clearTimeout(timer);resolve(null);};
+      im.src=key;
+    });
+    cache.set(key,res);
+    return res;
+  }
+
+  async function confirmExportPptx(){
+    const includeFU=!!document.getElementById('pptxIncludeFollowUpsCheck')?.checked;
+    const flat=(typeof collectFlattenedPdfNodes==='function'&&editingQuestions&&editingQuestions.length>0)
+      ?collectFlattenedPdfNodes(includeFU)
+      :[];
+    if(flat.length===0)return alert('目前沒有可匯出的題目！');
+
+    const showPrompts=!!document.getElementById('pptxShowTopPromptsCheck')?.checked;
+    const showConn=!!document.getElementById('pptxShowConnBadgeCheck')?.checked;
+    const showChoiceTxt=!!document.getElementById('pptxShowChoiceTextCheck')?.checked;
+    const shuffleChoices=!!document.getElementById('pptxShuffleChoicesCheck')?.checked;
+    document.getElementById('pptxOptionsModal').style.display='none';
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在載入 PPTX 元件與打包圖片，請稍候...';
+    stagingEl.style.display='flex';
+
+    try{
+      const ok=await ensurePptxLibLoaded();
+      if(!ok)throw new Error('無法載入 PptxGenJS 元件，請檢查網路連線後重試！');
+
+      const cleanHex=(h,fb='FFFFFF')=>{
+        const s=String(h||'').replace('#','').trim();
+        return /^[0-9a-fA-F]{6}$/.test(s)?s.toUpperCase():fb;
+      };
+      const bgHex=cleanHex(customPdfBgColor||activePdfTheme?.bg,'F0F7FF');
+      const accentHex=cleanHex(activePdfTheme?.accent,'1D4ED8');
+      const borderHex=cleanHex(activePdfTheme?.border,'93C5FD');
+      const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對教學簡報').trim();
+      const imgMap=(typeof buildPdfTextImageMap==='function')?buildPdfTextImageMap():new Map();
+      const imgCache=new Map();
+
+      const pptx=new PptxGenJS();
+      pptx.layout='LAYOUT_16x9';
+      pptx.title=title;
+
+      const placeFittedImage=(slide,imgInfo,bx,by,bw,bh)=>{
+        if(!imgInfo||!imgInfo.dataUrl||bw<=0.1||bh<=0.1)return;
+        const ratio=imgInfo.w/imgInfo.h;
+        let dw=bw,dh=dw/ratio;
+        if(dh>bh){dh=bh;dw=dh*ratio;}
+        const dx=bx+(bw-dw)/2,dy=by+(bh-dh)/2;
+        slide.addImage({data:imgInfo.dataUrl,x:dx,y:dy,w:dw,h:dh});
+      };
+
+      for(let idx=0;idx<flat.length;idx++){
+        if(stagingTextEl)stagingTextEl.innerText=`正在建立第 ${idx+1} / ${flat.length} 頁簡報...`;
+        const{q,numStr,parentHint}=flat[idx];
+        const slide=pptx.addSlide();
+        slide.background={color:bgHex};
+
+        // 1. 頂部題號徽章 & 課程標題（獨立零件）
+        const qBadgeText=`第 ${numStr} 題${parentHint?` · ${parentHint}`:''}`;
+        slide.addShape(pptx.ShapeType.roundRect,{x:0.28,y:0.16,w:parentHint?3.4:1.45,h:0.36,fill:{color:accentHex},line:{color:accentHex,width:1},rectRadius:0.08});
+        slide.addText(qBadgeText,{x:0.28,y:0.16,w:parentHint?3.4:1.45,h:0.36,fontSize:12,bold:true,color:'FFFFFF',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+
+        slide.addText(title,{x:parentHint?3.8:1.85,y:0.16,w:parentHint?5.9:7.85,h:0.36,fontSize:12,bold:true,color:'64748B',align:'right',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+
+        // 2. 上方引入提問／問題提示橫幅（獨立零件）
+        const pQuestion=(q.prompt?.question||'').trim();
+        const pHint=(q.prompt?.hint||q.prompt?.hintText||q.prompt?.cueText||q.prompt?.questionHint||q.prompt?.feedbackText||'').trim();
+        const promptParts=[];
+        if(pQuestion)promptParts.push(`❓ ${pQuestion}`);
+        if(pHint&&pHint!==pQuestion)promptParts.push(`💡 ${pHint}`);
+        const hasBanner=showPrompts&&promptParts.length>0;
+
+        if(hasBanner){
+          slide.addShape(pptx.ShapeType.roundRect,{x:0.28,y:0.60,w:9.44,h:0.58,fill:{color:'FFFFFF'},line:{color:borderHex,width:1.4},rectRadius:0.08});
+          slide.addText(promptParts.join('    '),{x:0.42,y:0.62,w:9.16,h:0.54,fontSize:14,bold:true,color:'1E293B',align:'left',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        }
+
+        const contentY=hasBanner?1.30:0.68;
+        const availH=5.625-contentY-0.22;
+
+        // 3. 左半邊：情境圖卡區（底框、連接詞標籤、圖片、文字全部分開為獨立物件）
+        const lx=0.28,lw=3.65,lh=availH;
+        slide.addShape(pptx.ShapeType.roundRect,{x:lx,y:contentY,w:lw,h:lh,fill:{color:'FFFFFF'},line:{color:accentHex,width:1.8},rectRadius:0.12});
+
+        const pLabel=(q.prompt?.text||'').trim()||(q.prompt?.question||'').trim()||(q.prompt?.feedbackText||'').trim();
+        const pConn=(q.prompt?.connective||'').trim();
+        const pImgSrc=(q.prompt?.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+        const pImgInfo=await loadImageForPptx(pImgSrc,imgCache);
+
+        const hasLeftConn=showConn&&!!pConn;
+        if(hasLeftConn){
+          slide.addShape(pptx.ShapeType.roundRect,{x:lx+0.14,y:contentY+0.12,w:1.05,h:0.32,fill:{color:'DBEAFE'},line:{color:'93C5FD',width:1},rectRadius:0.08});
+          slide.addText(pConn,{x:lx+0.14,y:contentY+0.12,w:1.05,h:0.32,fontSize:13,bold:true,color:'1D4ED8',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:1});
+        }
+
+        const leftImgTop=contentY+(hasLeftConn?0.50:0.14);
+        const leftTextH=pLabel?0.74:0.14;
+        const leftImgMaxH=Math.max(0.8,lh-(leftImgTop-contentY)-leftTextH-0.12);
+        if(pImgInfo){
+          placeFittedImage(slide,pImgInfo,lx+0.14,leftImgTop,lw-0.28,leftImgMaxH);
+        }
+        if(pLabel){
+          const txtY=pImgInfo?(contentY+lh-0.74):(contentY+lh*0.36);
+          const txtH=pImgInfo?0.64:0.90;
+          slide.addText(pLabel,{x:lx+0.14,y:txtY,w:lw-0.28,h:txtH,fontSize:pImgInfo?16:20,bold:true,color:'0F172A',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        }
+
+        // 4. 右半邊：選項圖卡區（每張卡片的底框、連接詞標籤、圖片、文字全為獨立零件）
+        const rx=4.14,rw=5.58,rh=availH;
+        let choices=(q.choices||[]).filter(c=>!c.hidden).map(c=>({...c}));
+        if(shuffleChoices)choices.sort(()=>Math.random()-0.5);
+        const n=choices.length;
+
+        if(n>0){
+          const cols=(n===1)?1:(n<=4?2:(n<=9?3:4));
+          const rows=Math.ceil(n/cols);
+          const gapX=0.16,gapY=0.16;
+          const cw=(rw-gapX*(cols-1))/cols;
+          const ch=(rh-gapY*(rows-1))/rows;
+
+          for(let ci=0;ci<n;ci++){
+            const c=choices[ci];
+            const col=ci%cols,row=Math.floor(ci/cols);
+            const cx=rx+col*(cw+gapX),cy=contentY+row*(ch+gapY);
+
+            // 選項卡片底框（獨立物件）
+            slide.addShape(pptx.ShapeType.roundRect,{x:cx,y:cy,w:cw,h:ch,fill:{color:'FFFFFF'},line:{color:'CBD5E1',width:1.4},rectRadius:0.10});
+
+            const cConn=(c.connective||'').trim();
+            const cText=(c.text||'').trim();
+            const cImgSrc=(c.img||'').trim()||(cText?(imgMap.get(cText)||''):'');
+            const cImgInfo=await loadImageForPptx(cImgSrc,imgCache);
+
+            const hasCConn=showConn&&!!cConn;
+            if(hasCConn){
+              const badgeW=Math.min(0.95,cw*0.42);
+              slide.addShape(pptx.ShapeType.roundRect,{x:cx+0.10,y:cy+0.09,w:badgeW,h:0.28,fill:{color:'FFEDD5'},line:{color:'FDBA74',width:1},rectRadius:0.07});
+              slide.addText(cConn,{x:cx+0.10,y:cy+0.09,w:badgeW,h:0.28,fontSize:11,bold:true,color:'C2410C',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:1});
+            }
+
+            const showThisTxt=showChoiceTxt&&!!cText;
+            const cImgTop=cy+(hasCConn?0.42:0.10);
+            const cTextH=showThisTxt?(rows>=3?0.42:0.52):0.10;
+            const cImgMaxH=Math.max(0.5,ch-(cImgTop-cy)-cTextH-0.08);
+            if(cImgInfo){
+              placeFittedImage(slide,cImgInfo,cx+0.10,cImgTop,cw-0.20,cImgMaxH);
+            }
+            if(showThisTxt){
+              const capFs=rows>=3?11:(cols>=3?12.5:14);
+              const ty=cImgInfo?(cy+ch-cTextH-0.04):(cy+ch*0.30);
+              const th=cImgInfo?cTextH:(ch*0.44);
+              slide.addText(cText,{x:cx+0.08,y:ty,w:cw-0.16,h:th,fontSize:cImgInfo?capFs:(capFs+3),bold:true,color:'1E293B',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+            }
+          }
+        }
+
+        // 5. 簡報備忘錄 (Speaker Notes) 寫入正確答案與回饋語
+        const correctList=choices.filter(c=>c.isCorrect).map(c=>`${c.connective?c.connective+' ':''}${c.text||'(圖卡)'}`);
+        const fbNotes=[];
+        if(pLabel)fbNotes.push(`情境：${pConn?pConn+' ':''}${pLabel}`);
+        fbNotes.push(`正確答案：${correctList.length>0?correctList.join(' / '):'（無標記）'}`);
+        choices.filter(c=>c.isCorrect&&c.feedbackText).forEach(c=>fbNotes.push(`選項回饋（${c.text}）：${c.feedbackText}`));
+        if(q.prompt?.pairFeedback||q.prompt?.passFeedback)fbNotes.push(`過關回饋：${q.prompt.pairFeedback||q.prompt.passFeedback}`);
+        try{slide.addNotes(fbNotes.join('\n'));}catch(_){}
+      }
+
+      if(stagingTextEl)stagingTextEl.innerText='正在封裝 .pptx 簡報檔...';
+      await pptx.writeFile({fileName:`${title}_教學簡報.pptx`});
+    }catch(err){
+      alert('匯出 PPTX 失敗：'+(err&&err.message?err.message:err));
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  }
 // ===== Track Record 積分、學生帳號、中文專屬 QR Code 與 Google Apps Script 系統 =====
   const TR_KEY_STUDENT='matching_student_name';
   const TR_KEY_GAS_URL='matching_tracker_gas_url';
