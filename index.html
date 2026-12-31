@@ -1028,6 +1028,14 @@
             <option value="6">6 行</option>
           </select>
           <span id="pdfGridPerPageTag" style="font-size:0.8rem;font-weight:800;color:#1D4ED8;">(每頁 8 張)</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;color:#1E293B;">📐 最後一頁空格處理：</span>
+        <select id="pdfGridEmptyModeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_empty',this.value);updatePdfCutoutCountPreview();">
+          <option value="smart_fill" selected>✨ 智能排版撐滿（無空格、圖卡放大）</option>
+          <option value="hide_empty">🫥 維持原尺寸，空格框線變透明</option>
+          <option value="full_grid">⬜ 保留完整矩形格線</option>
+        </select>
+      </div>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:7px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:0.85rem;">
@@ -3436,13 +3444,14 @@ function collectGridModeDecks(flatNodes){
     return{scenarioCards,answerCards};
   }
 
-  function updatePdfCutoutCountPreview(){
+function updatePdfCutoutCountPreview(){
     if(!window._pdfHintOptsInited){
       window._pdfHintOptsInited=true;
-      const qEl=document.getElementById('pdfShowPromptQuestionCheck'),hEl=document.getElementById('pdfShowPromptHintCheck'),fEl=document.getElementById('pdfShowChoiceFeedbackCheck');
+      const qEl=document.getElementById('pdfShowPromptQuestionCheck'),hEl=document.getElementById('pdfShowPromptHintCheck'),fEl=document.getElementById('pdfShowChoiceFeedbackCheck'),eEl=document.getElementById('pdfGridEmptyModeSelect');
       if(qEl)qEl.checked=localStorage.getItem('matching_pdf_show_q')==='1';
       if(hEl)hEl.checked=localStorage.getItem('matching_pdf_show_hint')==='1';
       if(fEl)fEl.checked=localStorage.getItem('matching_pdf_show_fb')==='1';
+      if(eEl)eEl.value=localStorage.getItem('matching_pdf_grid_empty')||'smart_fill';
     }
     const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked;
     const flat=collectFlattenedPdfNodes(includeFU);
@@ -3486,7 +3495,7 @@ function collectGridModeDecks(flatNodes){
     infoEl.innerHTML=html;
   }
 
-async function confirmGenerateWorksheetPDF(){
+  async function confirmGenerateWorksheetPDF(){
     if(typeof html2pdf==='undefined')return alert('PDF 元件載入中，請稍候再試！');
     const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
     if(flat.length===0)return alert('目前沒有可匯出的題目！');
@@ -3499,17 +3508,40 @@ async function confirmGenerateWorksheetPDF(){
     const bg=customPdfBgColor||activePdfTheme.bg,accent=activePdfTheme.accent,border=activePdfTheme.border;
     const PAGE_W=760,PAGE_H=1085;
     const makeImgHtml=(src,maxH)=>(src&&src.trim())?`<img src="${escapeAttr(src)}" ${/^https?:\/\//i.test(src)?'crossorigin="anonymous"':''} style="max-height:${maxH}px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;">`:'';
-    const buildHintBlockHtml=(lines,fontSize)=>{
-      if(!lines||lines.length===0)return'';
-      return`<div style="flex-shrink:0;width:100%;display:flex;flex-direction:column;gap:2px;margin-top:2px;">${lines.map(ln=>`<div style="font-size:${fontSize}px;font-weight:700;color:${ln.color};line-height:1.22;word-break:break-word;">${ln.tag} ${escapeHtml(ln.txt)}</div>`).join('')}</div>`;
+    const buildTopHintHtml=(lines,fontSize,numBadgeText='')=>{
+      if((!lines||lines.length===0)&&!numBadgeText)return'';
+      if(!lines||lines.length===0){
+        return`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:13px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.9);padding:0 5px;border-radius:5px;line-height:1.2;">${escapeHtml(numBadgeText)}</div>`;
+      }
+      const badge=numBadgeText?`<span style="display:inline-block;font-size:11.5px;font-weight:900;color:#0F172A;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:5px;padding:0 5px;margin-right:4px;vertical-align:baseline;">${escapeHtml(numBadgeText)}</span>`:'';
+      return`<div style="flex-shrink:0;width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:1px 3px;">${lines.map((ln,idx)=>`<div style="font-size:${fontSize}px;font-weight:700;color:${ln.color};line-height:1.22;word-break:break-word;">${idx===0?badge:''}${ln.tag} ${escapeHtml(ln.txt)}</div>`).join('')}</div>`;
     };
-    const calcHintOverhead=(lines,charsPerLine,lineH)=>lines.reduce((sum,ln)=>sum+Math.ceil(Math.max(1,(ln.txt||'').length+2)/charsPerLine)*lineH+3,0);
+    const calcHintOverhead=(lines,charsPerLine,lineH)=>lines.reduce((sum,ln)=>sum+Math.ceil(Math.max(1,(ln.txt||'').length+3)/charsPerLine)*lineH+3,0);
+    const pickSmartGridDims=(rem,gCols,gRows)=>{
+      if(rem>=gCols*gRows)return{cols:gCols,rows:gRows};
+      if(rem===1)return{cols:1,rows:1};
+      if(rem===2)return gRows>=2?{cols:1,rows:2}:{cols:2,rows:1};
+      let best=null,bestScore=1e9;
+      const maxC=Math.max(2,gCols),maxR=Math.max(2,gRows);
+      for(let c=1;c<=maxC;c++){
+        if(rem%c!==0)continue;
+        const r=rem/c;
+        if(r>maxR)continue;
+        const cw=740/c,ch=1035/r;
+        const score=Math.abs(Math.log((cw/ch)/1.05))+Math.abs(c-gCols)*0.15;
+        if(score<bestScore){bestScore=score;best={cols:c,rows:r};}
+      }
+      if(best)return best;
+      const cols=Math.min(gCols,rem);
+      return{cols,rows:Math.ceil(rem/cols)};
+    };
     const pageChunks=[];
 
     if(activePdfMode==='grid'){
       const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
       const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
       const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+      const emptyMode=document.getElementById('pdfGridEmptyModeSelect')?.value||'smart_fill';
       const perPage=gCols*gRows;
       const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
       const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
@@ -3524,16 +3556,25 @@ async function confirmGenerateWorksheetPDF(){
         if(!cards||cards.length===0)return;
         const totalP=Math.ceil(cards.length/perPage);
         const gridW=PAGE_W-20,gridH=PAGE_H-20-28;
-        const cellH=Math.floor((gridH-1.5*(gRows+1))/gRows);
-        const capFont=gCols<=2?(gRows<=3?16:14.5):(gCols===3?13:11.5);
-        const hintFont=gCols<=2?11.5:(gCols===3?10.5:9.5);
-        const charsPerLine=gCols<=1?42:(gCols===2?24:(gCols===3?15:11));
         for(let p=0;p<totalP;p++){
           const slice=cards.slice(p*perPage,(p+1)*perPage);
+          const isPartial=(slice.length<perPage);
+          const dims=(emptyMode==='smart_fill'&&isPartial)?pickSmartGridDims(slice.length,gCols,gRows):{cols:gCols,rows:gRows};
+          const pCols=dims.cols,pRows=dims.rows,pSlots=pCols*pRows;
+          const hideEmpty=(emptyMode==='hide_empty'||emptyMode==='smart_fill');
+          const cellH=Math.floor(gridH/pRows);
+          const capFont=pCols<=2?(pRows<=3?16:14.5):(pCols===3?13:11.5);
+          const hintFont=pCols<=2?11.5:(pCols===3?10.5:9.5);
+          const charsPerLine=pCols<=1?42:(pCols===2?24:(pCols===3?15:11));
+
           const cells=[];
-          for(let k=0;k<perPage;k++){
-            const c=slice[k];
-            if(!c){cells.push(`<div style="background:#FFFFFF;width:100%;height:100%;"></div>`);continue;}
+          for(let k=0;k<pSlots;k++){
+            const c=slice[k],row=Math.floor(k/pCols),col=k%pCols;
+            if(!c){
+              if(hideEmpty)cells.push(`<div style="background:transparent;width:100%;height:100%;"></div>`);
+              else cells.push(`<div style="background:#FFFFFF;width:100%;height:100%;"></div>`);
+              continue;
+            }
             const hasImg=!!(c.img&&c.img.trim());
             const capText=showCaption?((showConn&&c.connective)?`${c.connective} ${c.text}`:c.text).trim():'';
             const hintLines=[];
@@ -3542,20 +3583,25 @@ async function confirmGenerateWorksheetPDF(){
             if(showCardFb&&(c.pairFeedback||c.cardFeedback))hintLines.push({tag:'💬',color:'#7C3AED',txt:c.pairFeedback||c.cardFeedback});
             const capOverhead=capText?(capText.length>charsPerLine?36:24):0;
             const hintOverhead=calcHintOverhead(hintLines,charsPerLine,hintFont+4);
-            const imgMaxH=Math.max(36,cellH-capOverhead-hintOverhead-8);
+            const imgMaxH=Math.max(36,cellH-capOverhead-hintOverhead-10);
+            const borderCss=hideEmpty
+              ?`border-top:${row===0?'1.5px solid #1E293B':'none'};border-left:${col===0?'1.5px solid #1E293B':'none'};border-right:1.5px solid #1E293B;border-bottom:1.5px solid #1E293B;`
+              :'';
             cells.push(`
-              <div style="position:relative;box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;background:#FFFFFF;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;">
-                ${showNums?`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:13px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.88);padding:0 4px;border-radius:4px;line-height:1.2;">${escapeHtml(c.num)}</div>`:''}
+              <div style="position:relative;box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;background:#FFFFFF;padding:4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;text-align:center;${borderCss}">
+                ${buildTopHintHtml(hintLines,hintFont,showNums?c.num:'')}
                 ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,imgMaxH)}</div>`:''}
                 ${capText?`<div style="flex-shrink:0;font-size:${hasImg?capFont:(capFont+4)}px;font-weight:800;color:#0F172A;line-height:1.2;word-break:break-word;padding:1px 3px;">${(showConn&&c.connective)?`<span style="color:#1D4ED8;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>`:''}
-                ${buildHintBlockHtml(hintLines,hintFont)}
               </div>`);
           }
           const pageHeading=totalP>1?`${heading} - ${p+1}/${totalP}`:heading;
+          const gridBoxCss=hideEmpty
+            ?`background:transparent;gap:0;padding:0;`
+            :`background:#1E293B;gap:1.5px;padding:1.5px;`;
           pageChunks.push(`
             <div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFFFFF;padding:10px;display:flex;flex-direction:column;overflow:hidden;">
               <div style="flex-shrink:0;height:24px;line-height:24px;font-size:16px;font-weight:800;color:#0F172A;margin-bottom:4px;padding-left:2px;">${escapeHtml(pageHeading)}</div>
-              <div style="flex:1 1 0;min-height:0;width:${gridW}px;display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));grid-template-rows:repeat(${gRows},minmax(0,1fr));background:#1E293B;gap:1.5px;padding:1.5px;">${cells.join('')}</div>
+              <div style="flex:1 1 0;min-height:0;width:${gridW}px;display:grid;grid-template-columns:repeat(${pCols},minmax(0,1fr));grid-template-rows:repeat(${pRows},minmax(0,1fr));${gridBoxCss}">${cells.join('')}</div>
             </div>`);
         }
       };
@@ -3601,13 +3647,16 @@ async function confirmGenerateWorksheetPDF(){
           const captionOverhead=pLabel.length>18?54:36;
           const hintOverhead=calcHintOverhead(hintLines,22,qHintFont+4);
           const rowImgMaxH=Math.max(46,qRowAvailH-captionOverhead-hintOverhead);
+          const qBadge=`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`;
+          const topHtml=hintLines.length>0
+            ?buildTopHintHtml(hintLines,qHintFont,qBadge)
+            :`<div style="position:absolute;top:2px;left:2px;z-index:2;font-size:11px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">${escapeHtml(qBadge)}</div>`;
           return`
           <div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;display:flex;align-items:stretch;gap:8px;border:1.5px solid ${border};border-radius:12px;padding:4px 8px;background:#FFF;">
-            <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:1.5px dashed #CBD5E1;padding:2px 8px 2px 2px;text-align:center;">
-              <div style="position:absolute;top:2px;left:2px;z-index:2;font-size:11px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">第 ${escapeHtml(numStr)} 題${parentHint?` (${escapeHtml(parentHint)})`:''}</div>
+            <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;border-right:1.5px dashed #CBD5E1;padding:2px 8px 2px 2px;text-align:center;">
+              ${topHtml}
               ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(pImg,rowImgMaxH)}</div>`:''}
               <div style="flex-shrink:0;font-size:${hasImg?qFontSize:(qFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
-              ${buildHintBlockHtml(hintLines,qHintFont)}
             </div>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12.5px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
           </div>`;
@@ -3627,7 +3676,7 @@ async function confirmGenerateWorksheetPDF(){
           const fbLines=cFb?[{tag:'💬',color:'#7C3AED',txt:cFb}]:[];
           const fbOverhead=calcHintOverhead(fbLines,cutoutCharsPerLine,cutoutFbFont+3);
           const cutoutImgMaxH=Math.max(40,cutoutCellH-34-fbOverhead);
-          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:2px;text-align:center;">${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>${buildHintBlockHtml(fbLines,cutoutFbFont)}</div>`;
+          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:2px;text-align:center;">${buildTopHintHtml(fbLines,cutoutFbFont)}${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`;
         }).join('');
         pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:15px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
       }
