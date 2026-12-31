@@ -6646,95 +6646,23 @@ async function ensureQrLibLoaded(){
 
   window.addEventListener('DOMContentLoaded',bootstrap);
 const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
-  var TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
   function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringify(obj));}
 
-  window._tgOrigV3=window._tgOrigV3||{
-    getDefaultTeachingGuide,
-    normalizeTeachingGuide,
-    syncTgScalarField,
-    openTeachingGuideEditorModal,
-    readTeachingGuideFormValues,
-    saveTeachingGuideForm,
-    previewTeachingGuideInModal
-  };
-
+  const _origGetDefaultTeachingGuide=getDefaultTeachingGuide;
   getDefaultTeachingGuide=function(){
-    const d=window._tgOrigV3.getDefaultTeachingGuide();
+    const d=_origGetDefaultTeachingGuide();
     const cols=parseInt(localStorage.getItem(TG_KEY_EVAL_COLS),10);
     d.evalCols=[6,8,9].includes(cols)?cols:9;
     return d;
   };
 
+  const _origNormalizeTeachingGuide=normalizeTeachingGuide;
   normalizeTeachingGuide=function(raw){
-    const res=window._tgOrigV3.normalizeTeachingGuide(raw);
+    const res=_origNormalizeTeachingGuide(raw);
     const cols=Number(raw&&raw.evalCols);
     const defCols=parseInt(localStorage.getItem(TG_KEY_EVAL_COLS),10);
     res.evalCols=[6,8,9].includes(cols)?cols:([6,8,9].includes(defCols)?defCols:9);
     return res;
-  };
-
-  function syncTgGoalsFromDom(){
-    if(!editingTeachingGuide)return;
-    const wrap=document.getElementById('tgGoalsListContainer');
-    if(!wrap)return;
-    const rows=wrap.querySelectorAll('[data-tg-goal-row]');
-    if(rows.length===0)return;
-    const goals=getTgGoalsList(editingTeachingGuide);
-    rows.forEach(row=>{
-      const idx=parseInt(row.getAttribute('data-tg-goal-row'),10);
-      if(!goals[idx])return;
-      const stInp=row.querySelector('[data-tg-field="stepTitle"]');
-      const gtInp=row.querySelector('[data-tg-field="goalText"]');
-      const qfInp=row.querySelector('[data-tg-field="qFilter"]');
-      const taInp=row.querySelector('[data-tg-field="stepsText"]');
-      const shChk=row.querySelector('[data-tg-field="shareWithPrev"]');
-      if(stInp)goals[idx].stepTitle=stInp.value;
-      if(gtInp)goals[idx].goalText=gtInp.value;
-      if(qfInp)goals[idx].qFilter=qfInp.value;
-      if(taInp)goals[idx].stepsText=taInp.value;
-      if(shChk)goals[idx].shareWithPrev=!!shChk.checked;
-    });
-  }
-
-  renderTgGoalsList=function(){
-    const wrap=document.getElementById('tgGoalsListContainer');
-    if(!wrap||!editingTeachingGuide)return;
-    window._tgDomBelongsToGuide=editingTeachingGuide;
-    const goals=getTgGoalsList(editingTeachingGuide);
-    const blocks=getGroupedStepBlocks(editingTeachingGuide);
-    const blockByOwner=new Map(blocks.map(b=>[b.ownerIdx,b]));
-
-    wrap.innerHTML=goals.map((g,idx)=>{
-      const isShared=(idx>0&&!!g.shareWithPrev);
-      const blk=blockByOwner.get(idx);
-      const dispTitle=blk?blk.stepTitle:(g.stepTitle||getTgStepTitle(idx));
-      const ownerBlk=isShared?blocks.find(b=>b.goals.some(x=>x.idx===idx)):null;
-      return`
-      <div data-tg-goal-row="${idx}" style="border:1.5px solid ${isShared?'#93C5FD':'#CBD5E1'};border-radius:12px;background:${isShared?'#F8FAFC':'#FFFFFF'};padding:10px 12px;margin-bottom:9px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span style="font-size:0.84rem;font-weight:900;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:2px 8px;">${idx+1}</span>
-            ${!isShared?`<input type="text" data-tg-field="stepTitle" class="ed-inp" style="width:125px;font-weight:900;" value="${escapeAttr(dispTitle)}" oninput="updateTgGoalField(${idx},'stepTitle',this.value)" onchange="updateTgGoalField(${idx},'stepTitle',this.value)" placeholder="目標一">`:''}
-            ${idx>0?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:3px 8px;cursor:pointer;">
-              <input type="checkbox" data-tg-field="shareWithPrev" ${isShared?'checked':''} onchange="toggleTgGoalShare(${idx},this.checked)" style="accent-color:#2563EB;">
-              <span>🔗 共用上一目標步驟</span>
-            </label>`:''}
-            ${!isShared?`<input type="text" data-tg-field="qFilter" class="ed-inp" style="width:160px;font-size:0.78rem;" value="${escapeAttr(g.qFilter||'')}" oninput="updateTgGoalField(${idx},'qFilter',this.value)" onchange="updateTgGoalField(${idx},'qFilter',this.value)" placeholder="對應題號/詞(如 1-4)">`:''}
-          </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${!isShared?`<button type="button" class="btn btn-success mini-btn" style="height:26px;padding:0 9px;" onclick="autoFillSingleGoalSteps(${idx})">⚡ 自動生成${blk&&blk.goals.length>1?'共用':''}步驟</button>`:''}
-            ${goals.length>1?`<button type="button" class="btn btn-outline mini-btn" style="height:26px;padding:0 8px;color:#DC2626;border-color:#FECACA;" onclick="removeTgGoal(${idx})">🗑️ 刪除</button>`:''}
-          </div>
-        </div>
-        <div style="margin-bottom:${isShared?'4px':'6px'};">
-          <input type="text" data-tg-field="goalText" class="ed-inp" style="width:100%;font-weight:700;" value="${escapeAttr(g.goalText||'')}" oninput="updateTgGoalField(${idx},'goalText',this.value)" onchange="updateTgGoalField(${idx},'goalText',this.value)" placeholder="輸入第 ${idx+1} 個溫習目標（例：運用關聯詞：「如果…就…」）">
-        </div>
-        ${isShared
-          ?`<div style="font-size:0.78rem;font-weight:700;color:#2563EB;padding:2px 4px;">↳ 已合併至「${escapeHtml(ownerBlk?ownerBlk.stepTitle:'上一目標')}」共用同一組練習步驟</div>`
-          :`<div><textarea id="tgGoalStepsTa_${idx}" data-tg-field="stepsText" rows="5" class="ed-inp" style="width:100%;resize:vertical;line-height:1.45;font-size:0.82rem;" oninput="updateTgGoalField(${idx},'stepsText',this.value)" onchange="updateTgGoalField(${idx},'stepsText',this.value)" placeholder="輸入練習步驟，或點右上方「⚡ 自動生成步驟」...">${escapeHtml(g.stepsText||'')}</textarea></div>`}
-      </div>`;
-    }).join('');
   };
 
   getGroupedStepBlocks=function(tg){
@@ -6764,36 +6692,19 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
     });
   };
 
-  getTgGoalSummaryLines=function(tg){
-    return getTgGoalsList(tg).map((g,i)=>{
-      const txt=(g.goalText||'').trim();
-      if(txt)return /^\d+\./.test(txt)?txt:`${i+1}. → ${txt}`;
-      if((g.stepsText||'').trim())return `${i+1}. → ${(g.stepTitle||getTgStepTitle(i)).trim()}`;
-      return'';
-    }).filter(Boolean);
-  };
-
   getTgEvalGoalLines=function(tg){
     const custom=(tg?.evalGoalTitle||'').trim();
     if(custom)return custom.split('\n').map(s=>s.trim()).filter(Boolean);
     const goals=getTgGoalsList(tg);
     const filled=goals.map((g,i)=>{
       const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
-      if(txt)return`${i+1}. → ${txt}`;
-      if((g.stepsText||'').trim())return`${i+1}. → ${(g.stepTitle||getTgStepTitle(i)).trim()}`;
-      return'';
+      return txt?`${i+1}. → ${txt}`:'';
     }).filter(Boolean);
     if(filled.length>0)return filled;
     return goals.map((_,i)=>`${i+1}. → `);
   };
 
-  getActiveTeachingGuide=function(){
-    if(editingTeachingGuide&&window._tgDomBelongsToGuide===editingTeachingGuide)syncTgGoalsFromDom();
-    if(editingTeachingGuide)return normalizeTeachingGuide(editingTeachingGuide);
-    if(currentLesson&&currentLesson.teachingGuide)return normalizeTeachingGuide(currentLesson.teachingGuide);
-    return getDefaultTeachingGuide();
-  };
-
+  const _origSyncTgScalarField=syncTgScalarField;
   syncTgScalarField=function(field,val){
     if(field==='evalCols'){
       if(!editingTeachingGuide)editingTeachingGuide=getDefaultTeachingGuide();
@@ -6803,27 +6714,17 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
       syncEvalGoalPreviewBox();
       return;
     }
-    window._tgOrigV3.syncTgScalarField(field,val);
+    _origSyncTgScalarField(field,val);
     if(field==='evalGoalTitle')syncEvalGoalPreviewBox();
   };
 
-  function clearTgCustomEvalGoal(){
-    const ta=document.getElementById('tgEvalGoalInput');
-    if(ta)ta.value='';
-    if(editingTeachingGuide)editingTeachingGuide.evalGoalTitle='';
-    syncEvalGoalPreviewBox();
-  }
-
   syncEvalGoalPreviewBox=function(){
-    if(editingTeachingGuide&&window._tgDomBelongsToGuide===editingTeachingGuide)syncTgGoalsFromDom();
     const el=document.getElementById('tgEvalGoalInput');
-    const customVal=el?el.value.trim():((editingTeachingGuide?.evalGoalTitle||'').trim());
-    if(el&&editingTeachingGuide){
-      if(!customVal){
-        const lines=getTgEvalGoalLines(editingTeachingGuide);
-        el.placeholder=lines.join('\n')||'留空將自動同步上方所有溫習目標（每個目標獨立一列）';
-      }
-      el.rows=Math.min(5,Math.max(2,getTgGoalsList(editingTeachingGuide).length));
+    if(el&&editingTeachingGuide&&!(editingTeachingGuide.evalGoalTitle||'').trim()){
+      el.placeholder=getTgGoalsList(editingTeachingGuide).map((g,i)=>{
+        const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
+        return txt?`${i+1}. → ${txt}`:'';
+      }).filter(Boolean).join('\n')||'留空將自動同步上方所有溫習目標（每題獨立一列）';
     }
     const box=document.getElementById('tgEvalTablePreviewBox');
     if(!box||!editingTeachingGuide)return;
@@ -6833,11 +6734,8 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
     const tdCss='border:1px solid #475569;padding:4px 6px;';
     const emptyCells=Array.from({length:cols},()=>`<td style="border:1px solid #475569;width:24px;"></td>`).join('');
     const rowsHtml=lines.map(l=>`<tr><td style="${tdCss}text-align:left;font-weight:700;color:#0F172A;background:#FFF;">${escapeHtml(l)}</td>${emptyCells}</tr>`).join('');
-    const modeBanner=customVal
-      ?`<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;background:#FEF3C7;border:1px solid #F59E0B;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:0.75rem;font-weight:800;color:#92400E;"><span>⚠️ 目前使用上方「自訂目標欄文字」，不會自動同步新目標</span><button type="button" class="btn btn-outline mini-btn" style="height:22px;padding:0 7px;font-size:0.72rem;" onclick="clearTgCustomEvalGoal()">🔄 清空自訂，恢復自動同步</button></div>`
-      :`<div style="font-size:0.74rem;font-weight:800;color:#059669;margin-bottom:4px;">✅ 已自動同步上方溫習目標（共 ${lines.length} 列目標 × ${cols} 格紀錄）：</div>`;
     box.innerHTML=`
-      ${modeBanner}
+      <div style="font-size:0.74rem;font-weight:800;color:#059669;margin-bottom:4px;">👁️ 即時對應欄目預覽（共 ${lines.length} 列目標 × ${cols} 格紀錄）：</div>
       <div style="overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:0.78rem;background:#FFF;">
           <tr><td style="${tdCss}width:46%;text-align:center;font-weight:900;background:#F1F5F9;">練習日期</td>${emptyCells}</tr>
@@ -6847,8 +6745,9 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
       </div>`;
   };
 
+  const _origOpenTgEditorModalV2=openTeachingGuideEditorModal;
   openTeachingGuideEditorModal=function(){
-    window._tgOrigV3.openTeachingGuideEditorModal();
+    _origOpenTgEditorModalV2();
     const ta=document.getElementById('tgEvalGoalInput');
     if(ta&&!document.getElementById('tgEvalTablePreviewBox')){
       const wrapDiv=ta.parentElement,grid=wrapDiv?.parentElement;
@@ -6875,26 +6774,15 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
     syncEvalGoalPreviewBox();
   };
 
+  const _origReadTgFormValuesV2=readTeachingGuideFormValues;
   readTeachingGuideFormValues=function(){
-    syncTgGoalsFromDom();
-    const tg=window._tgOrigV3.readTeachingGuideFormValues();
+    const tg=_origReadTgFormValuesV2();
     const cols=parseInt(document.getElementById('tgEvalColsSelect')?.value,10);
     tg.evalCols=[6,8,9].includes(cols)?cols:(tg.evalCols||9);
     return tg;
   };
 
-  saveTeachingGuideForm=function(){
-    syncTgGoalsFromDom();
-    window._tgOrigV3.saveTeachingGuideForm();
-  };
-
-  previewTeachingGuideInModal=function(){
-    syncTgGoalsFromDom();
-    window._tgOrigV3.previewTeachingGuideInModal();
-  };
-
   aiGenerateTeachingGuideForm=async function(){
-    syncTgGoalsFromDom();
     if(typeof loadAiSettingsLocal==='function')loadAiSettingsLocal();
     const provider=typeof getActiveAiProviderKey==='function'?getActiveAiProviderKey():'openrouter';
     const cfg=(typeof AI_PROVIDERS!=='undefined'&&AI_PROVIDERS[provider])?AI_PROVIDERS[provider]:null;
@@ -6939,66 +6827,6 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
     }
   };
 
-  openTeachingGuideViewModal=function(customTg=null,onProceed=null){
-    const tg=customTg||getActiveTeachingGuide();
-    let modal=document.getElementById('teachingGuideViewModal');
-    if(!modal){
-      modal=document.createElement('div');
-      modal.id='teachingGuideViewModal';
-      modal.className='modal-overlay';
-      modal.style.zIndex='1450';
-      document.body.appendChild(modal);
-    }
-    const stu=(typeof getStudentName==='function')?getStudentName():'';
-    const goalLines=getTgGoalSummaryLines(tg);
-    const stepBlocks=getGroupedStepBlocks(tg);
-    const evalLines=getTgEvalGoalLines(tg);
-    const evalCols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
-    const symCss=`font-family:'PingFang HK','Apple Symbols','Segoe UI Symbol','Arial Unicode MS',sans-serif;`;
-    const tdCss='border:1px solid #475569;padding:5px 7px;';
-    const emptyCells=Array.from({length:evalCols},()=>`<td style="border:1px solid #475569;width:28px;"></td>`).join('');
-    const evalRowsHtml=evalLines.map(l=>`<tr><td style="${tdCss}font-weight:700;">${escapeHtml(l)}</td>${emptyCells}</tr>`).join('');
-    modal.innerHTML=`
-      <div class="modal-box" style="max-width:740px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <div class="modal-title" style="margin:0;">📋 課前教學指引／言語治療家課</div>
-          <button type="button" class="btn btn-primary mini-btn" onclick="closeTeachingGuideViewModal()">⏭️ 略過，直接進入練習</button>
-        </div>
-        <div style="max-height:68vh;overflow-y:auto;border:1.5px solid #CBD5E1;border-radius:12px;background:#FFF;padding:16px 20px;font-size:0.9rem;line-height:1.55;color:#0F172A;">
-          <div style="text-align:center;margin-bottom:8px;">
-            <div style="font-size:1.15rem;font-weight:900;">${escapeHtml(tg.schoolName)}</div>
-            <div style="font-size:1.1rem;font-weight:900;">${escapeHtml(tg.docTitle)}</div>
-            <div style="font-size:0.82rem;color:#475569;margin-top:2px;">📅 ${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}${stu?` ｜ 👤 ${escapeHtml(stu)}`:''}</div>
-          </div>
-          <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
-            <b style="color:#1E40AF;">🎯 温習目標：</b>
-            <div>${goalLines.length>0?goalLines.map(l=>escapeHtml(l)).join('<br>'):'（未填寫）'}</div>
-          </div>
-          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
-            <b style="color:#0F172A;">📝 練習步驟：</b>
-            ${stepBlocks.map((b,i)=>`<div style="margin-top:${i>0?'10px':'4px'};"><div style="font-weight:900;text-decoration:underline;">${escapeHtml(b.stepTitle)}</div><div>${escapeHtml(b.stepsText||'（未填寫）').replace(/\n/g,'<br>')}</div></div>`).join('')}
-          </div>
-          <div style="font-size:0.82rem;color:#475569;background:#FEFCE8;border:1px solid #FDE047;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
-            <div>${escapeHtml(tg.ratingIntro)}</div>
-            <div>• 良好：<b style="${symCss}">「${escapeHtml(tg.ratingGoodSym)}」</b> ｜ 尚可：<b style="${symCss}">「${escapeHtml(tg.ratingMidSym)}」（半剔）</b> ｜ 欠佳：<b style="${symCss}">「${escapeHtml(tg.ratingPoorSym)}」</b></div>
-          </div>
-          <div style="overflow-x:auto;">
-            <table style="width:100%;border-collapse:collapse;font-size:0.82rem;background:#FFF;">
-              <tr><td style="${tdCss}width:46%;text-align:center;font-weight:900;background:#F1F5F9;">練習日期</td>${emptyCells}</tr>
-              <tr><td style="${tdCss}text-align:center;font-weight:900;background:#F1F5F9;">目標</td><td colspan="${evalCols}" style="${tdCss}text-align:center;font-weight:900;background:#F1F5F9;">學生表現</td></tr>
-              ${evalRowsHtml}
-            </table>
-          </div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-          <button type="button" class="btn btn-outline" onclick="closeTeachingGuideViewModal()">⏭️ 關閉／略過</button>
-          <button type="button" class="btn btn-success" onclick="closeTeachingGuideViewModal()">✅ 確定</button>
-        </div>
-      </div>`;
-    window._tgOnProceed=onProceed;
-    modal.style.display='flex';
-  };
-
   buildTeachingGuidePdfPageHtml=function(overrideTg=null){
     const tg=overrideTg||getActiveTeachingGuide();
     const stu=(typeof getStudentName==='function')?getStudentName():'';
@@ -7023,7 +6851,7 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
           <div style="font-size:15px;font-weight:700;padding-top:4px;white-space:nowrap;">（學生）<span style="display:inline-block;min-width:95px;border-bottom:1.2px solid #0F172A;text-align:center;">${stu?stuDisplay:'&nbsp;'}</span></div>
         </div>
         <div style="text-align:center;margin:4px 0 6px;">
-          <div style="font-size:18.5px;font-weight:900;letter-spacing:1px;">${escapeHtml(tg.schoolName||'')}</div>
+          <div style="font-size:18.5px;font-weight:900;letter-spacing:1px;"><span style="text-decoration:underline;">${escapeHtml(tg.schoolName||'')}</span></div>
           <div style="font-size:18.5px;font-weight:900;margin-top:2px;">${escapeHtml(tg.docTitle||'言語治療家課')}</div>
         </div>
         <div style="font-size:15.5px;font-weight:700;margin-bottom:6px;">日期：${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}</div>
@@ -7220,7 +7048,7 @@ const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
         children.push(new Paragraph({
           alignment:AlignmentType.CENTER,
           spacing:{before:100,after:30},
-          children:[mkRun(tg.schoolName,{size:28,bold:true})]
+          children:[mkRun(tg.schoolName,{size:28,bold:true,underline:{}})]
         }));
         children.push(new Paragraph({
           alignment:AlignmentType.CENTER,
