@@ -3798,7 +3798,7 @@ function updatePdfCutoutCountPreview(){
         pdf.addImage(imgData,'JPEG',offsetX,4,drawW,drawH);
       }
 
-      pdf.save(`${outName}.pdf`);a
+      pdf.save(`${outName}.pdf`);
     }
     catch(e){alert('產生 PDF 失敗：'+e.message);}
     finally{
