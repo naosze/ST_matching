@@ -4030,31 +4030,815 @@ function updatePdfCutoutCountPreview(){
     document.getElementById('optimizeImgModal').style.display='none';
     alert(`✅ 圖片瘦身完成（共優化 ${cache.size} 張獨立圖卡）！\n• 去重複後預計匯出大小：${toMB(beforeBytes)} ➔ ${toMB(afterBytes)}（再省 ${pct}%）\n• 記得按右下角「儲存並開始練習」並可匯出超輕量 .json！\n（若想恢復原本高清圖，可按上方「↩ 復原 AI 修改」）`);
   }
-// ===== 16:9 教學簡報 PPTX 匯出引擎 (每個零件完全獨立可拖曳編輯) =====
+// ===== 教學指引／家課紙系統 + Word (.docx) 匯出 + 升級版 16:9 PPTX 匯出 =====
+  const TG_KEY_SCHOOL='matching_tg_default_school';
+  const TG_KEY_MID_SYM='matching_tg_default_midsym';
+  let editingTeachingGuide=null;
+  const _tgShownLessonIds=new Set();
+
+  function formatTodayDdMmYyyy(){
+    const d=new Date();
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  }
+  function getDefaultTeachingGuide(){
+    return{
+      enabledOnOpen:true,
+      schoolName:localStorage.getItem(TG_KEY_SCHOOL)||'匡智翠林晨崗學校',
+      docTitle:'言語治療家課',
+      dateText:formatTodayDdMmYyyy(),
+      box1Text:'□ → 本堂家課已妥善存入言語簿。',
+      box2Text:'□ → 未見言語簿，請家長代為存入家課，並於下堂（……）帶備。',
+      goalSummary:'',
+      stepTitle:'目標一',
+      stepsText:'',
+      ratingIntro:'請協助子女溫習以上家課，並紀錄子女的表現。如子女',
+      ratingGoodSym:'✓',
+      ratingMidSym:localStorage.getItem(TG_KEY_MID_SYM)||'⟋',
+      ratingPoorSym:'✗',
+      ratingNote:'請家長多留意以不同例子練習，多作啟發。',
+      evalGoalTitle:'',
+      parentCommentLabel:'家長回應及建議：',
+      therapistCommentLabel:'姑娘回應及建議：'
+    };
+  }
+  function normalizeTeachingGuide(raw){
+    const def=getDefaultTeachingGuide();
+    if(!raw||typeof raw!=='object')return def;
+    return{
+      enabledOnOpen:raw.enabledOnOpen!==false,
+      schoolName:String(raw.schoolName!==undefined?raw.schoolName:def.schoolName),
+      docTitle:String(raw.docTitle||def.docTitle),
+      dateText:String(raw.dateText||def.dateText),
+      box1Text:String(raw.box1Text!==undefined?raw.box1Text:def.box1Text),
+      box2Text:String(raw.box2Text!==undefined?raw.box2Text:def.box2Text),
+      goalSummary:String(raw.goalSummary||''),
+      stepTitle:String(raw.stepTitle||'目標一'),
+      stepsText:String(raw.stepsText||''),
+      ratingIntro:String(raw.ratingIntro||def.ratingIntro),
+      ratingGoodSym:String(raw.ratingGoodSym||def.ratingGoodSym),
+      ratingMidSym:String(raw.ratingMidSym||def.ratingMidSym),
+      ratingPoorSym:String(raw.ratingPoorSym||def.ratingPoorSym),
+      ratingNote:String(raw.ratingNote!==undefined?raw.ratingNote:def.ratingNote),
+      evalGoalTitle:String(raw.evalGoalTitle||''),
+      parentCommentLabel:String(raw.parentCommentLabel||def.parentCommentLabel),
+      therapistCommentLabel:String(raw.therapistCommentLabel||def.therapistCommentLabel)
+    };
+  }
+  function hasTeachingGuideContent(tg){
+    if(!tg)return false;
+    return !!((tg.goalSummary||'').trim()||(tg.stepsText||'').trim());
+  }
+  function getActiveTeachingGuide(){
+    if(editingTeachingGuide)return normalizeTeachingGuide(editingTeachingGuide);
+    if(currentLesson&&currentLesson.teachingGuide)return normalizeTeachingGuide(currentLesson.teachingGuide);
+    return getDefaultTeachingGuide();
+  }
+
+  function autoDraftTeachingGuideFromQuestions(qs,lessonTitle){
+    const list=Array.isArray(qs)?qs:[];
+    const pConns=[...new Set(list.map(q=>(q.prompt?.connective||'').trim()).filter(Boolean))];
+    const cConns=[...new Set(list.flatMap(q=>(q.choices||[]).map(c=>(c.connective||'').trim())).filter(Boolean))];
+    const pairLabels=[];
+    if(pConns.includes('因為')||cConns.includes('所以'))pairLabels.push('「因為…所以…」');
+    if(pConns.includes('如果')||cConns.includes('就'))pairLabels.push('「如果…就…」');
+    const allConns=[...new Set([...pConns,...cConns])];
+    if(pairLabels.length===0&&allConns.length>0)pairLabels.push(...allConns.map(x=>`「${x}…」`));
+    const targetText=pairLabels.length>0?`運用關聯詞：${pairLabels.join('、')}`:`完成「${lessonTitle||'主題配對'}」語句表達`;
+
+    const q1=list[0],q2=list[1]||list[0];
+    const getScene=(q)=>q?`${q.prompt?.connective?q.prompt.connective+' ':''}${(q.prompt?.text||'').trim()}`:'情境圖';
+    const getAns=(q)=>{
+      const c=q?(q.choices||[]).find(x=>x.isCorrect&&!x.hidden):null;
+      return c?`${c.connective?c.connective+' ':''}${(c.text||'').trim()}`:'對應答案';
+    };
+    const getAsk=(q)=>(q&&q.prompt?.question)?q.prompt.question.trim():`點解／如果係咁會點樣？`;
+    const getHint=(q)=>(q&&(q.prompt?.hint||q.prompt?.feedbackText))?(q.prompt.hint||q.prompt.feedbackText).trim():'可指著圖片引導學生觀察重點提示';
+
+    const steps=[
+      `1. → 參考附頁並剪出情境圖與配對圖卡，`,
+      `2. → 先與學生一起觀察每張圖片內容（例：「${getScene(q1)}」→「${getAns(q1)}」），`,
+      `3. → 將圖片打亂擺放，跟學生輪流抽取情境圖進行配對，`,
+      `4. → 家長發問：「${getAsk(q1)}」`,
+      `5. → 學生回應：「${getAns(q1)}」，正確回應後可給予鼓勵並繼續下一張。`,
+      q2&&q2!==q1?`6. → 家長再以另一例子發問：「${getAsk(q2)}」`:`6. → 如熟習後，可遮蓋選項讓學生先自行想出答案再配對。`,
+      q2&&q2!==q1?`7. → 學生回應：「${getAns(q2)}」`:`7. → 鼓勵學生用完整句子說出答案。`,
+      `8. → 如未能正確回應，可給予提示：${getHint(q1)}`,
+      `9. → 生活中，可繼續在日常對話帶出${pairLabels.length>0?pairLabels.join('及'):'本練習'}的用法，多作生活應用。`
+    ].join('\n');
+
+    return{
+      goalSummary:`1. → ${targetText}`,
+      evalGoalTitle:`1. ${targetText}`,
+      stepsText:steps
+    };
+  }
+
+  function openTeachingGuideEditorModal(){
+    if(!editingTeachingGuide){
+      editingTeachingGuide=normalizeTeachingGuide(currentLesson?.teachingGuide);
+    }
+    const tg=editingTeachingGuide;
+    let modal=document.getElementById('teachingGuideEditorModal');
+    if(!modal){
+      modal=document.createElement('div');
+      modal.id='teachingGuideEditorModal';
+      modal.className='modal-overlay';
+      modal.style.zIndex='1370';
+      modal.innerHTML=`
+        <div class="modal-box" style="max-width:780px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div class="modal-title" style="margin:0;">📋 教學指引／言語治療家課編輯器</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-success mini-btn" onclick="autoFillTeachingGuideForm()">⚡ 一鍵從題目自動填入</button>
+              <button type="button" class="btn btn-primary mini-btn" style="background:linear-gradient(135deg,#7C3AED 0%,#6D28D9 100%);" onclick="aiGenerateTeachingGuideForm()">✨ AI 智能編寫步驟</button>
+              <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('teachingGuideEditorModal').style.display='none'">✕ 關閉</button>
+            </div>
+          </div>
+
+          <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.85rem;font-weight:800;color:#1E40AF;cursor:pointer;">
+              <input type="checkbox" id="tgEnabledOnOpenCheck" style="width:16px;height:16px;accent-color:#2563EB;">
+              <span>👁️ 學生／家長匯入開啟練習前，自動彈出顯示此教學指引（可點略過）</span>
+            </label>
+            <span style="font-size:0.76rem;color:#475569;">學生姓名有設定時會自動填入右上方</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:8px;font-size:0.82rem;">
+            <div><label style="font-weight:800;color:#334155;">🏫 學校／機構名稱：</label><input type="text" id="tgSchoolInput" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+            <div><label style="font-weight:800;color:#334155;">📄 家課標題：</label><input type="text" id="tgTitleInput" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+            <div><label style="font-weight:800;color:#334155;">📅 日期：</label><input type="text" id="tgDateInput" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;font-size:0.8rem;">
+            <div><label style="font-weight:800;color:#475569;">左上收存框（第一行）：</label><input type="text" id="tgBox1Input" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+            <div><label style="font-weight:800;color:#475569;">左上收存框（第二行）：</label><input type="text" id="tgBox2Input" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+          </div>
+
+          <div style="margin-bottom:8px;font-size:0.82rem;">
+            <label style="font-weight:800;color:#1E293B;">🎯 溫習目標：</label>
+            <textarea id="tgGoalSummaryInput" rows="2" class="ed-inp" style="width:100%;margin-top:2px;resize:vertical;" placeholder="例：1. → 混合運用關聯詞：「因為…所以…」、「如果…就…」"></textarea>
+          </div>
+
+          <div style="margin-bottom:8px;font-size:0.82rem;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+              <label style="font-weight:800;color:#1E293B;">📝 練習步驟：</label>
+              <input type="text" id="tgStepTitleInput" class="ed-inp" style="width:120px;font-weight:800;" placeholder="例：目標一">
+            </div>
+            <textarea id="tgStepsTextInput" rows="7" class="ed-inp" style="width:100%;resize:vertical;line-height:1.45;" placeholder="1. → 參考附頁並剪出..."></textarea>
+          </div>
+
+          <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:0.8rem;">
+            <div style="font-weight:800;color:#334155;margin-bottom:5px;">✓ 表現紀錄符號（可自訂，半剔預設為 ⟋，點右方按鈕可快選）：</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <label>表現良好：<input type="text" id="tgGoodSymInput" class="ed-inp" style="width:52px;text-align:center;font-weight:900;"></label>
+              <label>表現尚可(半剔)：<input type="text" id="tgMidSymInput" class="ed-inp" style="width:52px;text-align:center;font-weight:900;"></label>
+              <span style="display:inline-flex;gap:3px;">
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='⟋'">⟋</button>
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='╱'">╱</button>
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='◿'">◿</button>
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='半剔'">半剔</button>
+              </span>
+              <label>表現欠佳：<input type="text" id="tgPoorSymInput" class="ed-inp" style="width:52px;text-align:center;font-weight:900;"></label>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:12px;font-size:0.8rem;">
+            <div><label style="font-weight:800;color:#334155;">📋 下方表現表「目標」文字：</label><textarea id="tgEvalGoalInput" rows="2" class="ed-inp" style="width:100%;margin-top:2px;" placeholder="例：1. 運用關聯詞：&#10;「因為…所以…」"></textarea></div>
+            <div><label style="font-weight:800;color:#475569;">家長回饋欄標題：</label><input type="text" id="tgParentLblInput" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+            <div><label style="font-weight:800;color:#475569;">姑娘回饋欄標題：</label><input type="text" id="tgTherapistLblInput" class="ed-inp" style="width:100%;margin-top:2px;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="previewTeachingGuideInModal()">👁️ 預覽課前版面</button>
+            <button type="button" class="btn btn-primary" onclick="saveTeachingGuideForm()">💾 套用並儲存指引</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+
+    document.getElementById('tgEnabledOnOpenCheck').checked=tg.enabledOnOpen!==false;
+    document.getElementById('tgSchoolInput').value=tg.schoolName;
+    document.getElementById('tgTitleInput').value=tg.docTitle;
+    document.getElementById('tgDateInput').value=tg.dateText||formatTodayDdMmYyyy();
+    document.getElementById('tgBox1Input').value=tg.box1Text;
+    document.getElementById('tgBox2Input').value=tg.box2Text;
+    document.getElementById('tgGoalSummaryInput').value=tg.goalSummary;
+    document.getElementById('tgStepTitleInput').value=tg.stepTitle;
+    document.getElementById('tgStepsTextInput').value=tg.stepsText;
+    document.getElementById('tgGoodSymInput').value=tg.ratingGoodSym;
+    document.getElementById('tgMidSymInput').value=tg.ratingMidSym;
+    document.getElementById('tgPoorSymInput').value=tg.ratingPoorSym;
+    document.getElementById('tgEvalGoalInput').value=tg.evalGoalTitle;
+    document.getElementById('tgParentLblInput').value=tg.parentCommentLabel;
+    document.getElementById('tgTherapistLblInput').value=tg.therapistCommentLabel;
+    modal.style.display='flex';
+  }
+
+  function readTeachingGuideFormValues(){
+    const base=editingTeachingGuide||getDefaultTeachingGuide();
+    const tg={
+      ...base,
+      enabledOnOpen:!!document.getElementById('tgEnabledOnOpenCheck')?.checked,
+      schoolName:(document.getElementById('tgSchoolInput')?.value||'').trim(),
+      docTitle:(document.getElementById('tgTitleInput')?.value||'言語治療家課').trim(),
+      dateText:(document.getElementById('tgDateInput')?.value||formatTodayDdMmYyyy()).trim(),
+      box1Text:(document.getElementById('tgBox1Input')?.value||'').trim(),
+      box2Text:(document.getElementById('tgBox2Input')?.value||'').trim(),
+      goalSummary:(document.getElementById('tgGoalSummaryInput')?.value||'').trim(),
+      stepTitle:(document.getElementById('tgStepTitleInput')?.value||'目標一').trim(),
+      stepsText:(document.getElementById('tgStepsTextInput')?.value||'').trim(),
+      ratingGoodSym:(document.getElementById('tgGoodSymInput')?.value||'✓').trim(),
+      ratingMidSym:(document.getElementById('tgMidSymInput')?.value||'⟋').trim(),
+      ratingPoorSym:(document.getElementById('tgPoorSymInput')?.value||'✗').trim(),
+      evalGoalTitle:(document.getElementById('tgEvalGoalInput')?.value||'').trim(),
+      parentCommentLabel:(document.getElementById('tgParentLblInput')?.value||'家長回應及建議：').trim(),
+      therapistCommentLabel:(document.getElementById('tgTherapistLblInput')?.value||'姑娘回應及建議：').trim()
+    };
+    if(tg.schoolName)localStorage.setItem(TG_KEY_SCHOOL,tg.schoolName);
+    if(tg.ratingMidSym)localStorage.setItem(TG_KEY_MID_SYM,tg.ratingMidSym);
+    return tg;
+  }
+
+  function saveTeachingGuideForm(){
+    editingTeachingGuide=readTeachingGuideFormValues();
+    if(currentLesson){
+      currentLesson.teachingGuide=deepClone(editingTeachingGuide);
+      const lib=getLibrary(),item=lib.find(x=>x.id===currentLesson.id);
+      if(item){item.teachingGuide=deepClone(editingTeachingGuide);saveLibrary(lib);}
+    }
+    document.getElementById('teachingGuideEditorModal').style.display='none';
+    alert('✅ 已套用教學指引！記得在編輯畫面點「💾 儲存」或「📤 匯出 JSON」一併保存。');
+  }
+
+  function autoFillTeachingGuideForm(){
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'').trim();
+    const draft=autoDraftTeachingGuideFromQuestions(qs,title);
+    document.getElementById('tgGoalSummaryInput').value=draft.goalSummary;
+    document.getElementById('tgStepsTextInput').value=draft.stepsText;
+    document.getElementById('tgEvalGoalInput').value=draft.evalGoalTitle;
+  }
+
+  async function aiGenerateTeachingGuideForm(){
+    const apiKey=(document.getElementById('aiApiKeyInput')?.value||localStorage.getItem('st_ai_key')||localStorage.getItem('matching_ai_key')||'').trim();
+    if(!apiKey){
+      if(confirm('目前尚未在「✨ AI 輔助出題」設定 AI 金鑰。\n要改用「⚡ 一鍵免 AI 從題目自動填入」嗎？')){
+        autoFillTeachingGuideForm();
+      }
+      return;
+    }
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    if(qs.length===0)return alert('目前沒有題目可供 AI 參考！');
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對練習').trim();
+    const sampleItems=qs.slice(0,8).map((q,i)=>{
+      const ans=(q.choices||[]).filter(c=>c.isCorrect&&!c.hidden).map(c=>`${c.connective?c.connective+' ':''}${c.text}`).join('/');
+      return`${i+1}. 情境:${q.prompt?.connective||''} ${q.prompt?.text||''} | 提問:${q.prompt?.question||''} | 正確答案:${ans}`;
+    }).join('\n');
+    const prompt=`你是香港專業言語治療師，請根據以下配對練習題目，撰寫一份給家長在家的《言語治療家課》指引（繁體中文＋地道自然香港粵語口語問答示範），格式必須嚴格回傳純 JSON：{"goalSummary":"1. → ...","stepsText":"1. → ...\\n2. → ...\\n...(共7-9步，包含剪圖分類/遊戲玩法、家長發問、學生回應、錯誤提示與生活應用例子)","evalGoalTitle":"1. ..."}。\n練習標題：${title}\n題目摘要：\n${sampleItems}`;
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='✨ AI 正在編寫教學指引步驟...';
+    stagingEl.style.display='flex';
+    try{
+      const provider=document.getElementById('aiProviderSelect')?.value||localStorage.getItem('st_ai_provider')||'gemini';
+      let rawTxt='';
+      if(provider==='openai'||provider==='custom'){
+        const ep=(document.getElementById('aiCustomEndpointInput')?.value||localStorage.getItem('st_ai_endpoint')||'https://api.openai.com/v1/chat/completions').trim();
+        const model=(document.getElementById('aiModelInput')?.value||localStorage.getItem('st_ai_model')||'gpt-4o-mini').trim();
+        const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model,messages:[{role:'user',content:prompt}],temperature:0.5})});
+        const j=await r.json();
+        rawTxt=j.choices?.[0]?.message?.content||'';
+      }else{
+        const model=(document.getElementById('aiModelInput')?.value||localStorage.getItem('st_ai_model')||'gemini-2.0-flash').trim();
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        const j=await r.json();
+        rawTxt=j.candidates?.[0]?.content?.parts?.[0]?.text||'';
+      }
+      const m=rawTxt.match(/\{[\s\S]*\}/);
+      if(!m)throw new Error('AI 未回傳有效 JSON');
+      const parsed=JSON.parse(m[0]);
+      if(parsed.goalSummary)document.getElementById('tgGoalSummaryInput').value=parsed.goalSummary;
+      if(parsed.stepsText)document.getElementById('tgStepsTextInput').value=parsed.stepsText;
+      if(parsed.evalGoalTitle)document.getElementById('tgEvalGoalInput').value=parsed.evalGoalTitle;
+    }catch(err){
+      alert('AI 生成失敗（改為一鍵自動填入）：'+err.message);
+      autoFillTeachingGuideForm();
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  }
+
+  function buildTeachingGuidePdfPageHtml(overrideTg=null){
+    const tg=overrideTg||getActiveTeachingGuide();
+    const stu=(typeof getStudentName==='function')?getStudentName():'';
+    const stuDisplay=stu?escapeHtml(stu):'______________';
+    const goalLines=escapeHtml(tg.goalSummary||'1. → ').replace(/\n/g,'<br>');
+    const stepLines=escapeHtml(tg.stepsText||'').replace(/\n/g,'<br>');
+    const evalGoal=escapeHtml(tg.evalGoalTitle||tg.goalSummary||'1.').replace(/\n/g,'<br>');
+    const tdBorder='1.5px solid #0F172A';
+    return`
+      <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:24px 32px;display:flex;flex-direction:column;justify-content:space-between;font-family:'PingFang HK','Microsoft JhengHei','Noto Sans TC',sans-serif;color:#0F172A;overflow:hidden;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;">
+            <div style="border:1.2px solid #93C5FD;background:#F8FAFC;padding:5px 9px;font-size:11px;line-height:1.45;color:#1E3A8A;max-width:48%;">
+              <div>${escapeHtml(tg.box1Text)}</div>
+              <div>${escapeHtml(tg.box2Text)}</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;padding-top:4px;white-space:nowrap;">（學生）<span style="display:inline-block;min-width:95px;border-bottom:1.2px solid #0F172A;text-align:center;">${stu?stuDisplay:'&nbsp;'}</span></div>
+          </div>
+
+          <div style="text-align:center;margin:4px 0 8px;">
+            <div style="font-size:16px;font-weight:800;letter-spacing:1px;">…… <span style="text-decoration:underline;">${escapeHtml(tg.schoolName||'')}</span></div>
+            <div style="font-size:17px;font-weight:900;margin-top:2px;">${escapeHtml(tg.docTitle||'言語治療家課')}</div>
+          </div>
+
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px;">日期：${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}</div>
+
+          <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:12px;line-height:1.48;margin-bottom:10px;">
+            <tr>
+              <td style="width:92px;border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+              <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${goalLines}</td>
+            </tr>
+            <tr>
+              <td style="border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+              <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">
+                ${tg.stepTitle?`<div style="font-weight:900;text-decoration:underline;margin-bottom:3px;">${escapeHtml(tg.stepTitle)}</div>`:''}
+                <div>${stepLines}</div>
+              </td>
+            </tr>
+          </table>
+
+          <div style="font-size:12px;line-height:1.55;margin-bottom:10px;">
+            <div>${escapeHtml(tg.ratingIntro)}</div>
+            <div style="padding-left:24px;">→　表現良好，能自發說出目標，請填「<b>${escapeHtml(tg.ratingGoodSym)}</b>」；</div>
+            <div style="padding-left:24px;">→　表現尚可，需提示／給予模範，請填「<b>${escapeHtml(tg.ratingMidSym)}</b>」；</div>
+            <div style="padding-left:24px;">→　表現欠佳，不能說出／不專心／不合作，請填「<b>${escapeHtml(tg.ratingPoorSym)}</b>」。</div>
+            <div>${escapeHtml(tg.ratingNote)}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:12px;margin-bottom:12px;">
+            <tr>
+              <td style="width:44%;border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">練習日期</td>
+              <td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td>
+            </tr>
+            <tr>
+              <td style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">目標</td>
+              <td colspan="6" style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">學生表現</td>
+            </tr>
+            <tr style="height:125px;">
+              <td style="border:${tdBorder};padding:8px;vertical-align:top;line-height:1.5;">${evalGoal}</td>
+              <td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td>
+            </tr>
+          </table>
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:12.5px;">
+          <tr style="height:90px;">
+            <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.parentCommentLabel)}</td>
+            <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.therapistCommentLabel)}</td>
+          </tr>
+        </table>
+      </div>`;
+  }
+
+  function openTeachingGuideViewModal(customTg=null,onProceed=null){
+    const tg=customTg||getActiveTeachingGuide();
+    let modal=document.getElementById('teachingGuideViewModal');
+    if(!modal){
+      modal=document.createElement('div');
+      modal.id='teachingGuideViewModal';
+      modal.className='modal-overlay';
+      modal.style.zIndex='1400';
+      document.body.appendChild(modal);
+    }
+    const stu=(typeof getStudentName==='function')?getStudentName():'';
+    modal.innerHTML=`
+      <div class="modal-box" style="max-width:740px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="modal-title" style="margin:0;">📋 課前教學指引／言語治療家課</div>
+          <button type="button" class="btn btn-primary mini-btn" onclick="closeTeachingGuideViewModal()">⏭️ 略過，直接進入練習</button>
+        </div>
+        <div style="max-height:68vh;overflow-y:auto;border:1.5px solid #CBD5E1;border-radius:12px;background:#FFF;padding:16px 20px;font-size:0.88rem;line-height:1.55;color:#0F172A;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <div><b>🏫 ${escapeHtml(tg.schoolName)}</b> · <b>${escapeHtml(tg.docTitle)}</b></div>
+            <div style="font-size:0.82rem;color:#475569;">📅 ${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}${stu?` ｜ 👤 ${escapeHtml(stu)}`:''}</div>
+          </div>
+          <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+            <b style="color:#1E40AF;">🎯 温習目標：</b><div>${escapeHtml(tg.goalSummary||'（未填寫）').replace(/\n/g,'<br>')}</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+            <b style="color:#0F172A;">📝 練習步驟（${escapeHtml(tg.stepTitle||'目標一')}）：</b>
+            <div style="margin-top:4px;">${escapeHtml(tg.stepsText||'（未填寫）').replace(/\n/g,'<br>')}</div>
+          </div>
+          <div style="font-size:0.82rem;color:#475569;background:#FEFCE8;border:1px solid #FDE047;border-radius:10px;padding:8px 12px;">
+            <div>${escapeHtml(tg.ratingIntro)}</div>
+            <div>• 良好：<b>「${escapeHtml(tg.ratingGoodSym)}」</b> ｜ 尚可：<b>「${escapeHtml(tg.ratingMidSym)}」</b> ｜ 欠佳：<b>「${escapeHtml(tg.ratingPoorSym)}」</b></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-outline" onclick="closeTeachingGuideViewModal()">⏭️ 略過</button>
+          <button type="button" class="btn btn-success" onclick="closeTeachingGuideViewModal()">✅ 已閱，進入配對練習</button>
+        </div>
+      </div>`;
+    window._tgOnProceed=onProceed;
+    modal.style.display='flex';
+  }
+  function closeTeachingGuideViewModal(){
+    const modal=document.getElementById('teachingGuideViewModal');
+    if(modal)modal.style.display='none';
+    if(typeof window._tgOnProceed==='function'){const fn=window._tgOnProceed;window._tgOnProceed=null;fn();}
+  }
+  function previewTeachingGuideInModal(){
+    const tg=readTeachingGuideFormValues();
+    openTeachingGuideViewModal(tg);
+  }
+
+  // ===== Word (.docx) 匯出引擎 (docx@8.5.0) =====
+  async function ensureDocxLibLoaded(){
+    if(window.docx&&window.docx.Document&&window.docx.Packer)return true;
+    const loadScript=(src)=>new Promise((res,rej)=>{
+      const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>rej(new Error('載入失敗'));document.head.appendChild(s);
+    });
+    const cdns=[
+      'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+      'https://unpkg.com/docx@8.5.0/build/index.umd.js'
+    ];
+    for(const src of cdns){
+      try{await loadScript(src);if(window.docx&&window.docx.Document)return true;}catch(_){}
+    }
+    return false;
+  }
+
+  async function confirmGenerateWorksheetDOCX(){
+    const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
+    if(flat.length===0)return alert('目前沒有可匯出的題目！');
+    document.getElementById('pdfOptionsModal').style.display='none';
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在載入 Word (.docx) 元件並打包圖片，請稍候...';
+    stagingEl.style.display='flex';
+
+    try{
+      const ok=await ensureDocxLibLoaded();
+      if(!ok)throw new Error('無法載入 docx 元件，請檢查網路後重試！');
+
+      const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,VerticalAlign,ImageRun,PageBreak,HeightRule}=window.docx;
+      const includeGuide=!!document.getElementById('pdfIncludeGuideCheck')?.checked;
+      const showPromptQ=!!document.getElementById('pdfShowPromptQuestionCheck')?.checked;
+      const showPromptHint=!!document.getElementById('pdfShowPromptHintCheck')?.checked;
+      const showCardFb=!!document.getElementById('pdfShowChoiceFeedbackCheck')?.checked;
+      const customCapPt=Math.round((parseFloat(document.getElementById('pdfFontCaptionSizeSelect')?.value)||15)*0.75);
+      const customHintPt=Math.round((parseFloat(document.getElementById('pdfFontHintSizeSelect')?.value)||14)*0.75);
+      const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
+      const imgMap=buildPdfTextImageMap();
+      const imgCache=new Map();
+
+      const dataUrlToBytes=(dataUrl)=>{
+        const b64=dataUrl.split(',')[1]||'';
+        const bin=atob(b64),bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return bytes;
+      };
+      const makeFittedImageRun=async(src,maxPxW,maxPxH)=>{
+        const info=await loadImageForPptx(src,imgCache);
+        if(!info||!info.dataUrl)return null;
+        const ratio=info.w/info.h;
+        let w=maxPxW,h=w/ratio;
+        if(h>maxPxH){h=maxPxH;w=h*ratio;}
+        return new ImageRun({data:dataUrlToBytes(info.dataUrl),transformation:{width:Math.max(10,Math.round(w)),height:Math.max(10,Math.round(h))},type:'png'});
+      };
+      const solidBorder={style:BorderStyle.SINGLE,size:8,color:'0F172A'};
+      const dashedBorder={style:BorderStyle.DASHED,size:6,color:'64748B'};
+      const noBorder={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
+      const allSolid={top:solidBorder,bottom:solidBorder,left:solidBorder,right:solidBorder};
+      const allDashed={top:dashedBorder,bottom:dashedBorder,left:dashedBorder,right:dashedBorder};
+      const allNone={top:noBorder,bottom:noBorder,left:noBorder,right:noBorder};
+      const mkRun=(text,opts={})=>new TextRun({text:String(text||''),font:'Microsoft JhengHei',...opts});
+
+      const children=[];
+
+      // 1. 若勾選「教學指引」，放在 Word 第一頁
+      if(includeGuide){
+        const tg=getActiveTeachingGuide();
+        const stu=(typeof getStudentName==='function')?getStudentName():'';
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5600,4860],
+          borders:{top:noBorder,bottom:noBorder,left:noBorder,right:noBorder,insideHorizontal:noBorder,insideVertical:noBorder},
+          rows:[new TableRow({children:[
+            new TableCell({
+              width:{size:5600,type:WidthType.DXA},
+              borders:{top:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},bottom:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},left:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},right:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'}},
+              shading:{fill:'F8FAFC'},
+              margins:{top:80,bottom:80,left:120,right:120},
+              children:[
+                new Paragraph({children:[mkRun(tg.box1Text,{size:18,color:'1E3A8A'})]}),
+                new Paragraph({children:[mkRun(tg.box2Text,{size:18,color:'1E3A8A'})]})
+              ]
+            }),
+            new TableCell({
+              width:{size:4860,type:WidthType.DXA},
+              borders:allNone,
+              children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[mkRun(`（學生）${stu||'______________'}`,{size:22,bold:true})]})]
+            })
+          ]})]
+        }));
+
+        children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:120,after:40},children:[mkRun('…… ',{size:26,bold:true}),mkRun(tg.schoolName,{size:26,bold:true,underline:{}})]}));
+        children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:100},children:[mkRun(tg.docTitle||'言語治療家課',{size:28,bold:true})]}));
+        children.push(new Paragraph({spacing:{after:100},children:[mkRun(`日期：${tg.dateText||formatTodayDdMmYyyy()}`,{size:21,bold:true})]}));
+
+        const goalParas=(tg.goalSummary||'1. → ').split('\n').map(l=>new Paragraph({spacing:{after:40},children:[mkRun(l,{size:20})]}));
+        const stepParas=[];
+        if(tg.stepTitle)stepParas.push(new Paragraph({spacing:{after:60},children:[mkRun(tg.stepTitle,{size:20,bold:true,underline:{}})]}));
+        (tg.stepsText||'').split('\n').forEach(l=>stepParas.push(new Paragraph({spacing:{after:40},children:[mkRun(l,{size:20})]})));
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[1500,8960],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('温習目標',{size:20,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:goalParas})
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('練習步驟',{size:20,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:stepParas.length?stepParas:[new Paragraph('')]})
+            ]})
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{before:140,after:40},children:[mkRun(tg.ratingIntro,{size:20})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun(`→　表現良好，能自發說出目標，請填「${tg.ratingGoodSym}」；`,{size:20})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun(`→　表現尚可，需提示／給予模範，請填「${tg.ratingMidSym}」；`,{size:20})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:40},children:[mkRun(`→　表現欠佳，不能說出／不專心／不合作，請填「${tg.ratingPoorSym}」。`,{size:20})]}));
+        children.push(new Paragraph({spacing:{after:120},children:[mkRun(tg.ratingNote,{size:20})]}));
+
+        const evalParas=(tg.evalGoalTitle||tg.goalSummary||'1.').split('\n').map(l=>new Paragraph({spacing:{after:40},children:[mkRun(l,{size:20})]}));
+        const empty6Cells=()=>Array.from({length:6},()=>new TableCell({width:{size:960,type:WidthType.DXA},borders:allSolid,children:[new Paragraph('')]}));
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[4700,960,960,960,960,960,960],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:4700,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('練習日期',{size:20,bold:true})]})]}),
+              ...empty6Cells()
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:4700,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('目標',{size:20,bold:true})]})]}),
+              new TableCell({width:{size:5760,type:WidthType.DXA},columnSpan:6,borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('學生表現',{size:20,bold:true})]})]})
+            ]}),
+            new TableRow({
+              height:{value:1500,rule:HeightRule.ATLEAST},
+              children:[
+                new TableCell({width:{size:4700,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:evalParas}),
+                ...empty6Cells()
+              ]
+            })
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{after:120}}));
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5230,5230],
+          rows:[new TableRow({
+            height:{value:1100,rule:HeightRule.ATLEAST},
+            children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.parentCommentLabel,{size:20,bold:true})]})]}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.therapistCommentLabel,{size:20,bold:true})]})]})
+            ]
+          })]
+        }));
+        children.push(new Paragraph({children:[new PageBreak()]}));
+      }
+
+      // 2. 工作紙／純鋪圖卡內容
+      if(activePdfMode==='grid'){
+        const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
+        const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
+        const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+        const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
+        const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
+        const numMode=document.getElementById('pdfGridNumberModeSelect')?.value||'scenario_only';
+        const{scenarioCards,answerCards}=collectGridModeDecks(flat);
+
+        const buildDocxGrid=async(cards,heading,showNums)=>{
+          if(!cards||cards.length===0)return;
+          const perPage=gCols*gRows,totalP=Math.ceil(cards.length/perPage);
+          const colW=Math.floor(10460/gCols),imgPxW=Math.max(90,Math.floor(620/gCols)),imgPxH=Math.max(80,Math.floor(720/gRows));
+          for(let p=0;p<totalP;p++){
+            if(p>0)children.push(new Paragraph({children:[new PageBreak()]}));
+            children.push(new Paragraph({spacing:{after:100},children:[mkRun(totalP>1?`${heading} - ${p+1}/${totalP}`:heading,{size:26,bold:true})]}));
+            const slice=cards.slice(p*perPage,(p+1)*perPage);
+            const actualRows=Math.ceil(slice.length/gCols);
+            const tableRows=[];
+            for(let r=0;r<actualRows;r++){
+              const rowCells=[];
+              for(let c=0;c<gCols;c++){
+                const item=slice[r*gCols+c];
+                if(!item){rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+                const cChildren=[];
+                if(showNums)cChildren.push(new Paragraph({children:[mkRun(`${item.num}.`,{size:20,bold:true,color:'1E3A8A'})]}));
+                if(showPromptQ&&item.question)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${item.question}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+                if(showPromptHint&&item.hintText)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${item.hintText}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+                if(showCardFb&&(item.pairFeedback||item.cardFeedback))cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.pairFeedback||item.cardFeedback}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+                if(item.img){
+                  const ir=await makeFittedImageRun(item.img,imgPxW,imgPxH);
+                  if(ir)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+                }
+                if(showCaption&&item.text){
+                  const runs=[];
+                  if(showConn&&item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+                  runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+                  cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+                }
+                if(cChildren.length===0)cChildren.push(new Paragraph(''));
+                rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:80,right:80},children:cChildren}));
+              }
+              tableRows.push(new TableRow({children:rowCells}));
+            }
+            children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(gCols).fill(colW),rows:tableRows}));
+          }
+        };
+
+        let needBreak=false;
+        if(scope==='both'||scope==='scenario_only'){
+          await buildDocxGrid(scenarioCards,'情境卡',numMode==='scenario_only'||numMode==='all');
+          needBreak=true;
+        }
+        if(scope==='both'||scope==='choices_only'){
+          if(needBreak)children.push(new Paragraph({children:[new PageBreak()]}));
+          await buildDocxGrid(answerCards,'答案卡',numMode==='all');
+        }
+        if(scope==='mixed'){
+          await buildDocxGrid([...scenarioCards,...answerCards].map((c,i)=>({...c,num:`${i+1}`})),`${title} - 圖卡`,numMode==='all');
+        }
+      }else{
+        const instr=document.getElementById('pdfInstructionInput').value.trim();
+        const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
+        const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
+        const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+        const cutouts=collectPdfCutoutItems(flat,dupMode);
+
+        for(let i=0;i<flat.length;i+=rowsPerPage){
+          if(i>0)children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:40},children:[mkRun(title,{size:28,bold:true,color:'1D4ED8'})]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun(`${instr}    姓名：_________  日期：_________`,{size:18,color:'475569'})]}));
+
+          const slice=flat.slice(i,i+rowsPerPage),tRows=[];
+          const qImgMaxH=Math.max(90,Math.floor(680/rowsPerPage));
+          for(const{q,numStr,parentHint}of slice){
+            const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
+            const pImg=(q.prompt.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+            const pQuestion=(q.prompt.question||'').trim();
+            const pHint=(q.prompt.hint||q.prompt.hintText||q.prompt.cueText||q.prompt.questionHint||q.prompt.feedbackText||'').trim();
+            const pPairFb=(q.prompt.pairFeedback||q.prompt.passFeedback||(q.prompt.hint?q.prompt.feedbackText:'')||'').trim();
+            const lChildren=[new Paragraph({children:[mkRun(`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`,{size:19,bold:true,color:'1D4ED8'})]})];
+            if(showPromptQ&&pQuestion&&pQuestion!==pLabel)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${pQuestion}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+            if(showPromptHint&&pHint)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${pHint}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+            if(showCardFb&&pPairFb)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${pPairFb}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+            if(pImg){
+              const ir=await makeFittedImageRun(pImg,250,qImgMaxH);
+              if(ir)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+            }
+            const capRuns=[];
+            if(q.prompt.connective)capRuns.push(mkRun(`${q.prompt.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+            capRuns.push(mkRun(pLabel,{size:customCapPt*2,bold:true}));
+            lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:capRuns}));
+
+            tRows.push(new TableRow({children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:lChildren}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,shading:{fill:'F8FAFC'},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('✂️ 請將圖卡貼於此處',{size:20,bold:true,color:'94A3B8'})]})]})
+            ]}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:[5230,5230],rows:tRows}));
+        }
+
+        if(cutouts.length>0){
+          children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun('✂️ 圖卡選擇頁（請沿虛線剪下）',{size:26,bold:true,color:'1D4ED8'})]}));
+          const colW=Math.floor(10460/cutoutCols),cImgW=Math.max(80,Math.floor(580/cutoutCols));
+          const cRows=[];
+          for(let i=0;i<cutouts.length;i+=cutoutCols){
+            const cells=[];
+            for(let c=0;c<cutoutCols;c++){
+              const item=cutouts[i+c];
+              if(!item){cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+              const cCh=[];
+              if(showCardFb&&item.feedbackText)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.feedbackText}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+              if(item.img){
+                const ir=await makeFittedImageRun(item.img,cImgW,cImgW);
+                if(ir)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:30,after:30},children:[ir]}));
+              }
+              const runs=[];
+              if(item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'EA580C'}));
+              runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+              cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+              cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,margins:{top:70,bottom:70,left:70,right:70},children:cCh}));
+            }
+            cRows.push(new TableRow({children:cells}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(cutoutCols).fill(colW),rows:cRows}));
+        }
+      }
+
+      if(stagingTextEl)stagingTextEl.innerText='正在封裝 Word (.docx) 檔案...';
+      const doc=new Document({
+        sections:[{
+          properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:720,right:720}}},
+          children
+        }]
+      });
+      const blob=await Packer.toBlob(doc);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=`${title}_工作紙.docx`;
+      a.click();
+    }catch(err){
+      alert('匯出 Word (.docx) 失敗：'+(err&&err.message?err.message:err));
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  }
+
+  // ===== 裝飾讀入／儲存／開課前展示教學指引 =====
+  const _tgOrigNormalizeLesson=normalizeLesson;
+  normalizeLesson=function(raw){
+    const res=_tgOrigNormalizeLesson(raw);
+    if(res&&raw&&typeof raw==='object'&&raw.teachingGuide){
+      res.teachingGuide=normalizeTeachingGuide(raw.teachingGuide);
+    }
+    return res;
+  };
+  const _tgOrigOpenEditModal=openEditModal;
+  openEditModal=function(){
+    _tgOrigOpenEditModal();
+    editingTeachingGuide=normalizeTeachingGuide(currentLesson?.teachingGuide);
+  };
+  const _tgOrigExportJSON=exportJSON;
+  exportJSON=function(){
+    if(currentLesson){
+      const tg=editingTeachingGuide||currentLesson.teachingGuide;
+      if(hasTeachingGuideContent(tg))currentLesson.teachingGuide=deepClone(tg);
+    }
+    return _tgOrigExportJSON();
+  };
+  const _tgOrigConfirmSaveLesson=confirmSaveLesson;
+  confirmSaveLesson=function(mode){
+    _tgOrigConfirmSaveLesson(mode);
+    if(currentLesson&&editingTeachingGuide&&hasTeachingGuideContent(editingTeachingGuide)){
+      currentLesson.teachingGuide=deepClone(editingTeachingGuide);
+      const lib=getLibrary(),item=lib.find(x=>x.id===currentLesson.id);
+      if(item){item.teachingGuide=deepClone(editingTeachingGuide);saveLibrary(lib);}
+    }
+  };
+  const _tgOrigOpenEntryGate=openEntryGate;
+  openEntryGate=function(){
+    _tgOrigOpenEntryGate();
+    const box=document.querySelector('#entryGateModal .gate-box');
+    const tg=(currentLesson&&currentLesson.teachingGuide)?currentLesson.teachingGuide:null;
+    let gBtn=document.getElementById('btnGateViewTeachingGuide');
+    if(box&&!gBtn){
+      gBtn=document.createElement('button');
+      gBtn.type='button';
+      gBtn.id='btnGateViewTeachingGuide';
+      gBtn.className='btn btn-outline mini-btn';
+      gBtn.style.cssText='margin-top:10px;background:#FEFCE8;color:#854D0E;border-color:#FDE047;';
+      gBtn.innerText='📋 查看教學指引／家課說明';
+      gBtn.onclick=()=>openTeachingGuideViewModal(currentLesson?.teachingGuide);
+      box.appendChild(gBtn);
+    }
+    if(gBtn)gBtn.style.display=hasTeachingGuideContent(tg)?'inline-flex':'none';
+    if(currentLesson&&hasTeachingGuideContent(tg)&&tg.enabledOnOpen!==false&&!_tgShownLessonIds.has(currentLesson.id)){
+      _tgShownLessonIds.add(currentLesson.id);
+      openTeachingGuideViewModal(tg);
+    }
+  };
+
+  // ===== 16:9 教學簡報 PPTX 匯出引擎 (封面頁 + 教學指引頁 + 可選非配對前置頁 + 獨立零件) =====
   async function ensurePptxLibLoaded(){
     if(typeof PptxGenJS!=='undefined')return true;
     const loadScript=(src)=>new Promise((res,rej)=>{
-      const s=document.createElement('script');
-      s.src=src;
-      s.onload=()=>res(true);
-      s.onerror=()=>rej(new Error('無法載入 '+src));
-      document.head.appendChild(s);
+      const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>rej(new Error('無法載入 '+src));document.head.appendChild(s);
     });
     const cdns=[
-      'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.min.js',
-      'https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.min.js',
-      'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.min.js'
+      'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+      'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
     ];
     for(const src of cdns){
-      try{
-        await loadScript(src);
-        if(typeof PptxGenJS!=='undefined')return true;
-      }catch(_){}
+      try{await loadScript(src);if(typeof PptxGenJS!=='undefined')return true;}catch(_){}
     }
     return false;
   }
 
   function openPptxOptionsModal(){
+    const lessonTitle=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對教學簡報').trim();
+    const tg=getActiveTeachingGuide();
     let modal=document.getElementById('pptxOptionsModal');
     if(!modal){
       modal=document.createElement('div');
@@ -4062,12 +4846,28 @@ function updatePdfCutoutCountPreview(){
       modal.className='modal-overlay';
       modal.style.zIndex='1360';
       modal.innerHTML=`
-        <div class="modal-box" style="max-width:480px;">
+        <div class="modal-box" style="max-width:520px;">
           <div class="modal-title">📽️ 匯出 16:9 互動教學簡報 (.pptx)</div>
-          <p style="font-size:0.84rem;color:#475569;margin:0 0 10px;line-height:1.45;">
-            每題會產生一頁 16:9 簡報，<b>卡片底框、圖片、連接詞標籤、文字框全為獨立零件</b>，在 PowerPoint / Keynote / Google Slides 中皆可自由拖曳、縮放與修改！
-          </p>
-          <div style="display:flex;flex-direction:column;gap:8px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.86rem;font-weight:700;color:#1E293B;">
+          <div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:0.84rem;">
+            <label style="display:flex;align-items:center;gap:7px;font-weight:800;color:#9A3412;cursor:pointer;margin-bottom:6px;">
+              <input type="checkbox" id="pptxIncludeCoverCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>🎬 第 1 頁：加入封面頁</span>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input type="text" id="pptxCoverTitleInput" class="ed-inp" placeholder="封面大標題（例：條件關係）">
+              <input type="text" id="pptxCoverSubInput" class="ed-inp" placeholder="副標題（例：言語治療互動練習）">
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.85rem;font-weight:700;color:#1E293B;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxIncludeGuideSlideCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>📋 第 2 頁：加入「教學指引」頁面（温習目標與步驟）</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxIncludeThinkFirstCheck" style="width:16px;height:16px;accent-color:#2563EB;">
+              <span>💭 顯示「非配對（先讀引入題目，隱藏選項）」前置頁</span>
+            </label>
             <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
               <input type="checkbox" id="pptxShowTopPromptsCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
               <span>❓ 顯示上方「引入提問／問題提示」橫幅</span>
@@ -4090,7 +4890,7 @@ function updatePdfCutoutCountPreview(){
             </label>
           </div>
           <div style="font-size:0.78rem;color:#0F766E;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:7px 10px;margin-bottom:12px;">
-            💡 正確答案與回饋語會自動幫你寫入每一頁的「簡報備忘錄 (Speaker Notes)」，上課投影時不怕劇透！
+            💡 卡片底框、圖片、連接詞標籤、文字框全為獨立零件；答案與回饋已寫入簡報備忘錄 (Speaker Notes)。
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-outline" onclick="document.getElementById('pptxOptionsModal').style.display='none'">取消</button>
@@ -4099,6 +4899,8 @@ function updatePdfCutoutCountPreview(){
         </div>`;
       document.body.appendChild(modal);
     }
+    document.getElementById('pptxCoverTitleInput').value=lessonTitle;
+    document.getElementById('pptxCoverSubInput').value=tg.goalSummary?tg.goalSummary.replace(/^1\.\s*→\s*/,'').split('\n')[0]:`${tg.schoolName||''} ${tg.docTitle||'言語治療互動教材'}`.trim();
     modal.style.display='flex';
   }
 
@@ -4121,17 +4923,12 @@ function updatePdfCutoutCountPreview(){
             w=Math.max(1,Math.round(w*ratio));
             h=Math.max(1,Math.round(h*ratio));
           }
-          const c=document.createElement('canvas');
-          c.width=w;c.height=h;
-          const ctx=c.getContext('2d');
-          ctx.drawImage(im,0,0,w,h);
+          const c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(im,0,0,w,h);
           resolve({dataUrl:c.toDataURL('image/png'),w:im.naturalWidth,h:im.naturalHeight});
         }catch(_){
-          if(/^data:image\/(png|jpeg|jpg|gif);base64,/i.test(key)){
-            resolve({dataUrl:key,w:im.naturalWidth,h:im.naturalHeight});
-          }else{
-            resolve(null);
-          }
+          if(/^data:image\/(png|jpeg|jpg|gif);base64,/i.test(key))resolve({dataUrl:key,w:im.naturalWidth,h:im.naturalHeight});
+          else resolve(null);
         }
       };
       im.onerror=()=>{clearTimeout(timer);resolve(null);};
@@ -4143,11 +4940,14 @@ function updatePdfCutoutCountPreview(){
 
   async function confirmExportPptx(){
     const includeFU=!!document.getElementById('pptxIncludeFollowUpsCheck')?.checked;
-    const flat=(typeof collectFlattenedPdfNodes==='function'&&editingQuestions&&editingQuestions.length>0)
-      ?collectFlattenedPdfNodes(includeFU)
-      :[];
+    const flat=(typeof collectFlattenedPdfNodes==='function'&&editingQuestions&&editingQuestions.length>0)?collectFlattenedPdfNodes(includeFU):[];
     if(flat.length===0)return alert('目前沒有可匯出的題目！');
 
+    const includeCover=!!document.getElementById('pptxIncludeCoverCheck')?.checked;
+    const coverTitle=(document.getElementById('pptxCoverTitleInput')?.value||'ST配對教學簡報').trim();
+    const coverSub=(document.getElementById('pptxCoverSubInput')?.value||'').trim();
+    const includeGuideSlide=!!document.getElementById('pptxIncludeGuideSlideCheck')?.checked;
+    const includeThinkFirst=!!document.getElementById('pptxIncludeThinkFirstCheck')?.checked;
     const showPrompts=!!document.getElementById('pptxShowTopPromptsCheck')?.checked;
     const showConn=!!document.getElementById('pptxShowConnBadgeCheck')?.checked;
     const showChoiceTxt=!!document.getElementById('pptxShowChoiceTextCheck')?.checked;
@@ -4163,44 +4963,74 @@ function updatePdfCutoutCountPreview(){
       const ok=await ensurePptxLibLoaded();
       if(!ok)throw new Error('無法載入 PptxGenJS 元件，請檢查網路連線後重試！');
 
-      const cleanHex=(h,fb='FFFFFF')=>{
-        const s=String(h||'').replace('#','').trim();
-        return /^[0-9a-fA-F]{6}$/.test(s)?s.toUpperCase():fb;
-      };
+      const cleanHex=(h,fb='FFFFFF')=>{const s=String(h||'').replace('#','').trim();return /^[0-9a-fA-F]{6}$/.test(s)?s.toUpperCase():fb;};
       const bgHex=cleanHex(customPdfBgColor||activePdfTheme?.bg,'F0F7FF');
       const accentHex=cleanHex(activePdfTheme?.accent,'1D4ED8');
       const borderHex=cleanHex(activePdfTheme?.border,'93C5FD');
-      const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對教學簡報').trim();
+      const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||coverTitle).trim();
+      const tg=getActiveTeachingGuide();
       const imgMap=(typeof buildPdfTextImageMap==='function')?buildPdfTextImageMap():new Map();
       const imgCache=new Map();
 
       const pptx=new PptxGenJS();
       pptx.layout='LAYOUT_16x9';
-      pptx.title=title;
+      pptx.title=coverTitle;
+
+      // Slide 1: 封面頁
+      if(includeCover){
+        const s1=pptx.addSlide();
+        s1.background={color:bgHex};
+        s1.addShape(pptx.ShapeType.roundRect,{x:0.85,y:0.75,w:8.30,h:4.12,fill:{color:'FFFFFF'},line:{color:accentHex,width:2.5},rectRadius:0.18});
+        s1.addShape(pptx.ShapeType.roundRect,{x:3.65,y:1.05,w:2.70,h:0.42,fill:{color:accentHex},line:{color:accentHex,width:1},rectRadius:0.12});
+        s1.addText(tg.docTitle||'言語治療互動教學',{x:3.65,y:1.05,w:2.70,h:0.42,fontSize:14,bold:true,color:'FFFFFF',align:'center',valign:'middle',fontFace:'Microsoft JhengHei'});
+        s1.addText(coverTitle,{x:1.15,y:1.75,w:7.70,h:1.30,fontSize:36,bold:true,color:'0F172A',align:'center',valign:'middle',fontFace:'Microsoft JhengHei'});
+        if(coverSub){
+          s1.addText(coverSub,{x:1.35,y:3.10,w:7.30,h:0.70,fontSize:18,bold:true,color:'475569',align:'center',valign:'middle',fontFace:'Microsoft JhengHei'});
+        }
+        const stu=(typeof getStudentName==='function')?getStudentName():'';
+        const footerTxt=`${tg.schoolName?tg.schoolName+'  ｜  ':''}日期：${tg.dateText||formatTodayDdMmYyyy()}${stu?`  ｜  學生：${stu}`:''}`;
+        s1.addText(footerTxt,{x:1.15,y:4.18,w:7.70,h:0.40,fontSize:13,bold:false,color:'64748B',align:'center',valign:'middle',fontFace:'Microsoft JhengHei'});
+      }
+
+      // Slide 2: 教學指引頁
+      if(includeGuideSlide){
+        const s2=pptx.addSlide();
+        s2.background={color:bgHex};
+        s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:0.22,w:9.30,h:0.48,fill:{color:accentHex},line:{color:accentHex,width:1},rectRadius:0.08});
+        s2.addText(`📋 教學指引｜${tg.schoolName?tg.schoolName+' ':''}${tg.docTitle||'言語治療家課'}`,{x:0.50,y:0.22,w:9.00,h:0.48,fontSize:16,bold:true,color:'FFFFFF',align:'left',valign:'middle',fontFace:'Microsoft JhengHei'});
+
+        const goalTxt=tg.goalSummary||`1. → 完成「${title}」練習`;
+        s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:0.82,w:9.30,h:0.72,fill:{color:'FFFFFF'},line:{color:borderHex,width:1.4},rectRadius:0.08});
+        s2.addText(`🎯 温習目標：${goalTxt}`,{x:0.50,y:0.86,w:9.00,h:0.64,fontSize:13,bold:true,color:'1E293B',align:'left',valign:'middle',fontFace:'Microsoft JhengHei'});
+
+        const stepsBody=tg.stepsText||'（尚未填寫練習步驟，請在後台「📋 教學指引／家課紙」設定）';
+        const stepLineCnt=stepsBody.split('\n').length;
+        const stepFs=stepLineCnt>=9?10.5:(stepLineCnt>=6?11.5:13);
+        s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:1.66,w:9.30,h:3.22,fill:{color:'FFFFFF'},line:{color:borderHex,width:1.4},rectRadius:0.08});
+        s2.addText(`📝 ${tg.stepTitle||'目標一'} — 練習步驟：\n${stepsBody}`,{x:0.52,y:1.74,w:8.96,h:3.06,fontSize:stepFs,bold:false,color:'0F172A',align:'left',valign:'top',fontFace:'Microsoft JhengHei',margin:3});
+
+        s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:4.98,w:9.30,h:0.44,fill:{color:'FEFCE8'},line:{color:'FDE047',width:1.2},rectRadius:0.08});
+        s2.addText(`表現紀錄：良好「${tg.ratingGoodSym}」 ｜ 尚可「${tg.ratingMidSym}」 ｜ 欠佳「${tg.ratingPoorSym}」`,{x:0.50,y:4.98,w:9.00,h:0.44,fontSize:12,bold:true,color:'854D0E',align:'center',valign:'middle',fontFace:'Microsoft JhengHei'});
+      }
 
       const placeFittedImage=(slide,imgInfo,bx,by,bw,bh)=>{
         if(!imgInfo||!imgInfo.dataUrl||bw<=0.1||bh<=0.1)return;
         const ratio=imgInfo.w/imgInfo.h;
         let dw=bw,dh=dw/ratio;
         if(dh>bh){dh=bh;dw=dh*ratio;}
-        const dx=bx+(bw-dw)/2,dy=by+(bh-dh)/2;
-        slide.addImage({data:imgInfo.dataUrl,x:dx,y:dy,w:dw,h:dh});
+        slide.addImage({data:imgInfo.dataUrl,x:bx+(bw-dw)/2,y:by+(bh-dh)/2,w:dw,h:dh});
       };
 
-      for(let idx=0;idx<flat.length;idx++){
-        if(stagingTextEl)stagingTextEl.innerText=`正在建立第 ${idx+1} / ${flat.length} 頁簡報...`;
-        const{q,numStr,parentHint}=flat[idx];
+      const renderQuestionSlide=async(q,numStr,parentHint,isThinkFirstOnly)=>{
         const slide=pptx.addSlide();
         slide.background={color:bgHex};
 
-        // 1. 頂部題號徽章 & 課程標題（獨立零件）
-        const qBadgeText=`第 ${numStr} 題${parentHint?` · ${parentHint}`:''}`;
-        slide.addShape(pptx.ShapeType.roundRect,{x:0.28,y:0.16,w:parentHint?3.4:1.45,h:0.36,fill:{color:accentHex},line:{color:accentHex,width:1},rectRadius:0.08});
-        slide.addText(qBadgeText,{x:0.28,y:0.16,w:parentHint?3.4:1.45,h:0.36,fontSize:12,bold:true,color:'FFFFFF',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        const qBadgeText=`第 ${numStr} 題${isThinkFirstOnly?' · 先想一想':''}${parentHint?` · ${parentHint}`:''}`;
+        const badgeW=parentHint?3.8:(isThinkFirstOnly?2.35:1.45);
+        slide.addShape(pptx.ShapeType.roundRect,{x:0.28,y:0.16,w:badgeW,h:0.36,fill:{color:isThinkFirstOnly?'2563EB':accentHex},line:{color:isThinkFirstOnly?'2563EB':accentHex,width:1},rectRadius:0.08});
+        slide.addText(qBadgeText,{x:0.28,y:0.16,w:badgeW,h:0.36,fontSize:12,bold:true,color:'FFFFFF',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        slide.addText(title,{x:badgeW+0.40,y:0.16,w:9.30-badgeW,h:0.36,fontSize:12,bold:true,color:'64748B',align:'right',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
 
-        slide.addText(title,{x:parentHint?3.8:1.85,y:0.16,w:parentHint?5.9:7.85,h:0.36,fontSize:12,bold:true,color:'64748B',align:'right',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
-
-        // 2. 上方引入提問／問題提示橫幅（獨立零件）
         const pQuestion=(q.prompt?.question||'').trim();
         const pHint=(q.prompt?.hint||q.prompt?.hintText||q.prompt?.cueText||q.prompt?.questionHint||q.prompt?.feedbackText||'').trim();
         const promptParts=[];
@@ -4216,83 +5046,62 @@ function updatePdfCutoutCountPreview(){
         const contentY=hasBanner?1.30:0.68;
         const availH=5.625-contentY-0.22;
 
-        // 3. 左半邊：情境圖卡區（底框、連接詞標籤、圖片、文字全部分開為獨立物件）
-        const lx=0.28,lw=3.65,lh=availH;
-        slide.addShape(pptx.ShapeType.roundRect,{x:lx,y:contentY,w:lw,h:lh,fill:{color:'FFFFFF'},line:{color:accentHex,width:1.8},rectRadius:0.12});
-
         const pLabel=(q.prompt?.text||'').trim()||(q.prompt?.question||'').trim()||(q.prompt?.feedbackText||'').trim();
         const pConn=(q.prompt?.connective||'').trim();
         const pImgSrc=(q.prompt?.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
         const pImgInfo=await loadImageForPptx(pImgSrc,imgCache);
 
+        // 如果是「非配對（讀引入題目）」前置頁：情境放大置中（或左情境＋右留白對話提示框）
+        const lx=isThinkFirstOnly?2.15:0.28;
+        const lw=isThinkFirstOnly?5.70:3.65;
+        const lh=availH;
+
+        slide.addShape(pptx.ShapeType.roundRect,{x:lx,y:contentY,w:lw,h:lh,fill:{color:'FFFFFF'},line:{color:accentHex,width:1.8},rectRadius:0.12});
         const hasLeftConn=showConn&&!!pConn;
         if(hasLeftConn){
           slide.addShape(pptx.ShapeType.roundRect,{x:lx+0.14,y:contentY+0.12,w:1.05,h:0.32,fill:{color:'DBEAFE'},line:{color:'93C5FD',width:1},rectRadius:0.08});
           slide.addText(pConn,{x:lx+0.14,y:contentY+0.12,w:1.05,h:0.32,fontSize:13,bold:true,color:'1D4ED8',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:1});
         }
-
         const leftImgTop=contentY+(hasLeftConn?0.50:0.14);
         const leftTextH=pLabel?0.74:0.14;
         const leftImgMaxH=Math.max(0.8,lh-(leftImgTop-contentY)-leftTextH-0.12);
-        if(pImgInfo){
-          placeFittedImage(slide,pImgInfo,lx+0.14,leftImgTop,lw-0.28,leftImgMaxH);
-        }
+        if(pImgInfo)placeFittedImage(slide,pImgInfo,lx+0.14,leftImgTop,lw-0.28,leftImgMaxH);
         if(pLabel){
           const txtY=pImgInfo?(contentY+lh-0.74):(contentY+lh*0.36);
-          const txtH=pImgInfo?0.64:0.90;
-          slide.addText(pLabel,{x:lx+0.14,y:txtY,w:lw-0.28,h:txtH,fontSize:pImgInfo?16:20,bold:true,color:'0F172A',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+          slide.addText(pLabel,{x:lx+0.14,y:txtY,w:lw-0.28,h:pImgInfo?0.64:0.90,fontSize:pImgInfo?(isThinkFirstOnly?19:16):20,bold:true,color:'0F172A',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
         }
 
-        // 4. 右半邊：選項圖卡區（每張卡片的底框、連接詞標籤、圖片、文字全為獨立零件）
-        const rx=4.14,rw=5.58,rh=availH;
         let choices=(q.choices||[]).filter(c=>!c.hidden).map(c=>({...c}));
-        if(shuffleChoices)choices.sort(()=>Math.random()-0.5);
-        const n=choices.length;
-
-        if(n>0){
-          const cols=(n===1)?1:(n<=4?2:(n<=9?3:4));
-          const rows=Math.ceil(n/cols);
-          const gapX=0.16,gapY=0.16;
-          const cw=(rw-gapX*(cols-1))/cols;
-          const ch=(rh-gapY*(rows-1))/rows;
+        if(!isThinkFirstOnly&&choices.length>0){
+          if(shuffleChoices)choices.sort(()=>Math.random()-0.5);
+          const rx=4.14,rw=5.58,rh=availH,n=choices.length;
+          const cols=(n===1)?1:(n<=4?2:(n<=9?3:4)),rows=Math.ceil(n/cols);
+          const gapX=0.16,gapY=0.16,cw=(rw-gapX*(cols-1))/cols,ch=(rh-gapY*(rows-1))/rows;
 
           for(let ci=0;ci<n;ci++){
-            const c=choices[ci];
-            const col=ci%cols,row=Math.floor(ci/cols);
+            const c=choices[ci],col=ci%cols,row=Math.floor(ci/cols);
             const cx=rx+col*(cw+gapX),cy=contentY+row*(ch+gapY);
-
-            // 選項卡片底框（獨立物件）
             slide.addShape(pptx.ShapeType.roundRect,{x:cx,y:cy,w:cw,h:ch,fill:{color:'FFFFFF'},line:{color:'CBD5E1',width:1.4},rectRadius:0.10});
-
-            const cConn=(c.connective||'').trim();
-            const cText=(c.text||'').trim();
+            const cConn=(c.connective||'').trim(),cText=(c.text||'').trim();
             const cImgSrc=(c.img||'').trim()||(cText?(imgMap.get(cText)||''):'');
             const cImgInfo=await loadImageForPptx(cImgSrc,imgCache);
-
             const hasCConn=showConn&&!!cConn;
             if(hasCConn){
               const badgeW=Math.min(0.95,cw*0.42);
               slide.addShape(pptx.ShapeType.roundRect,{x:cx+0.10,y:cy+0.09,w:badgeW,h:0.28,fill:{color:'FFEDD5'},line:{color:'FDBA74',width:1},rectRadius:0.07});
               slide.addText(cConn,{x:cx+0.10,y:cy+0.09,w:badgeW,h:0.28,fontSize:11,bold:true,color:'C2410C',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:1});
             }
-
             const showThisTxt=showChoiceTxt&&!!cText;
-            const cImgTop=cy+(hasCConn?0.42:0.10);
-            const cTextH=showThisTxt?(rows>=3?0.42:0.52):0.10;
+            const cImgTop=cy+(hasCConn?0.42:0.10),cTextH=showThisTxt?(rows>=3?0.42:0.52):0.10;
             const cImgMaxH=Math.max(0.5,ch-(cImgTop-cy)-cTextH-0.08);
-            if(cImgInfo){
-              placeFittedImage(slide,cImgInfo,cx+0.10,cImgTop,cw-0.20,cImgMaxH);
-            }
+            if(cImgInfo)placeFittedImage(slide,cImgInfo,cx+0.10,cImgTop,cw-0.20,cImgMaxH);
             if(showThisTxt){
               const capFs=rows>=3?11:(cols>=3?12.5:14);
-              const ty=cImgInfo?(cy+ch-cTextH-0.04):(cy+ch*0.30);
-              const th=cImgInfo?cTextH:(ch*0.44);
-              slide.addText(cText,{x:cx+0.08,y:ty,w:cw-0.16,h:th,fontSize:cImgInfo?capFs:(capFs+3),bold:true,color:'1E293B',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+              slide.addText(cText,{x:cx+0.08,y:cImgInfo?(cy+ch-cTextH-0.04):(cy+ch*0.30),w:cw-0.16,h:cImgInfo?cTextH:(ch*0.44),fontSize:cImgInfo?capFs:(capFs+3),bold:true,color:'1E293B',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
             }
           }
         }
 
-        // 5. 簡報備忘錄 (Speaker Notes) 寫入正確答案與回饋語
         const correctList=choices.filter(c=>c.isCorrect).map(c=>`${c.connective?c.connective+' ':''}${c.text||'(圖卡)'}`);
         const fbNotes=[];
         if(pLabel)fbNotes.push(`情境：${pConn?pConn+' ':''}${pLabel}`);
@@ -4300,10 +5109,20 @@ function updatePdfCutoutCountPreview(){
         choices.filter(c=>c.isCorrect&&c.feedbackText).forEach(c=>fbNotes.push(`選項回饋（${c.text}）：${c.feedbackText}`));
         if(q.prompt?.pairFeedback||q.prompt?.passFeedback)fbNotes.push(`過關回饋：${q.prompt.pairFeedback||q.prompt.passFeedback}`);
         try{slide.addNotes(fbNotes.join('\n'));}catch(_){}
+      };
+
+      for(let idx=0;idx<flat.length;idx++){
+        if(stagingTextEl)stagingTextEl.innerText=`正在建立第 ${idx+1} / ${flat.length} 題簡報...`;
+        const{q,numStr,parentHint}=flat[idx];
+        const hasChoices=(q.choices||[]).some(c=>!c.hidden);
+        if(includeThinkFirst&&hasChoices){
+          await renderQuestionSlide(q,numStr,parentHint,true);
+        }
+        await renderQuestionSlide(q,numStr,parentHint,false);
       }
 
       if(stagingTextEl)stagingTextEl.innerText='正在封裝 .pptx 簡報檔...';
-      await pptx.writeFile({fileName:`${title}_教學簡報.pptx`});
+      await pptx.writeFile({fileName:`${coverTitle||title}_教學簡報.pptx`});
     }catch(err){
       alert('匯出 PPTX 失敗：'+(err&&err.message?err.message:err));
     }finally{
