@@ -3798,8 +3798,7 @@ function updatePdfCutoutCountPreview(){
         pdf.addImage(imgData,'JPEG',offsetX,4,drawW,drawH);
       }
 
-      pdf.save(`${outName}.pdf`);
-      if(blankWarned)alert('偵測到輸出畫布為全白，請按 Option+Cmd+J 打開 Console 查看紅／黃字並截圖給我！');
+      pdf.save(`${outName}.pdf`);a
     }
     catch(e){alert('產生 PDF 失敗：'+e.message);}
     finally{
