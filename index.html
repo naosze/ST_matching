@@ -667,7 +667,7 @@
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#5B21B6;" onclick="openTreeOutlineModal()">🌳 層遞結構總覽</button>
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#93C5FD;color:#1D4ED8;" onclick="openBatchImportModal()">📊 表格批次匯入</button>
         
-
+<button type="button" class="btn btn-outline mini-btn" onclick="openTeachingGuideEditorModal()" style="background:#FEFCE8;color:#A16207;border-color:#FDE047;">📋 教學指引／家課紙</button>
 <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#6D28D9;" onclick="openPdfOptionsModal()">📄 下載 PDF 工作紙</button>
 <button type="button" class="btn btn-outline mini-btn" onclick="openPptxOptionsModal()" style="background:#FFF7ED;color:#C2410C;border-color:#FDBA74;">📽️ 匯出 16:9 PPTX</button>
         
@@ -1114,6 +1114,12 @@
         </label>
       </div>
     </div>
+    <div style="background:#FEFCE8;border:1.5px solid #FDE047;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#854D0E;cursor:pointer;">
+        <input type="checkbox" id="pdfIncludeGuideCheck" checked onchange="localStorage.setItem('matching_pdf_include_guide',this.checked?'1':'0');" style="width:16px;height:16px;accent-color:#CA8A04;">
+        <span>📋 一併匯出「教學指引／家課紙」作為第 1 頁（次序：教學指引 ➔ 圖）</span>
+      </label>
+    </div>
     <div style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
       <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#5B21B6;cursor:pointer;">
         <input type="checkbox" id="pdfIncludeFollowUpsCheck" checked onchange="updatePdfCutoutCountPreview()" style="width:16px;height:16px;accent-color:#7C3AED;">
@@ -1124,6 +1130,7 @@
     <div id="pdfCutoutCountInfo" style="font-size:0.84rem;font-weight:800;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:12px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="document.getElementById('pdfOptionsModal').style.display='none'">取消</button>
+      <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);" onclick="confirmGenerateWorksheetDOCX()">📘 匯出 Word (.docx)</button>
       <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#7C3AED 0%,#6D28D9 100%);" onclick="confirmGenerateWorksheetPDF()">📄 立即產生 PDF</button>
     </div>
   </div>
@@ -3490,6 +3497,8 @@ function updatePdfCutoutCountPreview(){
       if(hEl)hEl.checked=localStorage.getItem('matching_pdf_show_hint')==='1';
       if(fEl)fEl.checked=localStorage.getItem('matching_pdf_show_fb')==='1';
       if(eEl)eEl.value=localStorage.getItem('matching_pdf_grid_empty')||'smart_fill';
+      const tgChk=document.getElementById('pdfIncludeGuideCheck');
+      if(tgChk)tgChk.checked=localStorage.getItem('matching_pdf_include_guide')!=='0';
       if(fcEl)fcEl.value=localStorage.getItem('matching_pdf_font_cap')||'15';
       if(fhEl)fhEl.value=localStorage.getItem('matching_pdf_font_hint')||'14';
       if(ftEl)ftEl.value=localStorage.getItem('matching_pdf_font_title')||'normal';
@@ -3743,7 +3752,9 @@ function updatePdfCutoutCountPreview(){
         pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:${cutoutTitleFs}px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
       }
     }
-
+    if(document.getElementById('pdfIncludeGuideCheck')?.checked&&typeof buildTeachingGuidePdfPageHtml==='function'){
+    pageChunks.unshift(buildTeachingGuidePdfPageHtml());
+    }
     if(pageChunks.length===0)return alert('沒有符合條件的圖卡可列印！');
     document.getElementById('pdfOptionsModal').style.display='none';
 
