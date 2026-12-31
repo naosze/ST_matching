@@ -667,8 +667,10 @@
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#5B21B6;" onclick="openTreeOutlineModal()">🌳 層遞結構總覽</button>
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#93C5FD;color:#1D4ED8;" onclick="openBatchImportModal()">📊 表格批次匯入</button>
         
-
+<button type="button" class="btn btn-outline mini-btn" onclick="openTeachingGuideEditorModal()" style="background:#FEFCE8;color:#A16207;border-color:#FDE047;">📋 教學指引／家課紙</button>
 <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#C4B5FD;color:#6D28D9;" onclick="openPdfOptionsModal()">📄 下載 PDF 工作紙</button>
+<button type="button" class="btn btn-outline mini-btn" onclick="openPptxOptionsModal()" style="background:#FFF7ED;color:#C2410C;border-color:#FDBA74;">📽️ 匯出 16:9 PPTX</button>
+        
         <button type="button" class="btn btn-outline" style="height:34px;font-size:0.84rem;border-color:#10B981;color:#047857;" onclick="openOptimizeImagesDialog()">🪄 瘦身圖片</button>
       </div>
     </div>
@@ -1028,6 +1030,14 @@
             <option value="6">6 行</option>
           </select>
           <span id="pdfGridPerPageTag" style="font-size:0.8rem;font-weight:800;color:#1D4ED8;">(每頁 8 張)</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+        <span style="font-size:0.86rem;font-weight:800;color:#1E293B;">📐 最後一頁空格處理：</span>
+        <select id="pdfGridEmptyModeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_grid_empty',this.value);updatePdfCutoutCountPreview();">
+          <option value="smart_fill" selected>✨ 智能排版撐滿（無空格、圖卡放大）</option>
+          <option value="hide_empty">🫥 維持原尺寸，空格框線變透明</option>
+          <option value="full_grid">⬜ 保留完整矩形格線</option>
+        </select>
+      </div>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:7px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:0.85rem;">
@@ -1051,7 +1061,65 @@
         </div>
       </div>
     </div>
-
+<div style="background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+      <div style="font-size:0.84rem;font-weight:800;color:#0F766E;margin-bottom:5px;">💬 額外顯示題目提示詞（兩種模式通用）：</div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.83rem;font-weight:700;color:#1E293B;">
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="pdfShowPromptQuestionCheck" onchange="localStorage.setItem('matching_pdf_show_q',this.checked?'1':'0');updatePdfCutoutCountPreview();" style="width:15px;height:15px;accent-color:#0D9488;">
+          <span>❓ 引入提問</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="pdfShowPromptHintCheck" onchange="localStorage.setItem('matching_pdf_show_hint',this.checked?'1':'0');updatePdfCutoutCountPreview();" style="width:15px;height:15px;accent-color:#0D9488;">
+          <span>💡 問題提示／引導語</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="pdfShowChoiceFeedbackCheck" onchange="localStorage.setItem('matching_pdf_show_fb',this.checked?'1':'0');updatePdfCutoutCountPreview();" style="width:15px;height:15px;accent-color:#0D9488;">
+          <span>💬 答案／配對回饋語</span>
+        </label>
+      </div>
+    </div>
+    <div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+      <div style="font-size:0.84rem;font-weight:800;color:#9A3412;margin-bottom:6px;">🔠 文字字體大小設定（兩種模式通用）：</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.82rem;font-weight:700;color:#1E293B;">
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>🖼️ Caption：</span>
+          <select id="pdfFontCaptionSizeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_font_cap',this.value);">
+            <option value="12">12px (小)</option>
+            <option value="14">14px (中)</option>
+            <option value="15" selected>15px (預設)</option>
+            <option value="17">17px (大)</option>
+            <option value="19">19px (特大)</option>
+            <option value="22">22px (超大)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>💬 提示詞：</span>
+          <select id="pdfFontHintSizeSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_font_hint',this.value);">
+            <option value="11">11px (小)</option>
+            <option value="12.5">12.5px (中)</option>
+            <option value="14" selected>14px (預設放大)</option>
+            <option value="16">16px (大)</option>
+            <option value="18">18px (特大)</option>
+            <option value="20">20px (超大)</option>
+          </select>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;">
+          <span>🔢 標題與編號：</span>
+          <select id="pdfFontTitleScaleSelect" class="conn-select" onchange="localStorage.setItem('matching_pdf_font_title',this.value);">
+            <option value="small">小</option>
+            <option value="normal" selected>中 (預設)</option>
+            <option value="large">大</option>
+            <option value="xlarge">特大</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div style="background:#FEFCE8;border:1.5px solid #FDE047;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#854D0E;cursor:pointer;">
+        <input type="checkbox" id="pdfIncludeGuideCheck" checked onchange="localStorage.setItem('matching_pdf_include_guide',this.checked?'1':'0');" style="width:16px;height:16px;accent-color:#CA8A04;">
+        <span>📋 一併匯出「教學指引／家課紙」作為第 1 頁（次序：教學指引 ➔ 圖）</span>
+      </label>
+    </div>
     <div style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
       <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:800;color:#5B21B6;cursor:pointer;">
         <input type="checkbox" id="pdfIncludeFollowUpsCheck" checked onchange="updatePdfCutoutCountPreview()" style="width:16px;height:16px;accent-color:#7C3AED;">
@@ -1062,6 +1130,7 @@
     <div id="pdfCutoutCountInfo" style="font-size:0.84rem;font-weight:800;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:12px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-outline" onclick="document.getElementById('pdfOptionsModal').style.display='none'">取消</button>
+      <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 100%);" onclick="confirmGenerateWorksheetDOCX()">📘 匯出 Word (.docx)</button>
       <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#7C3AED 0%,#6D28D9 100%);" onclick="confirmGenerateWorksheetPDF()">📄 立即產生 PDF</button>
     </div>
   </div>
@@ -2212,7 +2281,7 @@ function resolveAssetRef(src,assets){
     src.forEach(q=>walkPaths(q,[]));
   }
   function openReviewMode(scope='all'){cancelPendingFeedbackSpeech();if(!currentLesson||currentLesson.questions.length===0)return alert('目前尚未載入練習教材！');playPickSound();currentReviewMode=scope;buildReviewPagesList(scope);if(reviewPagesList.length===0)return alert('目前題目尚無設定任何可用答案！');reviewCurrentPageIndex=0;renderReviewPage();document.getElementById('reviewModal').style.display='flex';}
-  let closeReviewMode=()=>{document.getElementById('reviewModal').style.display='none';};
+  const closeReviewMode=()=>{document.getElementById('reviewModal').style.display='none';};
   function navigateReview(delta){playPickSound();const nextIdx=reviewCurrentPageIndex+delta;if(nextIdx<0)return;if(nextIdx>=reviewPagesList.length){closeReviewMode();if(currentReviewMode==='all')openCertificateModal();return;}reviewCurrentPageIndex=nextIdx;renderReviewPage();}
   function renderReviewPage(){
     const total=reviewPagesList.length,p=reviewPagesList[reviewCurrentPageIndex];if(!p||!p.chain)return;
@@ -3382,14 +3451,16 @@ function resolveAssetRef(src,assets){
     });
     return items.sort(()=>Math.random()-0.5);
   }
-
-  function collectGridModeDecks(flatNodes){
+function collectGridModeDecks(flatNodes){
     const imgMap=buildPdfTextImageMap();
     const ansFilter=document.getElementById('pdfGridAnswerFilterSelect')?.value||'dedupe_all';
     const scenarioCards=flatNodes.map(({q,numStr})=>{
       const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
       const rawImg=(q.prompt.img||'').trim(),autoImg=!rawImg&&pLabel?(imgMap.get(pLabel)||''):'';
-      return{text:pLabel,connective:(q.prompt.connective||'').trim(),img:rawImg||autoImg,num:numStr,_autoMatched:!!autoImg};
+      const pQuestion=(q.prompt.question||'').trim();
+      const pHint=(q.prompt.hint||q.prompt.hintText||q.prompt.cueText||q.prompt.questionHint||q.prompt.feedbackText||'').trim();
+      const pPairFb=(q.prompt.pairFeedback||q.prompt.passFeedback||(q.prompt.hint?q.prompt.feedbackText:'')||'').trim();
+      return{text:pLabel,connective:(q.prompt.connective||'').trim(),img:rawImg||autoImg,num:numStr,question:pQuestion,hintText:pHint,pairFeedback:pPairFb,_autoMatched:!!autoImg};
     });
 
     const rawAnswers=[];
@@ -3398,7 +3469,7 @@ function resolveAssetRef(src,assets){
         if(ansFilter==='correct_only'&&!c.isCorrect)return;
         const rawImg=(c.img||'').trim(),txt=(c.text||'').trim();
         const autoImg=!rawImg&&txt?(imgMap.get(txt)||''):'';
-        rawAnswers.push({text:txt,connective:(c.connective||'').trim(),img:rawImg||autoImg,isCorrect:!!c.isCorrect,_autoMatched:!!autoImg});
+        rawAnswers.push({text:txt,connective:(c.connective||'').trim(),img:rawImg||autoImg,isCorrect:!!c.isCorrect,cardFeedback:(c.feedbackText||'').trim(),_autoMatched:!!autoImg});
       });
     });
 
@@ -3417,8 +3488,21 @@ function resolveAssetRef(src,assets){
     }
     return{scenarioCards,answerCards};
   }
-
-  function updatePdfCutoutCountPreview(){
+function updatePdfCutoutCountPreview(){
+    if(!window._pdfHintOptsInited){
+      window._pdfHintOptsInited=true;
+      const qEl=document.getElementById('pdfShowPromptQuestionCheck'),hEl=document.getElementById('pdfShowPromptHintCheck'),fEl=document.getElementById('pdfShowChoiceFeedbackCheck'),eEl=document.getElementById('pdfGridEmptyModeSelect');
+      const fcEl=document.getElementById('pdfFontCaptionSizeSelect'),fhEl=document.getElementById('pdfFontHintSizeSelect'),ftEl=document.getElementById('pdfFontTitleScaleSelect');
+      if(qEl)qEl.checked=localStorage.getItem('matching_pdf_show_q')==='1';
+      if(hEl)hEl.checked=localStorage.getItem('matching_pdf_show_hint')==='1';
+      if(fEl)fEl.checked=localStorage.getItem('matching_pdf_show_fb')==='1';
+      if(eEl)eEl.value=localStorage.getItem('matching_pdf_grid_empty')||'smart_fill';
+      const tgChk=document.getElementById('pdfIncludeGuideCheck');
+      if(tgChk)tgChk.checked=localStorage.getItem('matching_pdf_include_guide')!=='0';
+      if(fcEl)fcEl.value=localStorage.getItem('matching_pdf_font_cap')||'15';
+      if(fhEl)fhEl.value=localStorage.getItem('matching_pdf_font_hint')||'14';
+      if(ftEl)ftEl.value=localStorage.getItem('matching_pdf_font_title')||'normal';
+    }
     const includeFU=!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked;
     const flat=collectFlattenedPdfNodes(includeFU);
     const infoEl=document.getElementById('pdfCutoutCountInfo');
@@ -3466,16 +3550,66 @@ function resolveAssetRef(src,assets){
     const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
     if(flat.length===0)return alert('目前沒有可匯出的題目！');
 
+    const showPromptQ=!!document.getElementById('pdfShowPromptQuestionCheck')?.checked;
+    const showPromptHint=!!document.getElementById('pdfShowPromptHintCheck')?.checked;
+    const showCardFb=!!document.getElementById('pdfShowChoiceFeedbackCheck')?.checked;
+
+    const customCapFont=parseFloat(document.getElementById('pdfFontCaptionSizeSelect')?.value)||15;
+    const customHintFont=parseFloat(document.getElementById('pdfFontHintSizeSelect')?.value)||14;
+    const titleScaleKey=document.getElementById('pdfFontTitleScaleSelect')?.value||'normal';
+    const titleScale={small:0.85,normal:1,large:1.2,xlarge:1.4}[titleScaleKey]||1;
+
     const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
     const bg=customPdfBgColor||activePdfTheme.bg,accent=activePdfTheme.accent,border=activePdfTheme.border;
     const PAGE_W=760,PAGE_H=1085;
     const makeImgHtml=(src,maxH)=>(src&&src.trim())?`<img src="${escapeAttr(src)}" ${/^https?:\/\//i.test(src)?'crossorigin="anonymous"':''} style="max-height:${maxH}px;max-width:100%;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto;">`:'';
+    const numBadgeFs=Math.round(13*titleScale*10)/10;
+    const qBadgeFs=Math.round(11.5*titleScale*10)/10;
+
+    const buildTopHintHtml=(lines,fontSize,numBadgeText='',badgePx=12)=>{
+      if((!lines||lines.length===0)&&!numBadgeText)return'';
+      if(!lines||lines.length===0){
+        return`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:${badgePx}px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.92);border:1px solid #CBD5E1;padding:0 5px;border-radius:5px;line-height:1.25;">${escapeHtml(numBadgeText)}</div>`;
+      }
+      const badge=numBadgeText?`<span style="display:inline-block;font-size:${badgePx}px;font-weight:900;color:#0F172A;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:5px;padding:0 5px;margin-right:4px;vertical-align:baseline;">${escapeHtml(numBadgeText)}</span>`:'';
+      return`<div style="flex-shrink:0;width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:1px 3px;">${lines.map((ln,idx)=>`<div style="font-size:${fontSize}px;font-weight:700;color:${ln.color};line-height:1.24;word-break:break-word;">${idx===0?badge:''}${ln.tag} ${escapeHtml(ln.txt)}</div>`).join('')}</div>`;
+    };
+    const calcTextBlockH=(lines,boxWidthPx,fontSize)=>{
+      if(!lines||lines.length===0)return 0;
+      const cpl=Math.max(5,Math.floor(Math.max(60,boxWidthPx-12)/(fontSize*0.98)));
+      const lh=Math.ceil(fontSize*1.28);
+      return lines.reduce((sum,ln)=>sum+Math.ceil(Math.max(1,(ln.txt||'').length+3)/cpl)*lh+3,0);
+    };
+    const calcCaptionH=(txt,boxWidthPx,fontSize)=>{
+      if(!txt)return 0;
+      const cpl=Math.max(5,Math.floor(Math.max(60,boxWidthPx-12)/(fontSize*0.98)));
+      return Math.ceil(Math.max(1,txt.length)/cpl)*Math.ceil(fontSize*1.25)+8;
+    };
+    const pickSmartGridDims=(rem,gCols,gRows)=>{
+      if(rem>=gCols*gRows)return{cols:gCols,rows:gRows};
+      if(rem===1)return{cols:1,rows:1};
+      if(rem===2)return gRows>=2?{cols:1,rows:2}:{cols:2,rows:1};
+      let best=null,bestScore=1e9;
+      const maxC=Math.max(2,gCols),maxR=Math.max(2,gRows);
+      for(let c=1;c<=maxC;c++){
+        if(rem%c!==0)continue;
+        const r=rem/c;
+        if(r>maxR)continue;
+        const cw=740/c,ch=1035/r;
+        const score=Math.abs(Math.log((cw/ch)/1.05))+Math.abs(c-gCols)*0.15;
+        if(score<bestScore){bestScore=score;best={cols:c,rows:r};}
+      }
+      if(best)return best;
+      const cols=Math.min(gCols,rem);
+      return{cols,rows:Math.ceil(rem/cols)};
+    };
     const pageChunks=[];
 
     if(activePdfMode==='grid'){
       const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
       const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
       const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+      const emptyMode=document.getElementById('pdfGridEmptyModeSelect')?.value||'smart_fill';
       const perPage=gCols*gRows;
       const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
       const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
@@ -3486,34 +3620,54 @@ function resolveAssetRef(src,assets){
         const conns=[...new Set(cards.map(c=>(c.connective||'').trim()).filter(Boolean))];
         return conns.length>0?`${baseName}（${conns.slice(0,3).join('／')}...）`:baseName;
       };
+      const gridTitleFs=Math.round(16*titleScale*10)/10;
+      const headerRowH=Math.max(24,Math.ceil(gridTitleFs*1.5));
+
       const buildGridPages=(cards,heading,showNums)=>{
         if(!cards||cards.length===0)return;
         const totalP=Math.ceil(cards.length/perPage);
-        const gridW=PAGE_W-20,gridH=PAGE_H-20-28;
-        const cellH=Math.floor((gridH-1.5*(gRows+1))/gRows);
-        const capFont=gCols<=2?(gRows<=3?16:14.5):(gCols===3?13:11.5);
+        const gridW=PAGE_W-20,gridH=PAGE_H-20-headerRowH-4;
         for(let p=0;p<totalP;p++){
           const slice=cards.slice(p*perPage,(p+1)*perPage);
+          const isPartial=(slice.length<perPage);
+          const dims=(emptyMode==='smart_fill'&&isPartial)?pickSmartGridDims(slice.length,gCols,gRows):{cols:gCols,rows:gRows};
+          const pCols=dims.cols,pRows=dims.rows,pSlots=pCols*pRows;
+          const hideEmpty=(emptyMode==='hide_empty'||emptyMode==='smart_fill');
+          const cellW=Math.floor(gridW/pCols),cellH=Math.floor(gridH/pRows);
+          const capFont=customCapFont,hintFont=customHintFont;
+
           const cells=[];
-          for(let k=0;k<perPage;k++){
-            const c=slice[k];
-            if(!c){cells.push(`<div style="background:#FFFFFF;width:100%;height:100%;"></div>`);continue;}
+          for(let k=0;k<pSlots;k++){
+            const c=slice[k],row=Math.floor(k/pCols),col=k%pCols;
+            if(!c){
+              cells.push(`<div style="background:${hideEmpty?'transparent':'#FFFFFF'};width:100%;height:100%;"></div>`);
+              continue;
+            }
             const hasImg=!!(c.img&&c.img.trim());
             const capText=showCaption?((showConn&&c.connective)?`${c.connective} ${c.text}`:c.text).trim():'';
-            const capOverhead=capText?(capText.length>14?36:25):6;
-            const imgMaxH=Math.max(40,cellH-capOverhead-4);
+            const hintLines=[];
+            if(showPromptQ&&c.question)hintLines.push({tag:'❓',color:'#1D4ED8',txt:c.question});
+            if(showPromptHint&&c.hintText)hintLines.push({tag:'💡',color:'#0F766E',txt:c.hintText});
+            if(showCardFb&&(c.pairFeedback||c.cardFeedback))hintLines.push({tag:'💬',color:'#7C3AED',txt:c.pairFeedback||c.cardFeedback});
+            const capOverhead=calcCaptionH(capText,cellW,capFont);
+            const hintOverhead=calcTextBlockH(hintLines,cellW,hintFont);
+            const imgMaxH=Math.max(36,cellH-capOverhead-hintOverhead-12);
+            const borderCss=hideEmpty
+              ?`border-top:${row===0?'1.5px solid #1E293B':'none'};border-left:${col===0?'1.5px solid #1E293B':'none'};border-right:1.5px solid #1E293B;border-bottom:1.5px solid #1E293B;`
+              :'';
             cells.push(`
-              <div style="position:relative;box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;background:#FFFFFF;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;">
-                ${showNums?`<div style="position:absolute;top:4px;left:7px;z-index:2;font-size:13px;font-weight:800;color:#0F172A;background:rgba(255,255,255,0.88);padding:0 4px;border-radius:4px;line-height:1.2;">${escapeHtml(c.num)}</div>`:''}
+              <div style="position:relative;box-sizing:border-box;width:100%;height:100%;min-height:0;overflow:hidden;background:#FFFFFF;padding:4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;text-align:center;${borderCss}">
+                ${buildTopHintHtml(hintLines,hintFont,showNums?c.num:'',numBadgeFs)}
                 ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,imgMaxH)}</div>`:''}
-                ${capText?`<div style="flex-shrink:0;font-size:${hasImg?capFont:(capFont+4)}px;font-weight:800;color:#0F172A;line-height:1.2;word-break:break-word;padding:1px 3px;">${(showConn&&c.connective)?`<span style="color:#1D4ED8;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>`:''}
+                ${capText?`<div style="flex-shrink:0;font-size:${hasImg?capFont:(capFont+4)}px;font-weight:800;color:#0F172A;line-height:1.22;word-break:break-word;padding:1px 3px;">${(showConn&&c.connective)?`<span style="color:#1D4ED8;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div>`:''}
               </div>`);
           }
           const pageHeading=totalP>1?`${heading} - ${p+1}/${totalP}`:heading;
+          const gridBoxCss=hideEmpty?`background:transparent;gap:0;padding:0;`:`background:#1E293B;gap:1.5px;padding:1.5px;`;
           pageChunks.push(`
             <div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFFFFF;padding:10px;display:flex;flex-direction:column;overflow:hidden;">
-              <div style="flex-shrink:0;height:24px;line-height:24px;font-size:16px;font-weight:800;color:#0F172A;margin-bottom:4px;padding-left:2px;">${escapeHtml(pageHeading)}</div>
-              <div style="flex:1 1 0;min-height:0;width:${gridW}px;display:grid;grid-template-columns:repeat(${gCols},minmax(0,1fr));grid-template-rows:repeat(${gRows},minmax(0,1fr));background:#1E293B;gap:1.5px;padding:1.5px;">${cells.join('')}</div>
+              <div style="flex-shrink:0;height:${headerRowH}px;line-height:${headerRowH}px;font-size:${gridTitleFs}px;font-weight:800;color:#0F172A;margin-bottom:4px;padding-left:2px;">${escapeHtml(pageHeading)}</div>
+              <div style="flex:1 1 0;min-height:0;width:${gridW}px;display:grid;grid-template-columns:repeat(${pCols},minmax(0,1fr));grid-template-rows:repeat(${pRows},minmax(0,1fr));${gridBoxCss}">${cells.join('')}</div>
             </div>`);
         }
       };
@@ -3538,9 +3692,11 @@ function resolveAssetRef(src,assets){
       const imgMap=buildPdfTextImageMap();
       const cutouts=collectPdfCutoutItems(flat,dupMode);
 
-      const qRowGap=6;
-      const qRowAvailH=Math.floor((PAGE_H-20-54-qRowGap*(rowsPerPage-1))/rowsPerPage);
-      const qFontSize=rowsPerPage<=3?15:(rowsPerPage>=6?12.5:14);
+      const wsTitleFs=Math.round(17*titleScale*10)/10,wsInstrFs=Math.round(11*titleScale*10)/10;
+      const headerEstH=Math.round(54*Math.max(1,titleScale));
+      const qRowGap=6,qRowAvailH=Math.floor((PAGE_H-20-headerEstH-qRowGap*(rowsPerPage-1))/rowsPerPage);
+      const qLeftW=Math.floor((PAGE_W-24-32)/2);
+      const qFontSize=customCapFont,qHintFont=customHintFont;
 
       for(let i=0;i<flat.length;i+=rowsPerPage){
         const slice=flat.slice(i,i+rowsPerPage);
@@ -3548,34 +3704,57 @@ function resolveAssetRef(src,assets){
           const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
           const pImg=(q.prompt.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
           const hasImg=!!pImg;
-          const captionOverhead=pLabel.length>18?54:36;
-          const rowImgMaxH=Math.max(54,qRowAvailH-captionOverhead);
+          const pQuestion=(q.prompt.question||'').trim();
+          const pHint=(q.prompt.hint||q.prompt.hintText||q.prompt.cueText||q.prompt.questionHint||q.prompt.feedbackText||'').trim();
+          const pPairFb=(q.prompt.pairFeedback||q.prompt.passFeedback||(q.prompt.hint?q.prompt.feedbackText:'')||'').trim();
+          const hintLines=[];
+          if(showPromptQ&&pQuestion&&pQuestion!==pLabel)hintLines.push({tag:'❓',color:'#1D4ED8',txt:pQuestion});
+          if(showPromptHint&&pHint)hintLines.push({tag:'💡',color:'#0F766E',txt:pHint});
+          if(showCardFb&&pPairFb)hintLines.push({tag:'💬',color:'#7C3AED',txt:pPairFb});
+          const fullCap=(q.prompt.connective?`${q.prompt.connective} `:'')+pLabel;
+          const captionOverhead=calcCaptionH(fullCap,qLeftW,qFontSize)+10;
+          const hintOverhead=calcTextBlockH(hintLines,qLeftW,qHintFont);
+          const rowImgMaxH=Math.max(42,qRowAvailH-captionOverhead-hintOverhead);
+          const qBadge=`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`;
+          const topHtml=hintLines.length>0
+            ?buildTopHintHtml(hintLines,qHintFont,qBadge,qBadgeFs)
+            :`<div style="position:absolute;top:2px;left:2px;z-index:2;font-size:${qBadgeFs}px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">${escapeHtml(qBadge)}</div>`;
           return`
           <div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;display:flex;align-items:stretch;gap:8px;border:1.5px solid ${border};border-radius:12px;padding:4px 8px;background:#FFF;">
-            <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-right:1.5px dashed #CBD5E1;padding:2px 8px 2px 2px;text-align:center;">
-              <div style="position:absolute;top:2px;left:2px;z-index:2;font-size:11px;font-weight:800;color:${accent};background:rgba(255,255,255,0.92);border:1px solid ${border};border-radius:6px;padding:1px 6px;line-height:1.2;">第 ${escapeHtml(numStr)} 題${parentHint?` (${escapeHtml(parentHint)})`:''}</div>
+            <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;border-right:1.5px dashed #CBD5E1;padding:2px 8px 2px 2px;text-align:center;">
+              ${topHtml}
               ${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(pImg,rowImgMaxH)}</div>`:''}
-              <div style="flex-shrink:0;font-size:${hasImg?qFontSize:(qFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
+              <div style="flex-shrink:0;font-size:${hasImg?qFontSize:(qFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.22;word-break:break-word;">${q.prompt.connective?`<span style="color:${accent};">${escapeHtml(q.prompt.connective)}</span> `:''}${escapeHtml(pLabel)}</div>
             </div>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #94A3B8;border-radius:10px;background:#F8FAFC;color:#94A3B8;font-size:12.5px;font-weight:700;">✂️ 請將圖卡貼於此處</div>
           </div>`;
         }).join('');
-        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:10px 12px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;"><div style="max-width:74%;"><div style="font-size:17px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:11px;color:#475569;margin-top:1px;line-height:1.25;">${escapeHtml(instr)}</div></div><div style="font-size:11px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:${qRowGap}px;">${rowsHtml}</div></div>`);
+        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:${bg};padding:10px 12px;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;"><div style="max-width:74%;"><div style="font-size:${wsTitleFs}px;font-weight:900;color:${accent};">${escapeHtml(title)}</div><div style="font-size:${wsInstrFs}px;color:#475569;margin-top:1px;line-height:1.25;">${escapeHtml(instr)}</div></div><div style="font-size:${wsInstrFs}px;color:#475569;white-space:nowrap;">姓名：_________ 日期：_________</div></div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(${rowsPerPage},minmax(0,1fr));gap:${qRowGap}px;">${rowsHtml}</div></div>`);
       }
 
-      const cutoutGap=8,cutoutCellH=Math.floor((PAGE_H-20-30-cutoutGap*(cutoutRows-1))/cutoutRows);
-      const cutoutImgMaxH=Math.max(48,cutoutCellH-34),cutoutFontSize=cutoutCols>=5?11.5:(cutoutCols<=3?14:12.5),totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
+      const cutoutTitleFs=Math.round(15*titleScale*10)/10;
+      const cutoutGap=8,cutoutCellW=Math.floor((PAGE_W-24-cutoutGap*(cutoutCols-1))/cutoutCols);
+      const cutoutCellH=Math.floor((PAGE_H-20-Math.ceil(cutoutTitleFs*1.8)-cutoutGap*(cutoutRows-1))/cutoutRows);
+      const cutoutFontSize=customCapFont,cutoutFbFont=customHintFont,totalCutoutPages=Math.ceil(cutouts.length/cutoutsPerPage);
 
       for(let i=0;i<cutouts.length;i+=cutoutsPerPage){
         const slice=cutouts.slice(i,i+cutoutsPerPage);
         const cardsHtml=slice.map(c=>{
           const hasImg=!!(c.img&&c.img.trim());
-          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:3px;text-align:center;">${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.2;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`;
+          const cFb=(showCardFb&&c.feedbackText)?c.feedbackText.trim():'';
+          const fbLines=cFb?[{tag:'💬',color:'#7C3AED',txt:cFb}]:[];
+          const fullCap=(c.connective?`${c.connective} `:'')+c.text;
+          const capOverhead=calcCaptionH(fullCap,cutoutCellW,cutoutFontSize);
+          const fbOverhead=calcTextBlockH(fbLines,cutoutCellW,cutoutFbFont);
+          const cutoutImgMaxH=Math.max(36,cutoutCellH-capOverhead-fbOverhead-10);
+          return`<div style="box-sizing:border-box;height:100%;min-height:0;overflow:hidden;border:1.5px dashed #64748B;border-radius:10px;padding:4px 5px;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:${hasImg?'space-between':'center'};gap:2px;text-align:center;">${buildTopHintHtml(fbLines,cutoutFbFont)}${hasImg?`<div style="flex:1 1 0;min-height:0;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">${makeImgHtml(c.img,cutoutImgMaxH)}</div>`:''}<div style="flex-shrink:0;font-size:${hasImg?cutoutFontSize:(cutoutFontSize+3)}px;font-weight:800;color:#1E293B;line-height:1.22;word-break:break-word;">${c.connective?`<span style="color:#EA580C;">${escapeHtml(c.connective)}</span> `:''}${escapeHtml(c.text)}</div></div>`;
         }).join('');
-        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:15px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
+        pageChunks.push(`<div class="pdf-page-sheet" style="box-sizing:border-box;width:${PAGE_W}px;height:${PAGE_H}px;background:#FFF;padding:10px 12px;display:flex;flex-direction:column;overflow:hidden;"><div style="flex-shrink:0;font-size:${cutoutTitleFs}px;font-weight:900;color:${accent};margin-bottom:6px;">✂️ 圖卡選擇頁（請沿虛線剪下）${totalCutoutPages>1?` - ${Math.floor(i/cutoutsPerPage)+1}/${totalCutoutPages}`:''}</div><div style="flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(${cutoutCols},minmax(0,1fr));grid-template-rows:repeat(${cutoutRows},minmax(0,1fr));gap:${cutoutGap}px;">${cardsHtml}</div></div>`);
       }
     }
-
+    if(document.getElementById('pdfIncludeGuideCheck')?.checked&&typeof buildTeachingGuidePdfPageHtml==='function'){
+    pageChunks.unshift(buildTeachingGuidePdfPageHtml());
+    }
     if(pageChunks.length===0)return alert('沒有符合條件的圖卡可列印！');
     document.getElementById('pdfOptionsModal').style.display='none';
 
@@ -3583,6 +3762,9 @@ function resolveAssetRef(src,assets){
     const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
     if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
     stagingEl.style.display='flex';
+
+    const prevScrollX=window.scrollX,prevScrollY=window.scrollY;
+    window.scrollTo(0,0);
 
     const pdfWrapper=document.createElement('div');
     pdfWrapper.style.cssText=`position:fixed;left:0;top:0;width:${PAGE_W}px;margin:0;padding:0;background:#FFFFFF;color:#0F172A;z-index:2997;pointer-events:none;font-family:"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;`;
@@ -3606,7 +3788,7 @@ function resolveAssetRef(src,assets){
         ov.style.cssText=`position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;z-index:2998!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
       });
       document.querySelectorAll('.html2pdf__container').forEach(ct=>{
-        ct.style.cssText=`position:relative!important;left:0!important;top:0!important;right:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+        ct.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
       });
     };
 
@@ -3621,6 +3803,8 @@ function resolveAssetRef(src,assets){
           scale:2,
           useCORS:true,
           allowTaint:false,
+          x:0,
+          y:0,
           scrollX:0,
           scrollY:0,
           width:PAGE_W,
@@ -3629,16 +3813,18 @@ function resolveAssetRef(src,assets){
           windowHeight:PAGE_H,
           backgroundColor:'#FFFFFF',
           onclone:(clonedDoc)=>{
+            clonedDoc.documentElement.scrollTop=0;clonedDoc.documentElement.scrollLeft=0;
+            clonedDoc.body.scrollTop=0;clonedDoc.body.scrollLeft=0;
             clonedDoc.documentElement.style.cssText=`height:${PAGE_H}px!important;width:${PAGE_W}px!important;overflow:visible!important;margin:0!important;padding:0!important;`;
-            clonedDoc.body.style.cssText=`display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
+            clonedDoc.body.style.cssText=`display:block!important;position:relative!important;transform:none!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;background:#FFFFFF!important;padding:0!important;margin:0!important;`;
             Array.from(clonedDoc.body.children).forEach(ch=>{
               if(!ch.classList.contains('html2pdf__overlay'))ch.style.display='none';
             });
             clonedDoc.querySelectorAll('.html2pdf__overlay').forEach(ov=>{
-              ov.style.cssText=`position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+              ov.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;overflow:visible!important;opacity:1!important;z-index:9999!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
             });
             clonedDoc.querySelectorAll('.html2pdf__container').forEach(ct=>{
-              ct.style.cssText=`position:relative!important;left:0!important;top:0!important;right:auto!important;display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
+              ct.style.cssText=`position:absolute!important;left:0!important;top:0!important;right:auto!important;display:block!important;width:${PAGE_W}px!important;height:${PAGE_H}px!important;opacity:1!important;margin:0!important;padding:0!important;background:#FFFFFF!important;`;
             });
           }
         },
@@ -3646,15 +3832,9 @@ function resolveAssetRef(src,assets){
       };
 
       clearHtml2PdfOverlays();
-      if(stagingTextEl)stagingTextEl.innerText=`正在產生第 1 / ${pageEls.length} 頁 PDF...`;
-      let w0=html2pdf().set(pdfOpt).from(pageEls[0]).toContainer();
-      await w0;
-      fixLiveContainerPos();
-      w0=w0.toCanvas().toPdf();
-      const pdf=await w0.get('pdf');
-      clearHtml2PdfOverlays();
+      const pdf=await html2pdf().set({jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(document.createElement('div')).toPdf().get('pdf');
 
-      for(let pIdx=1;pIdx<pageEls.length;pIdx++){
+      for(let pIdx=0;pIdx<pageEls.length;pIdx++){
         if(stagingTextEl)stagingTextEl.innerText=`正在產生第 ${pIdx+1} / ${pageEls.length} 頁 PDF...`;
         await new Promise(r=>setTimeout(r,20));
         let wp=html2pdf().set(pdfOpt).from(pageEls[pIdx]).toContainer();
@@ -3669,7 +3849,7 @@ function resolveAssetRef(src,assets){
         let drawW=pageW,drawH=drawW*(canvas.height/canvas.width);
         if(drawH>pageH){drawH=pageH;drawW=drawH*(canvas.width/canvas.height);}
         const offsetX=4+(pageW-drawW)/2;
-        pdf.addPage();
+        if(pIdx>0)pdf.addPage();
         pdf.addImage(imgData,'JPEG',offsetX,4,drawW,drawH);
       }
 
@@ -3679,10 +3859,11 @@ function resolveAssetRef(src,assets){
     finally{
       clearHtml2PdfOverlays();
       if(pdfWrapper.parentNode)pdfWrapper.parentNode.removeChild(pdfWrapper);
-      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF 工作紙，請稍候...';
+      window.scrollTo(prevScrollX,prevScrollY);
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
       stagingEl.style.display='none';
     }
-  } 
+  }
 
   // ===== 題庫 / 匯出 / 匯入 =====
   function openLibraryModal(){
@@ -3849,7 +4030,1412 @@ function resolveAssetRef(src,assets){
     document.getElementById('optimizeImgModal').style.display='none';
     alert(`✅ 圖片瘦身完成（共優化 ${cache.size} 張獨立圖卡）！\n• 去重複後預計匯出大小：${toMB(beforeBytes)} ➔ ${toMB(afterBytes)}（再省 ${pct}%）\n• 記得按右下角「儲存並開始練習」並可匯出超輕量 .json！\n（若想恢復原本高清圖，可按上方「↩ 復原 AI 修改」）`);
   }
+// ===== 教學指引／家課紙系統 (多目標+共用步驟 + 標楷體 Word + PDF + PPTX) =====
+  const TG_KEY_SCHOOL='matching_tg_default_school';
+  const TG_KEY_MID_SYM='matching_tg_default_midsym';
+  let editingTeachingGuide=null;
+  const _tgShownLessonIds=new Set();
+  const TG_CN_NUMS=['一','二','三','四','五','六','七','八','九','十'];
+  const getTgStepTitle=(idx)=>`目標${TG_CN_NUMS[idx]||(idx+1)}`;
 
+  function formatTodayDdMmYyyy(){
+    const d=new Date();
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  }
+  function getDefaultTeachingGuide(){
+    let savedMid=(localStorage.getItem(TG_KEY_MID_SYM)||'').trim();
+    if(!savedMid||savedMid==='⟋'){savedMid='≠';localStorage.setItem(TG_KEY_MID_SYM,'≠');}
+    return{
+      enabledOnOpen:true,
+      schoolName:localStorage.getItem(TG_KEY_SCHOOL)||'匡智翠林晨崗學校',
+      docTitle:'言語治療家課',
+      dateText:formatTodayDdMmYyyy(),
+      box1Text:'□ → 本堂家課已妥善存入言語簿。',
+      box2Text:'□ → 未見言語簿，請家長代為存入家課，並於下堂（……）帶備。',
+      goals:[{id:'tg_1',stepTitle:'目標一',goalText:'',qFilter:'',stepsText:'',shareWithPrev:false}],
+      ratingIntro:'請協助子女溫習以上家課，並紀錄子女的表現。如子女',
+      ratingGoodSym:'✓',
+      ratingMidSym:savedMid,
+      ratingPoorSym:'✗',
+      ratingNote:'請家長多留意以不同例子練習，多作啟發。',
+      evalGoalTitle:'',
+      parentCommentLabel:'家長回應及建議：',
+      therapistCommentLabel:'姑娘回應及建議：'
+    };
+  }
+  function normalizeTeachingGuide(raw){
+    const def=getDefaultTeachingGuide();
+    if(!raw||typeof raw!=='object')return def;
+    let goals=[];
+    if(Array.isArray(raw.goals)&&raw.goals.length>0){
+      goals=raw.goals.map((g,i)=>({
+        id:String(g?.id||`tg_${i+1}`),
+        stepTitle:String(g?.stepTitle||getTgStepTitle(i)),
+        goalText:String(g?.goalText||''),
+        qFilter:String(g?.qFilter||''),
+        stepsText:String(g?.stepsText||''),
+        shareWithPrev:!!g?.shareWithPrev
+      }));
+    }else{
+      const gLines=String(raw.goalSummary||'').split('\n').map(s=>s.replace(/^\d+\.\s*→\s*/,'').trim()).filter(Boolean);
+      if(gLines.length>1){
+        goals=gLines.map((gl,i)=>({
+          id:`tg_${i+1}`,
+          stepTitle:getTgStepTitle(i),
+          goalText:gl,
+          qFilter:'',
+          stepsText:i===0?String(raw.stepsText||''):'',
+          shareWithPrev:false
+        }));
+      }else{
+        goals=[{
+          id:'tg_1',
+          stepTitle:String(raw.stepTitle||'目標一'),
+          goalText:gLines[0]||String(raw.goalSummary||''),
+          qFilter:'',
+          stepsText:String(raw.stepsText||''),
+          shareWithPrev:false
+        }];
+      }
+    }
+    if(goals[0])goals[0].shareWithPrev=false;
+    const midSymRaw=String(raw.ratingMidSym||'').trim();
+    const midSym=(!midSymRaw||midSymRaw==='⟋')?'≠':midSymRaw;
+    return{
+      enabledOnOpen:raw.enabledOnOpen!==false,
+      schoolName:String(raw.schoolName!==undefined?raw.schoolName:def.schoolName),
+      docTitle:String(raw.docTitle||def.docTitle),
+      dateText:String(raw.dateText||def.dateText),
+      box1Text:String(raw.box1Text!==undefined?raw.box1Text:def.box1Text),
+      box2Text:String(raw.box2Text!==undefined?raw.box2Text:def.box2Text),
+      goals,
+      ratingIntro:String(raw.ratingIntro||def.ratingIntro),
+      ratingGoodSym:String(raw.ratingGoodSym||def.ratingGoodSym),
+      ratingMidSym:midSym,
+      ratingPoorSym:String(raw.ratingPoorSym||def.ratingPoorSym),
+      ratingNote:String(raw.ratingNote!==undefined?raw.ratingNote:def.ratingNote),
+      evalGoalTitle:String(raw.evalGoalTitle||''),
+      parentCommentLabel:String(raw.parentCommentLabel||def.parentCommentLabel),
+      therapistCommentLabel:String(raw.therapistCommentLabel||def.therapistCommentLabel)
+    };
+  }
+
+  function getTgGoalsList(tg){
+    return(tg&&Array.isArray(tg.goals)&&tg.goals.length>0)?tg.goals:[{id:'tg_1',stepTitle:'目標一',goalText:'',qFilter:'',stepsText:'',shareWithPrev:false}];
+  }
+  function getGroupedStepBlocks(tg){
+    const goals=getTgGoalsList(tg),blocks=[];
+    goals.forEach((g,idx)=>{
+      if(idx>0&&g.shareWithPrev&&blocks.length>0)blocks[blocks.length-1].goals.push({g,idx});
+      else blocks.push({ownerIdx:idx,owner:g,goals:[{g,idx}]});
+    });
+    return blocks.map(b=>{
+      let title=(b.owner.stepTitle||'').trim();
+      if(!title||/^目標/.test(title)){
+        if(b.goals.length===1)title=getTgStepTitle(b.goals[0].idx);
+        else{
+          const first=TG_CN_NUMS[b.goals[0].idx]||(b.goals[0].idx+1);
+          const last=TG_CN_NUMS[b.goals[b.goals.length-1].idx]||(b.goals[b.goals.length-1].idx+1);
+          title=b.goals.length===2?`目標${first}、${last}`:`目標${first}至${last}`;
+        }
+      }
+      return{
+        ownerIdx:b.ownerIdx,
+        stepTitle:title,
+        stepsText:b.owner.stepsText||'',
+        goals:b.goals,
+        combinedGoalText:b.goals.map(x=>(x.g.goalText||'').trim()).filter(Boolean).join('；')
+      };
+    });
+  }
+  function getTgGoalSummaryLines(tg){
+    return getTgGoalsList(tg).map((g,i)=>{
+      const txt=(g.goalText||'').trim();
+      if(!txt)return'';
+      return /^\d+\./.test(txt)?txt:`${i+1}. → ${txt}`;
+    }).filter(Boolean);
+  }
+  function getTgEvalGoalLines(tg){
+    const custom=(tg?.evalGoalTitle||'').trim();
+    if(custom)return custom.split('\n').filter(Boolean);
+    return getTgGoalsList(tg).map((g,i)=>{
+      const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
+      return txt?`${i+1}. ${txt}`:'';
+    }).filter(Boolean);
+  }
+  function hasTeachingGuideContent(tg){
+    if(!tg)return false;
+    return !!((tg.evalGoalTitle||'').trim()||getTgGoalsList(tg).some(g=>(g.goalText||'').trim()||(g.stepsText||'').trim()));
+  }
+  function getActiveTeachingGuide(){
+    if(editingTeachingGuide)return normalizeTeachingGuide(editingTeachingGuide);
+    if(currentLesson&&currentLesson.teachingGuide)return normalizeTeachingGuide(currentLesson.teachingGuide);
+    return getDefaultTeachingGuide();
+  }
+
+  function pickQuestionsForGoal(goalObj,goalIdx,totalGoals,allQuestions){
+    const list=Array.isArray(allQuestions)?allQuestions:[];
+    if(list.length===0)return[];
+    const qf=(goalObj?.qFilter||'').trim();
+    if(qf){
+      const indices=new Set();
+      qf.split(/[,，\s]+/).forEach(part=>{
+        const m=part.match(/^(\d+)\s*[-~～]\s*(\d+)$/);
+        if(m){
+          const a=parseInt(m[1],10),b=parseInt(m[2],10);
+          for(let n=Math.min(a,b);n<=Math.max(a,b);n++)if(n>=1&&n<=list.length)indices.add(n-1);
+        }else if(/^\d+$/.test(part)){
+          const n=parseInt(part,10);if(n>=1&&n<=list.length)indices.add(n-1);
+        }
+      });
+      if(indices.size>0)return Array.from(indices).sort((a,b)=>a-b).map(i=>list[i]);
+      const kwMatched=list.filter(q=>JSON.stringify(q).includes(qf));
+      if(kwMatched.length>0)return kwMatched;
+    }
+    const gTxt=(goalObj?.goalText||'').trim();
+    if(gTxt){
+      const knownConns=['因為','所以','如果','就','雖然','但是','不過','首先','然後','最後','原來','因此','於是'];
+      const hitConns=knownConns.filter(c=>gTxt.includes(c));
+      if(hitConns.length>0){
+        const matched=list.filter(q=>{
+          const pc=(q.prompt?.connective||'').trim();
+          const ccs=(q.choices||[]).map(c=>(c.connective||'').trim());
+          return hitConns.some(hc=>pc.includes(hc)||ccs.some(cc=>cc.includes(hc)));
+        });
+        if(matched.length>0)return matched;
+      }
+    }
+    if(totalGoals<=1)return list;
+    const start=Math.floor((goalIdx*list.length)/totalGoals);
+    const end=Math.floor(((goalIdx+1)*list.length)/totalGoals);
+    const slice=list.slice(start,Math.max(start+1,end));
+    return slice.length>0?slice:list;
+  }
+
+  function autoDraftSingleGoalSteps(goalObj,goalIdx,totalGoals,allQuestions,lessonTitle){
+    const matched=pickQuestionsForGoal(goalObj,goalIdx,totalGoals,allQuestions);
+    const q1=matched[0]||allQuestions[0],q2=matched[1]||matched[0]||allQuestions[0];
+    const getScene=(q)=>q?`${q.prompt?.connective?q.prompt.connective+' ':''}${(q.prompt?.text||'').trim()}`:'情境圖';
+    const getAns=(q)=>{
+      const c=q?(q.choices||[]).find(x=>x.isCorrect&&!x.hidden):null;
+      return c?`${c.connective?c.connective+' ':''}${(c.text||'').trim()}`:'對應答案';
+    };
+    const getAsk=(q)=>(q&&q.prompt?.question)?q.prompt.question.trim():`點解／如果係咁會點樣？`;
+    const getHint=(q)=>(q&&(q.prompt?.hint||q.prompt?.feedbackText))?(q.prompt.hint||q.prompt.feedbackText).trim():'可指著圖片引導學生觀察重點提示';
+    const gTxt=(goalObj?.goalText||'').trim();
+    const goalFocus=gTxt?`「${gTxt}」`:(lessonTitle?`「${lessonTitle}」`:'本目標');
+
+    return[
+      `1. → 參考附頁並剪出本組相關情境圖與配對圖卡，`,
+      `2. → 針對${goalFocus}，先與學生一起觀察圖卡（例：「${getScene(q1)}」→「${getAns(q1)}」），`,
+      `3. → 將圖片打亂擺放，跟學生輪流抽取情境圖進行配對及說出完整句子，`,
+      `4. → 家長發問：「${getAsk(q1)}」`,
+      `5. → 學生回應：「${getAns(q1)}」，正確回應後可給予鼓勵並繼續。`,
+      q2&&q2!==q1?`6. → 家長再以另一例子發問：「${getAsk(q2)}」`:`6. → 如熟習後，可遮蓋選項讓學生先自行想出答案再配對。`,
+      q2&&q2!==q1?`7. → 學生回應：「${getAns(q2)}」`:`7. → 鼓勵學生自行組織句子表達。`,
+      `8. → 如未能正確回應，可提示：${getHint(q1)}`,
+      `9. → 生活中，可繼續在日常對話帶出${goalFocus}的用法，多作生活應用。`
+    ].join('\n');
+  }
+
+  function renderTgGoalsList(){
+    const wrap=document.getElementById('tgGoalsListContainer');
+    if(!wrap||!editingTeachingGuide)return;
+    const goals=getTgGoalsList(editingTeachingGuide);
+    const blocks=getGroupedStepBlocks(editingTeachingGuide);
+    const blockByOwner=new Map(blocks.map(b=>[b.ownerIdx,b]));
+
+    wrap.innerHTML=goals.map((g,idx)=>{
+      const isShared=(idx>0&&!!g.shareWithPrev);
+      const blk=blockByOwner.get(idx);
+      const dispTitle=blk?blk.stepTitle:(g.stepTitle||getTgStepTitle(idx));
+      const ownerBlk=isShared?blocks.find(b=>b.goals.some(x=>x.idx===idx)):null;
+      return`
+      <div style="border:1.5px solid ${isShared?'#93C5FD':'#CBD5E1'};border-radius:12px;background:${isShared?'#F8FAFC':'#FFFFFF'};padding:10px 12px;margin-bottom:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:0.84rem;font-weight:900;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:2px 8px;">${idx+1}</span>
+            ${!isShared?`<input type="text" class="ed-inp" style="width:125px;font-weight:900;" value="${escapeAttr(dispTitle)}" oninput="updateTgGoalField(${idx},'stepTitle',this.value)" placeholder="目標一">`:''}
+            ${idx>0?`<label style="display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;font-weight:800;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:3px 8px;cursor:pointer;">
+              <input type="checkbox" ${isShared?'checked':''} onchange="toggleTgGoalShare(${idx},this.checked)" style="accent-color:#2563EB;">
+              <span>🔗 共用上一目標步驟</span>
+            </label>`:''}
+            ${!isShared?`<input type="text" class="ed-inp" style="width:160px;font-size:0.78rem;" value="${escapeAttr(g.qFilter||'')}" oninput="updateTgGoalField(${idx},'qFilter',this.value)" placeholder="對應題號/詞(如 1-4)">`:''}
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${!isShared?`<button type="button" class="btn btn-success mini-btn" style="height:26px;padding:0 9px;" onclick="autoFillSingleGoalSteps(${idx})">⚡ 自動生成${blk&&blk.goals.length>1?'共用':''}步驟</button>`:''}
+            ${goals.length>1?`<button type="button" class="btn btn-outline mini-btn" style="height:26px;padding:0 8px;color:#DC2626;border-color:#FECACA;" onclick="removeTgGoal(${idx})">🗑️ 刪除</button>`:''}
+          </div>
+        </div>
+        <div style="margin-bottom:${isShared?'4px':'6px'};">
+          <input type="text" class="ed-inp" style="width:100%;font-weight:700;" value="${escapeAttr(g.goalText||'')}" oninput="updateTgGoalField(${idx},'goalText',this.value)" placeholder="輸入第 ${idx+1} 個溫習目標（例：運用關聯詞：「如果…就…」）">
+        </div>
+        ${isShared
+          ?`<div style="font-size:0.78rem;font-weight:700;color:#2563EB;padding:2px 4px;">↳ 已合併至「${escapeHtml(ownerBlk?ownerBlk.stepTitle:'上一目標')}」共用同一組練習步驟</div>`
+          :`<div><textarea id="tgGoalStepsTa_${idx}" rows="5" class="ed-inp" style="width:100%;resize:vertical;line-height:1.45;font-size:0.82rem;" oninput="updateTgGoalField(${idx},'stepsText',this.value)" placeholder="輸入練習步驟，或點右上方「⚡ 自動生成步驟」...">${escapeHtml(g.stepsText||'')}</textarea></div>`}
+      </div>`;
+    }).join('');
+  }
+
+  function toggleTgGoalShare(idx,checked){
+    if(!editingTeachingGuide)return;
+    const goals=getTgGoalsList(editingTeachingGuide);
+    if(goals[idx]){goals[idx].shareWithPrev=!!checked;renderTgGoalsList();}
+  }
+  function syncTgScalarField(field,val){
+    if(!editingTeachingGuide)editingTeachingGuide=getDefaultTeachingGuide();
+    editingTeachingGuide[field]=val;
+    if(field==='schoolName'&&String(val).trim())localStorage.setItem(TG_KEY_SCHOOL,String(val).trim());
+    if(field==='ratingMidSym'&&String(val).trim())localStorage.setItem(TG_KEY_MID_SYM,String(val).trim());
+  }
+  function syncEvalGoalPreviewBox(){
+    const el=document.getElementById('tgEvalGoalInput');
+    if(!el||!editingTeachingGuide)return;
+    if(!(editingTeachingGuide.evalGoalTitle||'').trim()){
+      el.placeholder=getTgGoalsList(editingTeachingGuide).map((g,i)=>`${i+1}. ${(g.goalText||'').trim()}`).filter(x=>x.length>3).join('\n')||'留空將自動同步上方所有溫習目標';
+    }
+  }
+  function updateTgGoalField(idx,field,val){
+    if(!editingTeachingGuide)return;
+    const goals=getTgGoalsList(editingTeachingGuide);
+    if(goals[idx]){
+      goals[idx][field]=val;
+      if(field==='goalText')syncEvalGoalPreviewBox();
+    }
+  }
+  function addTgGoal(){
+    if(!editingTeachingGuide)editingTeachingGuide=getDefaultTeachingGuide();
+    const goals=getTgGoalsList(editingTeachingGuide);
+    const idx=goals.length;
+    goals.push({id:uid('tg'),stepTitle:getTgStepTitle(idx),goalText:'',qFilter:'',stepsText:'',shareWithPrev:false});
+    editingTeachingGuide.goals=goals;
+    renderTgGoalsList();
+    syncEvalGoalPreviewBox();
+  }
+  function removeTgGoal(idx){
+    if(!editingTeachingGuide)return;
+    const goals=getTgGoalsList(editingTeachingGuide);
+    if(goals.length<=1)return;
+    goals.splice(idx,1);
+    if(goals[0])goals[0].shareWithPrev=false;
+    goals.forEach((g,i)=>{if(/^目標[一二三四五六七八九十\d]+$/.test((g.stepTitle||'').trim()))g.stepTitle=getTgStepTitle(i);});
+    editingTeachingGuide.goals=goals;
+    renderTgGoalsList();
+    syncEvalGoalPreviewBox();
+  }
+  function autoFillSingleGoalSteps(idx){
+    if(!editingTeachingGuide)return;
+    const blocks=getGroupedStepBlocks(editingTeachingGuide);
+    const bIdx=blocks.findIndex(b=>b.ownerIdx===idx);
+    if(bIdx<0)return;
+    const blk=blocks[bIdx];
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'').trim();
+    const mergedGoal={goalText:blk.combinedGoalText||blk.owner.goalText,qFilter:blk.goals.map(x=>x.g.qFilter).filter(Boolean).join(',')};
+    blk.owner.stepsText=autoDraftSingleGoalSteps(mergedGoal,bIdx,blocks.length,qs,title);
+    const ta=document.getElementById(`tgGoalStepsTa_${idx}`);
+    if(ta)ta.value=blk.owner.stepsText;
+  }
+  function autoFillAllGoalsSteps(){
+    if(!editingTeachingGuide)return;
+    const goals=getTgGoalsList(editingTeachingGuide);
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'').trim();
+    if(goals.length===1&&!(goals[0].goalText||'').trim()){
+      const pConns=[...new Set(qs.map(q=>(q.prompt?.connective||'').trim()).filter(Boolean))];
+      const cConns=[...new Set(qs.flatMap(q=>(q.choices||[]).map(c=>(c.connective||'').trim())).filter(Boolean))];
+      const pairLabels=[];
+      if(pConns.includes('因為')||cConns.includes('所以'))pairLabels.push('「因為…所以…」');
+      if(pConns.includes('如果')||cConns.includes('就'))pairLabels.push('「如果…就…」');
+      goals[0].goalText=pairLabels.length>0?`運用關聯詞：${pairLabels.join('、')}`:`完成「${title||'主題配對'}」語句表達`;
+    }
+    const blocks=getGroupedStepBlocks(editingTeachingGuide);
+    blocks.forEach((blk,bIdx)=>{
+      const mergedGoal={goalText:blk.combinedGoalText||blk.owner.goalText,qFilter:blk.goals.map(x=>x.g.qFilter).filter(Boolean).join(',')};
+      blk.owner.stepsText=autoDraftSingleGoalSteps(mergedGoal,bIdx,blocks.length,qs,title);
+    });
+    renderTgGoalsList();
+    syncEvalGoalPreviewBox();
+  }
+
+  function openTeachingGuideEditorModal(){
+    if(!editingTeachingGuide){
+      editingTeachingGuide=normalizeTeachingGuide(currentLesson?.teachingGuide);
+    }
+    const tg=editingTeachingGuide;
+    let modal=document.getElementById('teachingGuideEditorModal');
+    if(!modal){
+      modal=document.createElement('div');
+      modal.id='teachingGuideEditorModal';
+      modal.className='modal-overlay';
+      modal.style.zIndex='1370';
+      modal.innerHTML=`
+        <div class="modal-box" style="max-width:820px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div class="modal-title" style="margin:0;">📋 教學指引／言語治療家課編輯器（支援多目標／共用步驟）</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-success mini-btn" onclick="autoFillAllGoalsSteps()">⚡ 一鍵依所有目標生成步驟</button>
+              <button type="button" class="btn btn-primary mini-btn" style="background:linear-gradient(135deg,#7C3AED 0%,#6D28D9 100%);" onclick="aiGenerateTeachingGuideForm()">✨ AI 智能編寫多目標步驟</button>
+              <button type="button" class="btn btn-outline mini-btn" onclick="document.getElementById('teachingGuideEditorModal').style.display='none'">✕ 關閉</button>
+            </div>
+          </div>
+
+          <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.85rem;font-weight:800;color:#1E40AF;cursor:pointer;">
+              <input type="checkbox" id="tgEnabledOnOpenCheck" onchange="syncTgScalarField('enabledOnOpen',this.checked)" style="width:16px;height:16px;accent-color:#2563EB;">
+              <span>👁️ 學生／家長匯入開啟練習前，自動彈出顯示此教學指引（可點略過）</span>
+            </label>
+            <span style="font-size:0.76rem;color:#475569;">Word 輸出預設：標楷體 12pt（標頭 14pt 粗體）</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-bottom:8px;font-size:0.82rem;">
+            <div><label style="font-weight:800;color:#334155;">🏫 學校／機構名稱：</label><input type="text" id="tgSchoolInput" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('schoolName',this.value)"></div>
+            <div><label style="font-weight:800;color:#334155;">📄 家課標題：</label><input type="text" id="tgTitleInput" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('docTitle',this.value)"></div>
+            <div><label style="font-weight:800;color:#334155;">📅 日期：</label><input type="text" id="tgDateInput" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('dateText',this.value)"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:0.8rem;">
+            <div><label style="font-weight:800;color:#475569;">左上收存框（第一行）：</label><input type="text" id="tgBox1Input" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('box1Text',this.value)"></div>
+            <div><label style="font-weight:800;color:#475569;">左上收存框（第二行）：</label><input type="text" id="tgBox2Input" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('box2Text',this.value)"></div>
+          </div>
+
+          <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <span style="font-size:0.88rem;font-weight:900;color:#0F172A;">🎯 溫習目標 ＆ 練習步驟（支援「共用上一目標步驟」）</span>
+              <button type="button" class="btn btn-primary mini-btn" onclick="addTgGoal()">➕ 新增溫習目標</button>
+            </div>
+            <div id="tgGoalsListContainer" style="max-height:36vh;overflow-y:auto;padding-right:2px;"></div>
+          </div>
+
+          <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:0.8rem;">
+            <div style="font-weight:800;color:#334155;margin-bottom:5px;">✓ 表現紀錄符號（預設為「≠」（半剔））：</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <label>表現良好：<input type="text" id="tgGoodSymInput" class="ed-inp" style="width:52px;text-align:center;font-weight:900;" oninput="syncTgScalarField('ratingGoodSym',this.value)"></label>
+              <label>表現尚可(半剔)：<input type="text" id="tgMidSymInput" class="ed-inp" style="width:52px;text-align:center;font-weight:900;" oninput="syncTgScalarField('ratingMidSym',this.value)"></label>
+              <span style="display:inline-flex;gap:3px;">
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='≠';syncTgScalarField('ratingMidSym','≠');">≠</button>
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='╱';syncTgScalarField('ratingMidSym','╱');">╱</button>
+                <button type="button" class="btn btn-outline mini-btn" style="height:24px;padding:0 6px;" onclick="document.getElementById('tgMidSymInput').value='△';syncTgScalarField('ratingMidSym','△');">△</button>
+              </span>
+              <label>表現欠佳：<input type="text" id="tgPoorSymInput" class="ed-inp" style="width:52px;text-align:center;font-weight:900;" oninput="syncTgScalarField('ratingPoorSym',this.value)"></label>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:12px;font-size:0.8rem;">
+            <div><label style="font-weight:800;color:#334155;">📋 表現表「目標」欄（留空＝自動同步上方全部目標）：</label><textarea id="tgEvalGoalInput" rows="2" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('evalGoalTitle',this.value)"></textarea></div>
+            <div><label style="font-weight:800;color:#475569;">家長回饋欄標題：</label><input type="text" id="tgParentLblInput" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('parentCommentLabel',this.value)"></div>
+            <div><label style="font-weight:800;color:#475569;">姑娘回饋欄標題：</label><input type="text" id="tgTherapistLblInput" class="ed-inp" style="width:100%;margin-top:2px;" oninput="syncTgScalarField('therapistCommentLabel',this.value)"></div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="previewTeachingGuideInModal()">👁️ 預覽課前版面</button>
+            <button type="button" class="btn btn-primary" onclick="saveTeachingGuideForm()">💾 套用並儲存指引</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+
+    document.getElementById('tgEnabledOnOpenCheck').checked=tg.enabledOnOpen!==false;
+    document.getElementById('tgSchoolInput').value=tg.schoolName;
+    document.getElementById('tgTitleInput').value=tg.docTitle;
+    document.getElementById('tgDateInput').value=tg.dateText||formatTodayDdMmYyyy();
+    document.getElementById('tgBox1Input').value=tg.box1Text;
+    document.getElementById('tgBox2Input').value=tg.box2Text;
+    document.getElementById('tgGoodSymInput').value=tg.ratingGoodSym;
+    document.getElementById('tgMidSymInput').value=tg.ratingMidSym;
+    document.getElementById('tgPoorSymInput').value=tg.ratingPoorSym;
+    document.getElementById('tgEvalGoalInput').value=tg.evalGoalTitle;
+    document.getElementById('tgParentLblInput').value=tg.parentCommentLabel;
+    document.getElementById('tgTherapistLblInput').value=tg.therapistCommentLabel;
+    renderTgGoalsList();
+    syncEvalGoalPreviewBox();
+    modal.style.display='flex';
+  }
+
+  function readTeachingGuideFormValues(){
+    const base=editingTeachingGuide||getDefaultTeachingGuide();
+    const midVal=(document.getElementById('tgMidSymInput')?.value||'').trim();
+    const tg={
+      ...base,
+      enabledOnOpen:!!document.getElementById('tgEnabledOnOpenCheck')?.checked,
+      schoolName:(document.getElementById('tgSchoolInput')?.value||'').trim(),
+      docTitle:(document.getElementById('tgTitleInput')?.value||'言語治療家課').trim(),
+      dateText:(document.getElementById('tgDateInput')?.value||formatTodayDdMmYyyy()).trim(),
+      box1Text:(document.getElementById('tgBox1Input')?.value||'').trim(),
+      box2Text:(document.getElementById('tgBox2Input')?.value||'').trim(),
+      goals:deepClone(getTgGoalsList(base)),
+      ratingGoodSym:(document.getElementById('tgGoodSymInput')?.value||'✓').trim(),
+      ratingMidSym:(!midVal||midVal==='⟋')?'≠':midVal,
+      ratingPoorSym:(document.getElementById('tgPoorSymInput')?.value||'✗').trim(),
+      evalGoalTitle:(document.getElementById('tgEvalGoalInput')?.value||'').trim(),
+      parentCommentLabel:(document.getElementById('tgParentLblInput')?.value||'家長回應及建議：').trim(),
+      therapistCommentLabel:(document.getElementById('tgTherapistLblInput')?.value||'姑娘回應及建議：').trim()
+    };
+    if(tg.schoolName)localStorage.setItem(TG_KEY_SCHOOL,tg.schoolName);
+    if(tg.ratingMidSym)localStorage.setItem(TG_KEY_MID_SYM,tg.ratingMidSym);
+    return tg;
+  }
+
+  function saveTeachingGuideForm(){
+    editingTeachingGuide=readTeachingGuideFormValues();
+    if(currentLesson){
+      currentLesson.teachingGuide=deepClone(editingTeachingGuide);
+      const lib=getLibrary(),item=lib.find(x=>x.id===currentLesson.id);
+      if(item){item.teachingGuide=deepClone(editingTeachingGuide);saveLibrary(lib);}
+    }
+    document.getElementById('teachingGuideEditorModal').style.display='none';
+    alert('✅ 已套用教學指引！記得在編輯畫面點「💾 儲存」或「📤 匯出 JSON」一併保存。');
+  }
+
+  async function aiGenerateTeachingGuideForm(){
+    const apiKey=(document.getElementById('aiApiKeyInput')?.value||localStorage.getItem('st_ai_key')||localStorage.getItem('matching_ai_key')||'').trim();
+    if(!apiKey){
+      if(confirm('目前尚未在「✨ AI 輔助出題」設定 AI 金鑰。\n要改用「⚡ 一鍵依所有目標自動填入步驟」嗎？')){
+        autoFillAllGoalsSteps();
+      }
+      return;
+    }
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    if(qs.length===0)return alert('目前沒有題目可供 AI 參考！');
+    const blocks=getGroupedStepBlocks(editingTeachingGuide);
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對練習').trim();
+    const goalDesc=blocks.map(b=>`${b.stepTitle}: ${b.combinedGoalText||'(請依題目自動擬定)'}`).join('\n');
+    const sampleItems=qs.slice(0,12).map((q,i)=>{
+      const ans=(q.choices||[]).filter(c=>c.isCorrect&&!c.hidden).map(c=>`${c.connective?c.connective+' ':''}${c.text}`).join('/');
+      return`${i+1}. 情境:${q.prompt?.connective||''} ${q.prompt?.text||''} | 提問:${q.prompt?.question||''} | 正確答案:${ans}`;
+    }).join('\n');
+    const prompt=`你是香港專業言語治療師，請根據以下「練習目標分組」（共 ${blocks.length} 組步驟，有些組別可能包含多個目標共用同一組步驟）及題目，為每一組分別撰寫《言語治療家課》練習步驟（繁體中文＋地道香港粵語問答示範），必須嚴格回傳純 JSON 陣列（長度等於組數 ${blocks.length}）：{"blocks":[{"stepsText":"1. → ...\\n2. → ...\\n...(約6-9步)"}]}。\n練習標題：${title}\n目標分組：\n${goalDesc}\n題目列表：\n${sampleItems}`;
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='✨ AI 正在依目標分組編寫練習步驟...';
+    stagingEl.style.display='flex';
+    try{
+      const provider=document.getElementById('aiProviderSelect')?.value||localStorage.getItem('st_ai_provider')||'gemini';
+      let rawTxt='';
+      if(provider==='openai'||provider==='custom'){
+        const ep=(document.getElementById('aiCustomEndpointInput')?.value||localStorage.getItem('st_ai_endpoint')||'https://api.openai.com/v1/chat/completions').trim();
+        const model=(document.getElementById('aiModelInput')?.value||localStorage.getItem('st_ai_model')||'gpt-4o-mini').trim();
+        const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model,messages:[{role:'user',content:prompt}],temperature:0.5})});
+        const j=await r.json();
+        rawTxt=j.choices?.[0]?.message?.content||'';
+      }else{
+        const model=(document.getElementById('aiModelInput')?.value||localStorage.getItem('st_ai_model')||'gemini-2.0-flash').trim();
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        const j=await r.json();
+        rawTxt=j.candidates?.[0]?.content?.parts?.[0]?.text||'';
+      }
+      const m=rawTxt.match(/\{[\s\S]*\}/);
+      if(!m)throw new Error('AI 未回傳有效 JSON');
+      const parsed=JSON.parse(m[0]);
+      if(Array.isArray(parsed.blocks)){
+        blocks.forEach((b,i)=>{if(parsed.blocks[i]?.stepsText)b.owner.stepsText=parsed.blocks[i].stepsText;});
+        renderTgGoalsList();
+        syncEvalGoalPreviewBox();
+      }
+    }catch(err){
+      alert('AI 生成失敗（改為一鍵自動生成）：'+err.message);
+      autoFillAllGoalsSteps();
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  }
+
+  function buildTeachingGuidePdfPageHtml(overrideTg=null){
+    const tg=overrideTg||getActiveTeachingGuide();
+    const stu=(typeof getStudentName==='function')?getStudentName():'';
+    const stuDisplay=stu?escapeHtml(stu):'______________';
+    const goalLinesArr=getTgGoalSummaryLines(tg);
+    const goalLinesHtml=goalLinesArr.length>0?goalLinesArr.map(l=>escapeHtml(l)).join('<br>'):'1. → ';
+    const stepBlocks=getGroupedStepBlocks(tg);
+    const totalStepLines=stepBlocks.reduce((sum,b)=>sum+(b.stepsText||'').split('\n').length+1,0);
+    const evalLines=getTgEvalGoalLines(tg);
+    const evalGoalHtml=evalLines.length>0?evalLines.map(l=>escapeHtml(l)).join('<br>'):'1.';
+    const tdBorder='1.5px solid #0F172A';
+    const fontCss=`'DFKai-SB','BiauKai','標楷體','PingFang HK','Microsoft JhengHei',serif`;
+    const symCss=`font-family:'PingFang HK','Apple Symbols','Segoe UI Symbol','Arial Unicode MS',sans-serif;`;
+
+    const buildHeaderHtml=()=>`
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px;">
+          <div style="border:1.2px solid #93C5FD;background:#F8FAFC;padding:4px 9px;font-size:12px;line-height:1.45;color:#1E3A8A;max-width:50%;">
+            <div>${escapeHtml(tg.box1Text)}</div>
+            <div>${escapeHtml(tg.box2Text)}</div>
+          </div>
+          <div style="font-size:15px;font-weight:700;padding-top:4px;white-space:nowrap;">（學生）<span style="display:inline-block;min-width:95px;border-bottom:1.2px solid #0F172A;text-align:center;">${stu?stuDisplay:'&nbsp;'}</span></div>
+        </div>
+        <div style="text-align:center;margin:4px 0 6px;">
+          <div style="font-size:18.5px;font-weight:900;letter-spacing:1px;"><span style="text-decoration:underline;">${escapeHtml(tg.schoolName||'')}</span></div>
+          <div style="font-size:18.5px;font-weight:900;margin-top:2px;">${escapeHtml(tg.docTitle||'言語治療家課')}</div>
+        </div>
+        <div style="font-size:15.5px;font-weight:700;margin-bottom:6px;">日期：${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}</div>
+      </div>`;
+
+    const renderBlocksHtml=(arr)=>arr.map((b,i)=>`
+      <div style="${i>0?'margin-top:7px;':''}">
+        ${b.stepTitle?`<div style="font-weight:900;text-decoration:underline;margin-bottom:2px;">${escapeHtml(b.stepTitle)}</div>`:''}
+        <div>${escapeHtml(b.stepsText||'').replace(/\n/g,'<br>')}</div>
+      </div>`).join('');
+
+    const bottomEvalHtml=`
+      <div>
+        <div style="font-size:14.5px;line-height:1.5;margin-bottom:8px;">
+          <div>${escapeHtml(tg.ratingIntro)}</div>
+          <div style="padding-left:24px;">→　表現良好，能自發說出目標，請填「<b style="${symCss}">${escapeHtml(tg.ratingGoodSym)}</b>」；</div>
+          <div style="padding-left:24px;">→　表現尚可，需提示／給予模範，請填「<b style="${symCss}">${escapeHtml(tg.ratingMidSym)}</b>」（半剔）；</div>
+          <div style="padding-left:24px;">→　表現欠佳，不能說出／不專心／不合作，請填「<b style="${symCss}">${escapeHtml(tg.ratingPoorSym)}</b>」。</div>
+          <div>${escapeHtml(tg.ratingNote)}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:14.5px;margin-bottom:10px;">
+          <tr>
+            <td style="width:44%;border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">練習日期</td>
+            <td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td><td style="border:${tdBorder};padding:5px 4px;"></td>
+          </tr>
+          <tr>
+            <td style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">目標</td>
+            <td colspan="6" style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">學生表現</td>
+          </tr>
+          <tr style="height:${totalStepLines>13?'180px':'115px'};">
+            <td style="border:${tdBorder};padding:7px 8px;vertical-align:top;line-height:1.45;">${evalGoalHtml}</td>
+            <td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td><td style="border:${tdBorder};"></td>
+          </tr>
+        </table>
+      </div>
+      <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;">
+        <tr style="height:${totalStepLines>13?'130px':'86px'};">
+          <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.parentCommentLabel)}</td>
+          <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.therapistCommentLabel)}</td>
+        </tr>
+      </table>`;
+
+    if(stepBlocks.length<=1&&totalStepLines<=13){
+      return`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:20px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div>
+            ${buildHeaderHtml()}
+            <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:14.5px;line-height:1.44;margin-bottom:8px;">
+              <tr>
+                <td style="width:96px;border:${tdBorder};padding:5px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+                <td style="border:${tdBorder};padding:5px 9px;vertical-align:top;">${goalLinesHtml}</td>
+              </tr>
+              <tr>
+                <td style="border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+                <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${renderBlocksHtml(stepBlocks)}</td>
+              </tr>
+            </table>
+            ${bottomEvalHtml}
+          </div>
+        </div>`;
+    }
+
+    const midSplit=stepBlocks.length>=3&&totalStepLines>24?Math.ceil(stepBlocks.length/2):stepBlocks.length;
+    const p1Blocks=stepBlocks.slice(0,midSplit),p2Blocks=stepBlocks.slice(midSplit);
+
+    let pagesHtml=`
+      <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:22px 30px;display:flex;flex-direction:column;justify-content:flex-start;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+        ${buildHeaderHtml()}
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;line-height:1.46;">
+          <tr>
+            <td style="width:100px;border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+            <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${goalLinesHtml}</td>
+          </tr>
+          <tr>
+            <td style="border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+            <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">${renderBlocksHtml(p1Blocks)}</td>
+          </tr>
+        </table>
+      </div>`;
+
+    if(p2Blocks.length>0){
+      pagesHtml+=`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:22px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div>
+            <div style="font-size:16px;font-weight:900;margin-bottom:8px;">${escapeHtml(tg.schoolName)} · ${escapeHtml(tg.docTitle)}（續頁）</div>
+            <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;line-height:1.46;margin-bottom:12px;">
+              <tr>
+                <td style="width:100px;border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+                <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">${renderBlocksHtml(p2Blocks)}</td>
+              </tr>
+            </table>
+            ${bottomEvalHtml}
+          </div>
+        </div>`;
+    }else{
+      pagesHtml+=`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:24px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div style="font-size:16px;font-weight:900;margin-bottom:8px;">${escapeHtml(tg.schoolName)} · ${escapeHtml(tg.docTitle)}（學生表現紀錄）</div>
+          ${bottomEvalHtml}
+        </div>`;
+    }
+    return pagesHtml;
+  }
+
+  function openTeachingGuideViewModal(customTg=null,onProceed=null){
+    const tg=customTg||getActiveTeachingGuide();
+    let modal=document.getElementById('teachingGuideViewModal');
+    if(!modal){
+      modal=document.createElement('div');
+      modal.id='teachingGuideViewModal';
+      modal.className='modal-overlay';
+      modal.style.zIndex='1450';
+      document.body.appendChild(modal);
+    }
+    const stu=(typeof getStudentName==='function')?getStudentName():'';
+    const goalLines=getTgGoalSummaryLines(tg);
+    const stepBlocks=getGroupedStepBlocks(tg);
+    const symCss=`font-family:'PingFang HK','Apple Symbols','Segoe UI Symbol','Arial Unicode MS',sans-serif;`;
+    modal.innerHTML=`
+      <div class="modal-box" style="max-width:740px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="modal-title" style="margin:0;">📋 課前教學指引／言語治療家課</div>
+          <button type="button" class="btn btn-primary mini-btn" onclick="closeTeachingGuideViewModal()">⏭️ 略過，直接進入練習</button>
+        </div>
+        <div style="max-height:68vh;overflow-y:auto;border:1.5px solid #CBD5E1;border-radius:12px;background:#FFF;padding:16px 20px;font-size:0.9rem;line-height:1.55;color:#0F172A;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <div><b>🏫 ${escapeHtml(tg.schoolName)}</b> · <b>${escapeHtml(tg.docTitle)}</b></div>
+            <div style="font-size:0.82rem;color:#475569;">📅 ${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}${stu?` ｜ 👤 ${escapeHtml(stu)}`:''}</div>
+          </div>
+          <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:8px 12px;margin-bottom:10px;">
+            <b style="color:#1E40AF;">🎯 温習目標：</b>
+            <div>${goalLines.length>0?goalLines.map(l=>escapeHtml(l)).join('<br>'):'（未填寫）'}</div>
+          </div>
+          <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+            <b style="color:#0F172A;">📝 練習步驟：</b>
+            ${stepBlocks.map((b,i)=>`<div style="margin-top:${i>0?'10px':'4px'};"><div style="font-weight:900;text-decoration:underline;">${escapeHtml(b.stepTitle)}</div><div>${escapeHtml(b.stepsText||'（未填寫）').replace(/\n/g,'<br>')}</div></div>`).join('')}
+          </div>
+          <div style="font-size:0.82rem;color:#475569;background:#FEFCE8;border:1px solid #FDE047;border-radius:10px;padding:8px 12px;">
+            <div>${escapeHtml(tg.ratingIntro)}</div>
+            <div>• 良好：<b style="${symCss}">「${escapeHtml(tg.ratingGoodSym)}」</b> ｜ 尚可：<b style="${symCss}">「${escapeHtml(tg.ratingMidSym)}」（半剔）</b> ｜ 欠佳：<b style="${symCss}">「${escapeHtml(tg.ratingPoorSym)}」</b></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-outline" onclick="closeTeachingGuideViewModal()">⏭️ 關閉／略過</button>
+          <button type="button" class="btn btn-success" onclick="closeTeachingGuideViewModal()">✅ 確定</button>
+        </div>
+      </div>`;
+    window._tgOnProceed=onProceed;
+    modal.style.display='flex';
+  }
+  function closeTeachingGuideViewModal(){
+    const modal=document.getElementById('teachingGuideViewModal');
+    if(modal)modal.style.display='none';
+    if(typeof window._tgOnProceed==='function'){const fn=window._tgOnProceed;window._tgOnProceed=null;fn();}
+  }
+  function previewTeachingGuideInModal(){
+    const tg=readTeachingGuideFormValues();
+    editingTeachingGuide=tg;
+    openTeachingGuideViewModal(tg);
+  }
+
+  // ===== Word (.docx) 匯出引擎（標楷體 DFKai-SB 12pt，標頭 14pt 粗體，≠ 在 Mac/Win 通用顯示） =====
+  async function ensureDocxLibLoaded(){
+    if(window.docx&&window.docx.Document&&window.docx.Packer)return true;
+    const loadScript=(src)=>new Promise((res,rej)=>{
+      const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>rej(new Error('載入失敗'));document.head.appendChild(s);
+    });
+    const cdns=[
+      'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+      'https://unpkg.com/docx@8.5.0/build/index.umd.js'
+    ];
+    for(const src of cdns){
+      try{await loadScript(src);if(window.docx&&window.docx.Document)return true;}catch(_){}
+    }
+    return false;
+  }
+
+  async function confirmGenerateWorksheetDOCX(){
+    const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
+    if(flat.length===0)return alert('目前沒有可匯出的題目！');
+    document.getElementById('pdfOptionsModal').style.display='none';
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在載入 Word (.docx) 元件並打包圖片，請稍候...';
+    stagingEl.style.display='flex';
+
+    try{
+      const ok=await ensureDocxLibLoaded();
+      if(!ok)throw new Error('無法載入 docx 元件，請檢查網路後重試！');
+
+      const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,VerticalAlign,ImageRun,PageBreak,HeightRule}=window.docx;
+      const includeGuide=!!document.getElementById('pdfIncludeGuideCheck')?.checked;
+      const showPromptQ=!!document.getElementById('pdfShowPromptQuestionCheck')?.checked;
+      const showPromptHint=!!document.getElementById('pdfShowPromptHintCheck')?.checked;
+      const showCardFb=!!document.getElementById('pdfShowChoiceFeedbackCheck')?.checked;
+      const customCapPt=Math.round((parseFloat(document.getElementById('pdfFontCaptionSizeSelect')?.value)||15)*0.75);
+      const customHintPt=Math.round((parseFloat(document.getElementById('pdfFontHintSizeSelect')?.value)||14)*0.75);
+      const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
+      const imgMap=buildPdfTextImageMap();
+      const imgCache=new Map();
+
+      const KAI_FONT={ascii:'Times New Roman',eastAsia:'DFKai-SB',hAnsi:'Times New Roman',cs:'DFKai-SB'};
+      const SYM_FONT={ascii:'Arial Unicode MS',eastAsia:'DFKai-SB',hAnsi:'Arial Unicode MS',cs:'Arial Unicode MS'};
+      const dataUrlToBytes=(dataUrl)=>{
+        const b64=dataUrl.split(',')[1]||'';
+        const bin=atob(b64),bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return bytes;
+      };
+      const makeFittedImageRun=async(src,maxPxW,maxPxH)=>{
+        const info=await loadImageForPptx(src,imgCache);
+        if(!info||!info.dataUrl)return null;
+        const ratio=info.w/info.h;
+        let w=maxPxW,h=w/ratio;
+        if(h>maxPxH){h=maxPxH;w=h*ratio;}
+        return new ImageRun({data:dataUrlToBytes(info.dataUrl),transformation:{width:Math.max(10,Math.round(w)),height:Math.max(10,Math.round(h))},type:'png'});
+      };
+      const solidBorder={style:BorderStyle.SINGLE,size:8,color:'0F172A'};
+      const dashedBorder={style:BorderStyle.DASHED,size:6,color:'64748B'};
+      const noBorder={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
+      const allSolid={top:solidBorder,bottom:solidBorder,left:solidBorder,right:solidBorder};
+      const allDashed={top:dashedBorder,bottom:dashedBorder,left:dashedBorder,right:dashedBorder};
+      const allNone={top:noBorder,bottom:noBorder,left:noBorder,right:noBorder};
+      const mkRun=(text,opts={})=>new TextRun({text:String(text||''),font:KAI_FONT,size:24,...opts});
+      const mkSymRun=(text,opts={})=>new TextRun({text:String(text||''),font:SYM_FONT,size:24,bold:true,...opts});
+
+      const children=[];
+
+      if(includeGuide){
+        const tg=getActiveTeachingGuide();
+        const stu=(typeof getStudentName==='function')?getStudentName():'';
+        const goalLines=getTgGoalSummaryLines(tg);
+        const stepBlocks=getGroupedStepBlocks(tg);
+        const evalLines=getTgEvalGoalLines(tg);
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5600,4860],
+          borders:{top:noBorder,bottom:noBorder,left:noBorder,right:noBorder,insideHorizontal:noBorder,insideVertical:noBorder},
+          rows:[new TableRow({children:[
+            new TableCell({
+              width:{size:5600,type:WidthType.DXA},
+              borders:{top:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},bottom:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},left:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},right:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'}},
+              shading:{fill:'F8FAFC'},
+              margins:{top:70,bottom:70,left:110,right:110},
+              children:[
+                new Paragraph({spacing:{after:20},children:[mkRun(tg.box1Text,{size:19,color:'1E3A8A'})]}),
+                new Paragraph({children:[mkRun(tg.box2Text,{size:19,color:'1E3A8A'})]})
+              ]
+            }),
+            new TableCell({
+              width:{size:4860,type:WidthType.DXA},
+              borders:allNone,
+              children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[
+                mkRun('（學生）',{size:24,bold:true}),
+                mkRun(stu||'______________',{size:24,bold:true,underline:stu?{}:undefined})
+              ]})]
+            })
+          ]})]
+        }));
+
+        // 學校與標題：14pt 粗體（不加前面幾點）
+        children.push(new Paragraph({
+          alignment:AlignmentType.CENTER,
+          spacing:{before:100,after:30},
+          children:[mkRun(tg.schoolName,{size:28,bold:true,underline:{}})]
+        }));
+        children.push(new Paragraph({
+          alignment:AlignmentType.CENTER,
+          spacing:{after:80},
+          children:[mkRun(tg.docTitle||'言語治療家課',{size:28,bold:true})]
+        }));
+        children.push(new Paragraph({
+          spacing:{after:90},
+          children:[mkRun(`日期：${tg.dateText||formatTodayDdMmYyyy()}`,{size:24,bold:true})]
+        }));
+
+        const goalParas=(goalLines.length>0?goalLines:['1. → ']).map(l=>new Paragraph({spacing:{after:40},children:[mkRun(l,{size:24})]}));
+        const stepParas=[];
+        stepBlocks.forEach((b,idx)=>{
+          if(b.stepTitle){
+            stepParas.push(new Paragraph({spacing:{before:idx>0?100:0,after:40},children:[mkRun(b.stepTitle,{size:24,bold:true,underline:{}})]}));
+          }
+          (b.stepsText||'').split('\n').forEach(l=>stepParas.push(new Paragraph({spacing:{after:35},children:[mkRun(l,{size:24})]})));
+        });
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[1500,8960],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('温習目標',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:goalParas})
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('練習步驟',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:stepParas.length?stepParas:[new Paragraph('')]})
+            ]})
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{before:130,after:40},children:[mkRun(tg.ratingIntro,{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun('→　表現良好，能自發說出目標，請填「',{size:24}),mkSymRun(tg.ratingGoodSym),mkRun('」；',{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun('→　表現尚可，需提示／給予模範，請填「',{size:24}),mkSymRun(tg.ratingMidSym),mkRun('」（半剔）；',{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:40},children:[mkRun('→　表現欠佳，不能說出／不專心／不合作，請填「',{size:24}),mkSymRun(tg.ratingPoorSym),mkRun('」。',{size:24})]}));
+        children.push(new Paragraph({spacing:{after:110},children:[mkRun(tg.ratingNote,{size:24})]}));
+
+        const evalParas=(evalLines.length>0?evalLines:['1.']).map(l=>new Paragraph({spacing:{after:40},children:[mkRun(l,{size:24})]}));
+        const empty6Cells=()=>Array.from({length:6},()=>new TableCell({width:{size:960,type:WidthType.DXA},borders:allSolid,children:[new Paragraph('')]}));
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[4700,960,960,960,960,960,960],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:4700,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('練習日期',{size:24,bold:true})]})]}),
+              ...empty6Cells()
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:4700,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('目標',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:5760,type:WidthType.DXA},columnSpan:6,borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('學生表現',{size:24,bold:true})]})]})
+            ]}),
+            new TableRow({
+              height:{value:1650,rule:HeightRule.ATLEAST},
+              children:[
+                new TableCell({width:{size:4700,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:evalParas}),
+                ...empty6Cells()
+              ]
+            })
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{after:110}}));
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5230,5230],
+          rows:[new TableRow({
+            height:{value:1150,rule:HeightRule.ATLEAST},
+            children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.parentCommentLabel,{size:24,bold:true})]})]}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.therapistCommentLabel,{size:24,bold:true})]})]})
+            ]
+          })]
+        }));
+        children.push(new Paragraph({children:[new PageBreak()]}));
+      }
+
+      if(activePdfMode==='grid'){
+        const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
+        const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
+        const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+        const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
+        const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
+        const numMode=document.getElementById('pdfGridNumberModeSelect')?.value||'scenario_only';
+        const{scenarioCards,answerCards}=collectGridModeDecks(flat);
+
+        const buildDocxGrid=async(cards,heading,showNums)=>{
+          if(!cards||cards.length===0)return;
+          const perPage=gCols*gRows,totalP=Math.ceil(cards.length/perPage);
+          const colW=Math.floor(10460/gCols),imgPxW=Math.max(90,Math.floor(620/gCols)),imgPxH=Math.max(80,Math.floor(720/gRows));
+          for(let p=0;p<totalP;p++){
+            if(p>0)children.push(new Paragraph({children:[new PageBreak()]}));
+            children.push(new Paragraph({spacing:{after:100},children:[mkRun(totalP>1?`${heading} - ${p+1}/${totalP}`:heading,{size:28,bold:true})]}));
+            const slice=cards.slice(p*perPage,(p+1)*perPage);
+            const actualRows=Math.ceil(slice.length/gCols);
+            const tableRows=[];
+            for(let r=0;r<actualRows;r++){
+              const rowCells=[];
+              for(let c=0;c<gCols;c++){
+                const item=slice[r*gCols+c];
+                if(!item){rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+                const cChildren=[];
+                if(showNums)cChildren.push(new Paragraph({children:[mkRun(`${item.num}.`,{size:22,bold:true,color:'1E3A8A'})]}));
+                if(showPromptQ&&item.question)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${item.question}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+                if(showPromptHint&&item.hintText)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${item.hintText}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+                if(showCardFb&&(item.pairFeedback||item.cardFeedback))cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.pairFeedback||item.cardFeedback}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+                if(item.img){
+                  const ir=await makeFittedImageRun(item.img,imgPxW,imgPxH);
+                  if(ir)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+                }
+                if(showCaption&&item.text){
+                  const runs=[];
+                  if(showConn&&item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+                  runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+                  cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+                }
+                if(cChildren.length===0)cChildren.push(new Paragraph(''));
+                rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:80,right:80},children:cChildren}));
+              }
+              tableRows.push(new TableRow({children:rowCells}));
+            }
+            children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(gCols).fill(colW),rows:tableRows}));
+          }
+        };
+
+        let needBreak=false;
+        if(scope==='both'||scope==='scenario_only'){
+          await buildDocxGrid(scenarioCards,'情境卡',numMode==='scenario_only'||numMode==='all');
+          needBreak=true;
+        }
+        if(scope==='both'||scope==='choices_only'){
+          if(needBreak)children.push(new Paragraph({children:[new PageBreak()]}));
+          await buildDocxGrid(answerCards,'答案卡',numMode==='all');
+        }
+        if(scope==='mixed'){
+          await buildDocxGrid([...scenarioCards,...answerCards].map((c,i)=>({...c,num:`${i+1}`})),`${title} - 圖卡`,numMode==='all');
+        }
+      }else{
+        const instr=document.getElementById('pdfInstructionInput').value.trim();
+        const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
+        const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
+        const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+        const cutouts=collectPdfCutoutItems(flat,dupMode);
+
+        for(let i=0;i<flat.length;i+=rowsPerPage){
+          if(i>0)children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:40},children:[mkRun(title,{size:28,bold:true,color:'1D4ED8'})]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun(`${instr}    姓名：_________  日期：_________`,{size:20,color:'475569'})]}));
+
+          const slice=flat.slice(i,i+rowsPerPage),tRows=[];
+          const qImgMaxH=Math.max(90,Math.floor(680/rowsPerPage));
+          for(const{q,numStr,parentHint}of slice){
+            const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
+            const pImg=(q.prompt.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+            const pQuestion=(q.prompt.question||'').trim();
+            const pHint=(q.prompt.hint||q.prompt.hintText||q.prompt.cueText||q.prompt.questionHint||q.prompt.feedbackText||'').trim();
+            const pPairFb=(q.prompt.pairFeedback||q.prompt.passFeedback||(q.prompt.hint?q.prompt.feedbackText:'')||'').trim();
+            const lChildren=[new Paragraph({children:[mkRun(`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`,{size:20,bold:true,color:'1D4ED8'})]})];
+            if(showPromptQ&&pQuestion&&pQuestion!==pLabel)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${pQuestion}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+            if(showPromptHint&&pHint)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${pHint}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+            if(showCardFb&&pPairFb)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${pPairFb}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+            if(pImg){
+              const ir=await makeFittedImageRun(pImg,250,qImgMaxH);
+              if(ir)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+            }
+            const capRuns=[];
+            if(q.prompt.connective)capRuns.push(mkRun(`${q.prompt.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+            capRuns.push(mkRun(pLabel,{size:customCapPt*2,bold:true}));
+            lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:capRuns}));
+
+            tRows.push(new TableRow({children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:lChildren}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,shading:{fill:'F8FAFC'},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('✂️ 請將圖卡貼於此處',{size:22,bold:true,color:'94A3B8'})]})]})
+            ]}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:[5230,5230],rows:tRows}));
+        }
+
+        if(cutouts.length>0){
+          children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun('✂️ 圖卡選擇頁（請沿虛線剪下）',{size:28,bold:true,color:'1D4ED8'})]}));
+          const colW=Math.floor(10460/cutoutCols),cImgW=Math.max(80,Math.floor(580/cutoutCols));
+          const cRows=[];
+          for(let i=0;i<cutouts.length;i+=cutoutCols){
+            const cells=[];
+            for(let c=0;c<cutoutCols;c++){
+              const item=cutouts[i+c];
+              if(!item){cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+              const cCh=[];
+              if(showCardFb&&item.feedbackText)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.feedbackText}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+              if(item.img){
+                const ir=await makeFittedImageRun(item.img,cImgW,cImgW);
+                if(ir)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:30,after:30},children:[ir]}));
+              }
+              const runs=[];
+              if(item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'EA580C'}));
+              runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+              cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+              cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,margins:{top:70,bottom:70,left:70,right:70},children:cCh}));
+            }
+            cRows.push(new TableRow({children:cells}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(cutoutCols).fill(colW),rows:cRows}));
+        }
+      }
+
+      if(stagingTextEl)stagingTextEl.innerText='正在封裝 Word (.docx) 檔案...';
+      const doc=new Document({
+        styles:{
+          default:{
+            document:{
+              run:{font:KAI_FONT,size:24}
+            }
+          }
+        },
+        sections:[{
+          properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:720,right:720}}},
+          children
+        }]
+      });
+      const blob=await Packer.toBlob(doc);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=`${title}_工作紙.docx`;
+      a.click();
+    }catch(err){
+      alert('匯出 Word (.docx) 失敗：'+(err&&err.message?err.message:err));
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  }
+
+  // ===== 裝飾讀入／儲存／開課前展示教學指引 =====
+  const _tgOrigNormalizeLesson=normalizeLesson;
+  normalizeLesson=function(raw){
+    const res=_tgOrigNormalizeLesson(raw);
+    if(res&&raw&&typeof raw==='object'&&raw.teachingGuide){
+      res.teachingGuide=normalizeTeachingGuide(raw.teachingGuide);
+    }
+    return res;
+  };
+  const _tgOrigOpenEditModal=openEditModal;
+  openEditModal=function(){
+    _tgOrigOpenEditModal();
+    editingTeachingGuide=normalizeTeachingGuide(currentLesson?.teachingGuide);
+  };
+  const _tgOrigExportJSON=exportJSON;
+  exportJSON=function(){
+    if(currentLesson){
+      const tg=editingTeachingGuide||currentLesson.teachingGuide;
+      if(hasTeachingGuideContent(tg))currentLesson.teachingGuide=deepClone(tg);
+    }
+    return _tgOrigExportJSON();
+  };
+  const _tgOrigConfirmSaveLesson=confirmSaveLesson;
+  confirmSaveLesson=function(mode){
+    _tgOrigConfirmSaveLesson(mode);
+    if(currentLesson&&editingTeachingGuide&&hasTeachingGuideContent(editingTeachingGuide)){
+      currentLesson.teachingGuide=deepClone(editingTeachingGuide);
+      const lib=getLibrary(),item=lib.find(x=>x.id===currentLesson.id);
+      if(item){item.teachingGuide=deepClone(editingTeachingGuide);saveLibrary(lib);}
+    }
+  };
+  const _tgOrigOpenEntryGate=openEntryGate;
+  openEntryGate=function(){
+    _tgOrigOpenEntryGate();
+    const box=document.querySelector('#entryGateModal .gate-box');
+    const tg=(currentLesson&&currentLesson.teachingGuide)?currentLesson.teachingGuide:null;
+    let gBtn=document.getElementById('btnGateViewTeachingGuide');
+    if(box&&!gBtn){
+      gBtn=document.createElement('button');
+      gBtn.type='button';
+      gBtn.id='btnGateViewTeachingGuide';
+      gBtn.className='btn btn-outline mini-btn';
+      gBtn.style.cssText='margin-top:10px;background:#FEFCE8;color:#854D0E;border-color:#FDE047;';
+      gBtn.innerText='📋 查看教學指引／家課說明';
+      gBtn.onclick=()=>openTeachingGuideViewModal(currentLesson?.teachingGuide);
+      box.appendChild(gBtn);
+    }
+    if(gBtn)gBtn.style.display=hasTeachingGuideContent(tg)?'inline-flex':'none';
+    if(currentLesson&&hasTeachingGuideContent(tg)&&tg.enabledOnOpen!==false&&!_tgShownLessonIds.has(currentLesson.id)){
+      _tgShownLessonIds.add(currentLesson.id);
+      openTeachingGuideViewModal(tg);
+    }
+  };
+
+  // ===== 16:9 教學簡報 PPTX 匯出引擎 (封面頁 + 多目標/共用步驟教學指引頁 + 可選非配對前置頁 + 獨立零件) =====
+  async function ensurePptxLibLoaded(){
+    if(typeof PptxGenJS!=='undefined')return true;
+    const loadScript=(src)=>new Promise((res,rej)=>{
+      const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>rej(new Error('無法載入 '+src));document.head.appendChild(s);
+    });
+    const cdns=[
+      'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+      'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+    ];
+    for(const src of cdns){
+      try{await loadScript(src);if(typeof PptxGenJS!=='undefined')return true;}catch(_){}
+    }
+    return false;
+  }
+
+  function openPptxOptionsModal(){
+    const lessonTitle=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對教學簡報').trim();
+    const tg=getActiveTeachingGuide();
+    const firstGoalLine=getTgGoalSummaryLines(tg)[0]||'';
+    let modal=document.getElementById('pptxOptionsModal');
+    if(!modal){
+      modal=document.createElement('div');
+      modal.id='pptxOptionsModal';
+      modal.className='modal-overlay';
+      modal.style.zIndex='1360';
+      modal.innerHTML=`
+        <div class="modal-box" style="max-width:520px;">
+          <div class="modal-title">📽️ 匯出 16:9 互動教學簡報 (.pptx)</div>
+          <div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:0.84rem;">
+            <label style="display:flex;align-items:center;gap:7px;font-weight:800;color:#9A3412;cursor:pointer;margin-bottom:6px;">
+              <input type="checkbox" id="pptxIncludeCoverCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>🎬 第 1 頁：加入封面頁</span>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input type="text" id="pptxCoverTitleInput" class="ed-inp" placeholder="封面大標題（例：條件關係）">
+              <input type="text" id="pptxCoverSubInput" class="ed-inp" placeholder="副標題（例：言語治療互動練習）">
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.85rem;font-weight:700;color:#1E293B;">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxIncludeGuideSlideCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>📋 第 2 頁起：加入「教學指引」頁面（依步驟分組自動分頁）</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxIncludeThinkFirstCheck" style="width:16px;height:16px;accent-color:#2563EB;">
+              <span>💭 顯示「非配對（先讀引入題目，隱藏選項）」前置頁</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShowTopPromptsCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>❓ 顯示上方「引入提問／問題提示」橫幅</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShowConnBadgeCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>🔗 連接詞做成獨立小標籤（可單獨搬動）</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShowChoiceTextCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>📝 選項圖卡顯示文字 (Caption)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxIncludeFollowUpsCheck" checked style="width:16px;height:16px;accent-color:#7C3AED;">
+              <span>🌿 一併匯出層遞延伸題目（獨立後續投影片）</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+              <input type="checkbox" id="pptxShuffleChoicesCheck" checked style="width:16px;height:16px;accent-color:#EA580C;">
+              <span>🔀 隨機打亂右側選項排列順序</span>
+            </label>
+          </div>
+          <div style="font-size:0.78rem;color:#0F766E;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:7px 10px;margin-bottom:12px;">
+            💡 卡片底框、圖片、連接詞標籤、文字框全為獨立零件；答案與回饋已寫入簡報備忘錄 (Speaker Notes)。
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('pptxOptionsModal').style.display='none'">取消</button>
+            <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#EA580C 0%,#C2410C 100%);" onclick="confirmExportPptx()">📽️ 立即匯出 PPTX</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+    document.getElementById('pptxCoverTitleInput').value=lessonTitle;
+    document.getElementById('pptxCoverSubInput').value=firstGoalLine?firstGoalLine.replace(/^\d+\.\s*→\s*/,''):`${tg.schoolName||''} ${tg.docTitle||'言語治療互動教材'}`.trim();
+    modal.style.display='flex';
+  }
+
+  async function loadImageForPptx(src,cache){
+    const key=(src||'').trim();
+    if(!key)return null;
+    if(cache.has(key))return cache.get(key);
+    const res=await new Promise((resolve)=>{
+      const im=new Image();
+      if(/^https?:\/\//i.test(key))im.crossOrigin='anonymous';
+      const timer=setTimeout(()=>resolve(null),5000);
+      im.onload=()=>{
+        clearTimeout(timer);
+        if(!im.naturalWidth||!im.naturalHeight)return resolve(null);
+        try{
+          const maxDim=1100;
+          let w=im.naturalWidth,h=im.naturalHeight;
+          if(w>maxDim||h>maxDim){
+            const ratio=Math.min(maxDim/w,maxDim/h);
+            w=Math.max(1,Math.round(w*ratio));
+            h=Math.max(1,Math.round(h*ratio));
+          }
+          const c=document.createElement('canvas');c.width=w;c.height=h;
+          c.getContext('2d').drawImage(im,0,0,w,h);
+          resolve({dataUrl:c.toDataURL('image/png'),w:im.naturalWidth,h:im.naturalHeight});
+        }catch(_){
+          if(/^data:image\/(png|jpeg|jpg|gif);base64,/i.test(key))resolve({dataUrl:key,w:im.naturalWidth,h:im.naturalHeight});
+          else resolve(null);
+        }
+      };
+      im.onerror=()=>{clearTimeout(timer);resolve(null);};
+      im.src=key;
+    });
+    cache.set(key,res);
+    return res;
+  }
+
+  async function confirmExportPptx(){
+    const includeFU=!!document.getElementById('pptxIncludeFollowUpsCheck')?.checked;
+    const flat=(typeof collectFlattenedPdfNodes==='function'&&editingQuestions&&editingQuestions.length>0)?collectFlattenedPdfNodes(includeFU):[];
+    if(flat.length===0)return alert('目前沒有可匯出的題目！');
+
+    const includeCover=!!document.getElementById('pptxIncludeCoverCheck')?.checked;
+    const coverTitle=(document.getElementById('pptxCoverTitleInput')?.value||'ST配對教學簡報').trim();
+    const coverSub=(document.getElementById('pptxCoverSubInput')?.value||'').trim();
+    const includeGuideSlide=!!document.getElementById('pptxIncludeGuideSlideCheck')?.checked;
+    const includeThinkFirst=!!document.getElementById('pptxIncludeThinkFirstCheck')?.checked;
+    const showPrompts=!!document.getElementById('pptxShowTopPromptsCheck')?.checked;
+    const showConn=!!document.getElementById('pptxShowConnBadgeCheck')?.checked;
+    const showChoiceTxt=!!document.getElementById('pptxShowChoiceTextCheck')?.checked;
+    const shuffleChoices=!!document.getElementById('pptxShuffleChoicesCheck')?.checked;
+    document.getElementById('pptxOptionsModal').style.display='none';
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在載入 PPTX 元件與打包圖片，請稍候...';
+    stagingEl.style.display='flex';
+
+    try{
+      const ok=await ensurePptxLibLoaded();
+      if(!ok)throw new Error('無法載入 PptxGenJS 元件，請檢查網路連線後重試！');
+
+      const cleanHex=(h,fb='FFFFFF')=>{const s=String(h||'').replace('#','').trim();return /^[0-9a-fA-F]{6}$/.test(s)?s.toUpperCase():fb;};
+      const bgHex=cleanHex(customPdfBgColor||activePdfTheme?.bg,'F0F7FF');
+      const accentHex=cleanHex(activePdfTheme?.accent,'1D4ED8');
+      const borderHex=cleanHex(activePdfTheme?.border,'93C5FD');
+      const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||coverTitle).trim();
+      const tg=getActiveTeachingGuide();
+      const imgMap=(typeof buildPdfTextImageMap==='function')?buildPdfTextImageMap():new Map();
+      const imgCache=new Map();
+
+      const pptx=new PptxGenJS();
+      pptx.layout='LAYOUT_16x9';
+      pptx.title=coverTitle;
+
+      if(includeCover){
+        const s1=pptx.addSlide();
+        s1.background={color:bgHex};
+        s1.addShape(pptx.ShapeType.roundRect,{x:0.85,y:0.75,w:8.30,h:4.12,fill:{color:'FFFFFF'},line:{color:accentHex,width:2.5},rectRadius:0.18});
+        s1.addShape(pptx.ShapeType.roundRect,{x:3.65,y:1.05,w:2.70,h:0.42,fill:{color:accentHex},line:{color:accentHex,width:1},rectRadius:0.12});
+        s1.addText(tg.docTitle||'言語治療互動教學',{x:3.65,y:1.05,w:2.70,h:0.42,fontSize:14,bold:true,color:'FFFFFF',align:'center',valign:'middle',fontFace:'DFKai-SB'});
+        s1.addText(coverTitle,{x:1.15,y:1.75,w:7.70,h:1.30,fontSize:36,bold:true,color:'0F172A',align:'center',valign:'middle',fontFace:'DFKai-SB'});
+        if(coverSub){
+          s1.addText(coverSub,{x:1.35,y:3.10,w:7.30,h:0.70,fontSize:18,bold:true,color:'475569',align:'center',valign:'middle',fontFace:'DFKai-SB'});
+        }
+        const stu=(typeof getStudentName==='function')?getStudentName():'';
+        const footerTxt=`${tg.schoolName?tg.schoolName+'  ｜  ':''}日期：${tg.dateText||formatTodayDdMmYyyy()}${stu?`  ｜  學生：${stu}`:''}`;
+        s1.addText(footerTxt,{x:1.15,y:4.18,w:7.70,h:0.40,fontSize:13,bold:false,color:'64748B',align:'center',valign:'middle',fontFace:'DFKai-SB'});
+      }
+
+      if(includeGuideSlide){
+        const blocks=getGroupedStepBlocks(tg);
+        blocks.forEach((b,bi)=>{
+          const s2=pptx.addSlide();
+          s2.background={color:bgHex};
+          const tag=blocks.length>1?`（${bi+1}/${blocks.length}）`:'';
+          s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:0.22,w:9.30,h:0.48,fill:{color:accentHex},line:{color:accentHex,width:1},rectRadius:0.08});
+          s2.addText(`📋 教學指引${tag}｜${tg.schoolName?tg.schoolName+' ':''}${tg.docTitle||'言語治療家課'}`,{x:0.50,y:0.22,w:9.00,h:0.48,fontSize:16,bold:true,color:'FFFFFF',align:'left',valign:'middle',fontFace:'DFKai-SB'});
+
+          const goalTxt=b.combinedGoalText||`完成「${title}」練習`;
+          s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:0.82,w:9.30,h:0.70,fill:{color:'FFFFFF'},line:{color:borderHex,width:1.4},rectRadius:0.08});
+          s2.addText(`🎯 ${b.stepTitle}：${goalTxt}`,{x:0.50,y:0.86,w:9.00,h:0.62,fontSize:13.5,bold:true,color:'1E293B',align:'left',valign:'middle',fontFace:'DFKai-SB'});
+
+          const stepsBody=b.stepsText||'（尚未填寫練習步驟，請在後台「📋 教學指引／家課紙」設定）';
+          const stepLineCnt=stepsBody.split('\n').length;
+          const stepFs=stepLineCnt>=9?11:(stepLineCnt>=6?12:13.5);
+          s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:1.64,w:9.30,h:3.24,fill:{color:'FFFFFF'},line:{color:borderHex,width:1.4},rectRadius:0.08});
+          s2.addText(`📝 練習步驟：\n${stepsBody}`,{x:0.52,y:1.72,w:8.96,h:3.08,fontSize:stepFs,bold:false,color:'0F172A',align:'left',valign:'top',fontFace:'DFKai-SB',margin:3});
+
+          s2.addShape(pptx.ShapeType.roundRect,{x:0.35,y:4.98,w:9.30,h:0.44,fill:{color:'FEFCE8'},line:{color:'FDE047',width:1.2},rectRadius:0.08});
+          s2.addText(`表現紀錄：良好「${tg.ratingGoodSym}」 ｜ 尚可「${tg.ratingMidSym}」（半剔） ｜ 欠佳「${tg.ratingPoorSym}」`,{x:0.50,y:4.98,w:9.00,h:0.44,fontSize:12,bold:true,color:'854D0E',align:'center',valign:'middle',fontFace:'Arial Unicode MS'});
+        });
+      }
+
+      const placeFittedImage=(slide,imgInfo,bx,by,bw,bh)=>{
+        if(!imgInfo||!imgInfo.dataUrl||bw<=0.1||bh<=0.1)return;
+        const ratio=imgInfo.w/imgInfo.h;
+        let dw=bw,dh=dw/ratio;
+        if(dh>bh){dh=bh;dw=dh*ratio;}
+        slide.addImage({data:imgInfo.dataUrl,x:bx+(bw-dw)/2,y:by+(bh-dh)/2,w:dw,h:dh});
+      };
+
+      const renderQuestionSlide=async(q,numStr,parentHint,isThinkFirstOnly)=>{
+        const slide=pptx.addSlide();
+        slide.background={color:bgHex};
+
+        const qBadgeText=`第 ${numStr} 題${isThinkFirstOnly?' · 先想一想':''}${parentHint?` · ${parentHint}`:''}`;
+        const badgeW=parentHint?3.8:(isThinkFirstOnly?2.35:1.45);
+        slide.addShape(pptx.ShapeType.roundRect,{x:0.28,y:0.16,w:badgeW,h:0.36,fill:{color:isThinkFirstOnly?'2563EB':accentHex},line:{color:isThinkFirstOnly?'2563EB':accentHex,width:1},rectRadius:0.08});
+        slide.addText(qBadgeText,{x:0.28,y:0.16,w:badgeW,h:0.36,fontSize:12,bold:true,color:'FFFFFF',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        slide.addText(title,{x:badgeW+0.40,y:0.16,w:9.30-badgeW,h:0.36,fontSize:12,bold:true,color:'64748B',align:'right',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+
+        const pQuestion=(q.prompt?.question||'').trim();
+        const pHint=(q.prompt?.hint||q.prompt?.hintText||q.prompt?.cueText||q.prompt?.questionHint||q.prompt?.feedbackText||'').trim();
+        const promptParts=[];
+        if(pQuestion)promptParts.push(`❓ ${pQuestion}`);
+        if(pHint&&pHint!==pQuestion)promptParts.push(`💡 ${pHint}`);
+        const hasBanner=showPrompts&&promptParts.length>0;
+
+        if(hasBanner){
+          slide.addShape(pptx.ShapeType.roundRect,{x:0.28,y:0.60,w:9.44,h:0.58,fill:{color:'FFFFFF'},line:{color:borderHex,width:1.4},rectRadius:0.08});
+          slide.addText(promptParts.join('    '),{x:0.42,y:0.62,w:9.16,h:0.54,fontSize:14,bold:true,color:'1E293B',align:'left',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        }
+
+        const contentY=hasBanner?1.30:0.68;
+        const availH=5.625-contentY-0.22;
+
+        const pLabel=(q.prompt?.text||'').trim()||(q.prompt?.question||'').trim()||(q.prompt?.feedbackText||'').trim();
+        const pConn=(q.prompt?.connective||'').trim();
+        const pImgSrc=(q.prompt?.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+        const pImgInfo=await loadImageForPptx(pImgSrc,imgCache);
+
+        const lx=isThinkFirstOnly?2.15:0.28;
+        const lw=isThinkFirstOnly?5.70:3.65;
+        const lh=availH;
+
+        slide.addShape(pptx.ShapeType.roundRect,{x:lx,y:contentY,w:lw,h:lh,fill:{color:'FFFFFF'},line:{color:accentHex,width:1.8},rectRadius:0.12});
+        const hasLeftConn=showConn&&!!pConn;
+        if(hasLeftConn){
+          slide.addShape(pptx.ShapeType.roundRect,{x:lx+0.14,y:contentY+0.12,w:1.05,h:0.32,fill:{color:'DBEAFE'},line:{color:'93C5FD',width:1},rectRadius:0.08});
+          slide.addText(pConn,{x:lx+0.14,y:contentY+0.12,w:1.05,h:0.32,fontSize:13,bold:true,color:'1D4ED8',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:1});
+        }
+        const leftImgTop=contentY+(hasLeftConn?0.50:0.14);
+        const leftTextH=pLabel?0.74:0.14;
+        const leftImgMaxH=Math.max(0.8,lh-(leftImgTop-contentY)-leftTextH-0.12);
+        if(pImgInfo)placeFittedImage(slide,pImgInfo,lx+0.14,leftImgTop,lw-0.28,leftImgMaxH);
+        if(pLabel){
+          const txtY=pImgInfo?(contentY+lh-0.74):(contentY+lh*0.36);
+          slide.addText(pLabel,{x:lx+0.14,y:txtY,w:lw-0.28,h:pImgInfo?0.64:0.90,fontSize:pImgInfo?(isThinkFirstOnly?19:16):20,bold:true,color:'0F172A',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+        }
+
+        let choices=(q.choices||[]).filter(c=>!c.hidden).map(c=>({...c}));
+        if(!isThinkFirstOnly&&choices.length>0){
+          if(shuffleChoices)choices.sort(()=>Math.random()-0.5);
+          const rx=4.14,rw=5.58,rh=availH,n=choices.length;
+          const cols=(n===1)?1:(n<=4?2:(n<=9?3:4)),rows=Math.ceil(n/cols);
+          const gapX=0.16,gapY=0.16,cw=(rw-gapX*(cols-1))/cols,ch=(rh-gapY*(rows-1))/rows;
+
+          for(let ci=0;ci<n;ci++){
+            const c=choices[ci],col=ci%cols,row=Math.floor(ci/cols);
+            const cx=rx+col*(cw+gapX),cy=contentY+row*(ch+gapY);
+            slide.addShape(pptx.ShapeType.roundRect,{x:cx,y:cy,w:cw,h:ch,fill:{color:'FFFFFF'},line:{color:'CBD5E1',width:1.4},rectRadius:0.10});
+            const cConn=(c.connective||'').trim(),cText=(c.text||'').trim();
+            const cImgSrc=(c.img||'').trim()||(cText?(imgMap.get(cText)||''):'');
+            const cImgInfo=await loadImageForPptx(cImgSrc,imgCache);
+            const hasCConn=showConn&&!!cConn;
+            if(hasCConn){
+              const badgeW=Math.min(0.95,cw*0.42);
+              slide.addShape(pptx.ShapeType.roundRect,{x:cx+0.10,y:cy+0.09,w:badgeW,h:0.28,fill:{color:'FFEDD5'},line:{color:'FDBA74',width:1},rectRadius:0.07});
+              slide.addText(cConn,{x:cx+0.10,y:cy+0.09,w:badgeW,h:0.28,fontSize:11,bold:true,color:'C2410C',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:1});
+            }
+            const showThisTxt=showChoiceTxt&&!!cText;
+            const cImgTop=cy+(hasCConn?0.42:0.10),cTextH=showThisTxt?(rows>=3?0.42:0.52):0.10;
+            const cImgMaxH=Math.max(0.5,ch-(cImgTop-cy)-cTextH-0.08);
+            if(cImgInfo)placeFittedImage(slide,cImgInfo,cx+0.10,cImgTop,cw-0.20,cImgMaxH);
+            if(showThisTxt){
+              const capFs=rows>=3?11:(cols>=3?12.5:14);
+              slide.addText(cText,{x:cx+0.08,y:cImgInfo?(cy+ch-cTextH-0.04):(cy+ch*0.30),w:cw-0.16,h:cImgInfo?cTextH:(ch*0.44),fontSize:cImgInfo?capFs:(capFs+3),bold:true,color:'1E293B',align:'center',valign:'middle',fontFace:'Microsoft JhengHei',margin:2});
+            }
+          }
+        }
+
+        const correctList=choices.filter(c=>c.isCorrect).map(c=>`${c.connective?c.connective+' ':''}${c.text||'(圖卡)'}`);
+        const fbNotes=[];
+        if(pLabel)fbNotes.push(`情境：${pConn?pConn+' ':''}${pLabel}`);
+        fbNotes.push(`正確答案：${correctList.length>0?correctList.join(' / '):'（無標記）'}`);
+        choices.filter(c=>c.isCorrect&&c.feedbackText).forEach(c=>fbNotes.push(`選項回饋（${c.text}）：${c.feedbackText}`));
+        if(q.prompt?.pairFeedback||q.prompt?.passFeedback)fbNotes.push(`過關回饋：${q.prompt.pairFeedback||q.prompt.passFeedback}`);
+        try{slide.addNotes(fbNotes.join('\n'));}catch(_){}
+      };
+
+      for(let idx=0;idx<flat.length;idx++){
+        if(stagingTextEl)stagingTextEl.innerText=`正在建立第 ${idx+1} / ${flat.length} 題簡報...`;
+        const{q,numStr,parentHint}=flat[idx];
+        const hasChoices=(q.choices||[]).some(c=>!c.hidden);
+        if(includeThinkFirst&&hasChoices){
+          await renderQuestionSlide(q,numStr,parentHint,true);
+        }
+        await renderQuestionSlide(q,numStr,parentHint,false);
+      }
+
+      if(stagingTextEl)stagingTextEl.innerText='正在封裝 .pptx 簡報檔...';
+      await pptx.writeFile({fileName:`${coverTitle||title}_教學簡報.pptx`});
+    }catch(err){
+      alert('匯出 PPTX 失敗：'+(err&&err.message?err.message:err));
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  }
 // ===== Track Record 積分、學生帳號、中文專屬 QR Code 與 Google Apps Script 系統 =====
   const TR_KEY_STUDENT='matching_student_name';
   const TR_KEY_GAS_URL='matching_tracker_gas_url';
@@ -5059,7 +6645,647 @@ async function ensureQrLibLoaded(){
   });
 
   window.addEventListener('DOMContentLoaded',bootstrap);
+const TG_KEY_EVAL_COLS='matching_tg_default_eval_cols';
+  function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringify(obj));}
 
+  const _origGetDefaultTeachingGuide=getDefaultTeachingGuide;
+  getDefaultTeachingGuide=function(){
+    const d=_origGetDefaultTeachingGuide();
+    const cols=parseInt(localStorage.getItem(TG_KEY_EVAL_COLS),10);
+    d.evalCols=[6,8,9].includes(cols)?cols:9;
+    return d;
+  };
+
+  const _origNormalizeTeachingGuide=normalizeTeachingGuide;
+  normalizeTeachingGuide=function(raw){
+    const res=_origNormalizeTeachingGuide(raw);
+    const cols=Number(raw&&raw.evalCols);
+    const defCols=parseInt(localStorage.getItem(TG_KEY_EVAL_COLS),10);
+    res.evalCols=[6,8,9].includes(cols)?cols:([6,8,9].includes(defCols)?defCols:9);
+    return res;
+  };
+
+  getGroupedStepBlocks=function(tg){
+    const goals=getTgGoalsList(tg),blocks=[];
+    goals.forEach((g,idx)=>{
+      if(idx>0&&g.shareWithPrev&&blocks.length>0)blocks[blocks.length-1].goals.push({g,idx});
+      else blocks.push({ownerIdx:idx,owner:g,goals:[{g,idx}]});
+    });
+    return blocks.map(b=>{
+      let title=(b.owner.stepTitle||'').trim();
+      if(!title||/^目標/.test(title)){
+        if(b.goals.length===1)title=getTgStepTitle(b.goals[0].idx);
+        else{
+          const first=TG_CN_NUMS[b.goals[0].idx]||(b.goals[0].idx+1);
+          const last=TG_CN_NUMS[b.goals[b.goals.length-1].idx]||(b.goals[b.goals.length-1].idx+1);
+          title=b.goals.length===2?`目標${first}、${last}`:`目標${first}至${last}`;
+        }
+      }
+      return{
+        ownerIdx:b.ownerIdx,
+        owner:b.owner,
+        stepTitle:title,
+        stepsText:b.owner.stepsText||'',
+        goals:b.goals,
+        combinedGoalText:b.goals.map(x=>(x.g.goalText||'').trim()).filter(Boolean).join('；')
+      };
+    });
+  };
+
+  getTgEvalGoalLines=function(tg){
+    const custom=(tg?.evalGoalTitle||'').trim();
+    if(custom)return custom.split('\n').map(s=>s.trim()).filter(Boolean);
+    const goals=getTgGoalsList(tg);
+    const filled=goals.map((g,i)=>{
+      const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
+      return txt?`${i+1}. → ${txt}`:'';
+    }).filter(Boolean);
+    if(filled.length>0)return filled;
+    return goals.map((_,i)=>`${i+1}. → `);
+  };
+
+  const _origSyncTgScalarField=syncTgScalarField;
+  syncTgScalarField=function(field,val){
+    if(field==='evalCols'){
+      if(!editingTeachingGuide)editingTeachingGuide=getDefaultTeachingGuide();
+      const n=[6,8,9].includes(Number(val))?Number(val):9;
+      editingTeachingGuide.evalCols=n;
+      localStorage.setItem(TG_KEY_EVAL_COLS,String(n));
+      syncEvalGoalPreviewBox();
+      return;
+    }
+    _origSyncTgScalarField(field,val);
+    if(field==='evalGoalTitle')syncEvalGoalPreviewBox();
+  };
+
+  syncEvalGoalPreviewBox=function(){
+    const el=document.getElementById('tgEvalGoalInput');
+    if(el&&editingTeachingGuide&&!(editingTeachingGuide.evalGoalTitle||'').trim()){
+      el.placeholder=getTgGoalsList(editingTeachingGuide).map((g,i)=>{
+        const txt=(g.goalText||'').trim().replace(/^\d+\.\s*→\s*/,'');
+        return txt?`${i+1}. → ${txt}`:'';
+      }).filter(Boolean).join('\n')||'留空將自動同步上方所有溫習目標（每題獨立一列）';
+    }
+    const box=document.getElementById('tgEvalTablePreviewBox');
+    if(!box||!editingTeachingGuide)return;
+    const tg=editingTeachingGuide;
+    const lines=getTgEvalGoalLines(tg);
+    const cols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
+    const tdCss='border:1px solid #475569;padding:4px 6px;';
+    const emptyCells=Array.from({length:cols},()=>`<td style="border:1px solid #475569;width:24px;"></td>`).join('');
+    const rowsHtml=lines.map(l=>`<tr><td style="${tdCss}text-align:left;font-weight:700;color:#0F172A;background:#FFF;">${escapeHtml(l)}</td>${emptyCells}</tr>`).join('');
+    box.innerHTML=`
+      <div style="font-size:0.74rem;font-weight:800;color:#059669;margin-bottom:4px;">👁️ 即時對應欄目預覽（共 ${lines.length} 列目標 × ${cols} 格紀錄）：</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:0.78rem;background:#FFF;">
+          <tr><td style="${tdCss}width:46%;text-align:center;font-weight:900;background:#F1F5F9;">練習日期</td>${emptyCells}</tr>
+          <tr><td style="${tdCss}text-align:center;font-weight:900;background:#F1F5F9;">目標</td><td colspan="${cols}" style="${tdCss}text-align:center;font-weight:900;background:#F1F5F9;">學生表現</td></tr>
+          ${rowsHtml}
+        </table>
+      </div>`;
+  };
+
+  const _origOpenTgEditorModalV2=openTeachingGuideEditorModal;
+  openTeachingGuideEditorModal=function(){
+    _origOpenTgEditorModalV2();
+    const ta=document.getElementById('tgEvalGoalInput');
+    if(ta&&!document.getElementById('tgEvalTablePreviewBox')){
+      const wrapDiv=ta.parentElement,grid=wrapDiv?.parentElement;
+      if(grid){
+        grid.style.gridTemplateColumns='1fr 1fr';
+        wrapDiv.style.cssText='grid-column:1 / -1;background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:10px;padding:8px 10px;';
+        const hdr=document.createElement('div');
+        hdr.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;';
+        const lbl=wrapDiv.querySelector('label');
+        if(lbl){lbl.innerText='📋 表現表「目標」欄（留空＝自動同步上方全部目標，自動建立獨立欄目）：';hdr.appendChild(lbl);}
+        const colCtrl=document.createElement('label');
+        colCtrl.style.cssText='display:inline-flex;align-items:center;gap:5px;font-weight:800;color:#1E40AF;font-size:0.78rem;';
+        colCtrl.innerHTML='<span>右側表現格數：</span><select id="tgEvalColsSelect" class="conn-select" style="font-size:0.78rem;" onchange="syncTgScalarField(\'evalCols\',this.value)"><option value="6">6 格</option><option value="8">8 格</option><option value="9">9 格</option></select>';
+        hdr.appendChild(colCtrl);
+        wrapDiv.insertBefore(hdr,ta);
+        const pv=document.createElement('div');
+        pv.id='tgEvalTablePreviewBox';
+        pv.style.marginTop='7px';
+        wrapDiv.appendChild(pv);
+      }
+    }
+    const sel=document.getElementById('tgEvalColsSelect');
+    if(sel&&editingTeachingGuide)sel.value=String(editingTeachingGuide.evalCols||9);
+    syncEvalGoalPreviewBox();
+  };
+
+  const _origReadTgFormValuesV2=readTeachingGuideFormValues;
+  readTeachingGuideFormValues=function(){
+    const tg=_origReadTgFormValuesV2();
+    const cols=parseInt(document.getElementById('tgEvalColsSelect')?.value,10);
+    tg.evalCols=[6,8,9].includes(cols)?cols:(tg.evalCols||9);
+    return tg;
+  };
+
+  aiGenerateTeachingGuideForm=async function(){
+    if(typeof loadAiSettingsLocal==='function')loadAiSettingsLocal();
+    const provider=typeof getActiveAiProviderKey==='function'?getActiveAiProviderKey():'openrouter';
+    const cfg=(typeof AI_PROVIDERS!=='undefined'&&AI_PROVIDERS[provider])?AI_PROVIDERS[provider]:null;
+    const apiKey=(document.getElementById('aiGeminiKeyInput')?.value||(cfg?localStorage.getItem(cfg.keyStorage):'')||localStorage.getItem('st_ai_key')||localStorage.getItem('matching_ai_key')||'').trim();
+    if(!apiKey){
+      if(confirm(`目前尚未在「✨ AI 參照第1題填題 → API 直連」設定 ${cfg?cfg.label:'AI'} 金鑰。\n要改用「⚡ 一鍵依所有目標自動填入步驟」嗎？`)){
+        autoFillAllGoalsSteps();
+      }
+      return;
+    }
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    if(qs.length===0)return alert('目前沒有題目可供 AI 參考！');
+    const blocks=getGroupedStepBlocks(editingTeachingGuide);
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對練習').trim();
+    const goalDesc=blocks.map(b=>`${b.stepTitle}: ${b.combinedGoalText||'(請依題目自動擬定)'}`).join('\n');
+    const sampleItems=qs.slice(0,12).map((q,i)=>{
+      const ans=(q.choices||[]).filter(c=>c.isCorrect&&!c.hidden).map(c=>`${c.connective?c.connective+' ':''}${c.text}`).join('/');
+      return`${i+1}. 情境:${q.prompt?.connective||''} ${q.prompt?.text||''} | 提問:${q.prompt?.question||''} | 正確答案:${ans}`;
+    }).join('\n');
+    const prompt=`你是香港專業言語治療師，請根據以下「練習目標分組」（共 ${blocks.length} 組步驟，有些組別可能包含多個目標共用同一組步驟）及題目，為每一組分別撰寫《言語治療家課》練習步驟（繁體中文＋地道香港粵語問答示範），必須嚴格回傳純 JSON 物件（blocks 長度等於組數 ${blocks.length}）：{"blocks":[{"stepsText":"1. → ...\\n2. → ...\\n...(約6-9步)"}]}。\n練習標題：${title}\n目標分組：\n${goalDesc}\n題目列表：\n${sampleItems}`;
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='✨ AI 正在依目標分組編寫練習步驟...';
+    stagingEl.style.display='flex';
+    try{
+      const rawTxt=await callVisionAiJson(prompt,[]);
+      const m=rawTxt.match(/\{[\s\S]*\}/);
+      if(!m)throw new Error('AI 未回傳有效 JSON');
+      const parsed=JSON.parse(m[0]);
+      if(Array.isArray(parsed.blocks)){
+        blocks.forEach((b,i)=>{if(parsed.blocks[i]?.stepsText&&b.owner)b.owner.stepsText=parsed.blocks[i].stepsText;});
+        renderTgGoalsList();
+        syncEvalGoalPreviewBox();
+      }
+    }catch(err){
+      alert('AI 生成失敗（改為一鍵自動生成）：'+err.message);
+      autoFillAllGoalsSteps();
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  };
+
+  buildTeachingGuidePdfPageHtml=function(overrideTg=null){
+    const tg=overrideTg||getActiveTeachingGuide();
+    const stu=(typeof getStudentName==='function')?getStudentName():'';
+    const stuDisplay=stu?escapeHtml(stu):'______________';
+    const goalLinesArr=getTgGoalSummaryLines(tg);
+    const goalLinesHtml=goalLinesArr.length>0?goalLinesArr.map(l=>escapeHtml(l)).join('<br>'):'1. → ';
+    const stepBlocks=getGroupedStepBlocks(tg);
+    const totalStepLines=stepBlocks.reduce((sum,b)=>sum+(b.stepsText||'').split('\n').length+1,0);
+    const evalLines=getTgEvalGoalLines(tg);
+    const evalCols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
+    const tdBorder='1.5px solid #0F172A';
+    const fontCss=`'DFKai-SB','BiauKai','標楷體','PingFang HK','Microsoft JhengHei',serif`;
+    const symCss=`font-family:'PingFang HK','Apple Symbols','Segoe UI Symbol','Arial Unicode MS',sans-serif;`;
+
+    const buildHeaderHtml=()=>`
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px;">
+          <div style="border:1.2px solid #93C5FD;background:#F8FAFC;padding:4px 9px;font-size:12px;line-height:1.45;color:#1E3A8A;max-width:50%;">
+            <div>${escapeHtml(tg.box1Text)}</div>
+            <div>${escapeHtml(tg.box2Text)}</div>
+          </div>
+          <div style="font-size:15px;font-weight:700;padding-top:4px;white-space:nowrap;">（學生）<span style="display:inline-block;min-width:95px;border-bottom:1.2px solid #0F172A;text-align:center;">${stu?stuDisplay:'&nbsp;'}</span></div>
+        </div>
+        <div style="text-align:center;margin:4px 0 6px;">
+          <div style="font-size:18.5px;font-weight:900;letter-spacing:1px;"><span style="text-decoration:underline;">${escapeHtml(tg.schoolName||'')}</span></div>
+          <div style="font-size:18.5px;font-weight:900;margin-top:2px;">${escapeHtml(tg.docTitle||'言語治療家課')}</div>
+        </div>
+        <div style="font-size:15.5px;font-weight:700;margin-bottom:6px;">日期：${escapeHtml(tg.dateText||formatTodayDdMmYyyy())}</div>
+      </div>`;
+
+    const renderBlocksHtml=(arr)=>arr.map((b,i)=>`
+      <div style="${i>0?'margin-top:7px;':''}">
+        ${b.stepTitle?`<div style="font-weight:900;text-decoration:underline;margin-bottom:2px;">${escapeHtml(b.stepTitle)}</div>`:''}
+        <div>${escapeHtml(b.stepsText||'').replace(/\n/g,'<br>')}</div>
+      </div>`).join('');
+
+    const compactMode=(stepBlocks.length<=1&&totalStepLines<=13);
+    const evalRowH=compactMode?(evalLines.length<=1?'96px':(evalLines.length===2?'60px':'46px')):(evalLines.length<=1?'120px':'76px');
+    const emptyTds=Array.from({length:evalCols},()=>`<td style="border:${tdBorder};padding:4px 2px;"></td>`).join('');
+    const evalRowsHtml=evalLines.map(l=>`<tr style="height:${evalRowH};"><td style="border:${tdBorder};padding:6px 8px;vertical-align:top;line-height:1.42;">${escapeHtml(l)}</td>${emptyTds}</tr>`).join('');
+
+    const bottomEvalHtml=`
+      <div>
+        <div style="font-size:14.5px;line-height:1.5;margin-bottom:8px;">
+          <div>${escapeHtml(tg.ratingIntro)}</div>
+          <div style="padding-left:24px;">→　表現良好，能自發說出目標，請填「<b style="${symCss}">${escapeHtml(tg.ratingGoodSym)}</b>」；</div>
+          <div style="padding-left:24px;">→　表現尚可，需提示／給予模範，請填「<b style="${symCss}">${escapeHtml(tg.ratingMidSym)}</b>」（半剔）；</div>
+          <div style="padding-left:24px;">→　表現欠佳，不能說出／不專心／不合作，請填「<b style="${symCss}">${escapeHtml(tg.ratingPoorSym)}</b>」。</div>
+          <div>${escapeHtml(tg.ratingNote)}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:14.5px;margin-bottom:10px;">
+          <tr>
+            <td style="width:45%;border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">練習日期</td>
+            ${emptyTds}
+          </tr>
+          <tr>
+            <td style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">目標</td>
+            <td colspan="${evalCols}" style="border:${tdBorder};padding:5px 8px;font-weight:900;text-align:center;">學生表現</td>
+          </tr>
+          ${evalRowsHtml}
+        </table>
+      </div>
+      <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;">
+        <tr style="height:${compactMode?'78px':'120px'};">
+          <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.parentCommentLabel)}</td>
+          <td style="width:50%;border:${tdBorder};padding:7px 10px;font-weight:900;vertical-align:top;">${escapeHtml(tg.therapistCommentLabel)}</td>
+        </tr>
+      </table>`;
+
+    if(compactMode){
+      return`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:20px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div>
+            ${buildHeaderHtml()}
+            <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:14.5px;line-height:1.44;margin-bottom:8px;">
+              <tr>
+                <td style="width:96px;border:${tdBorder};padding:5px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+                <td style="border:${tdBorder};padding:5px 9px;vertical-align:top;">${goalLinesHtml}</td>
+              </tr>
+              <tr>
+                <td style="border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+                <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${renderBlocksHtml(stepBlocks)}</td>
+              </tr>
+            </table>
+            ${bottomEvalHtml}
+          </div>
+        </div>`;
+    }
+
+    const midSplit=stepBlocks.length>=3&&totalStepLines>24?Math.ceil(stepBlocks.length/2):stepBlocks.length;
+    const p1Blocks=stepBlocks.slice(0,midSplit),p2Blocks=stepBlocks.slice(midSplit);
+
+    let pagesHtml=`
+      <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:22px 30px;display:flex;flex-direction:column;justify-content:flex-start;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+        ${buildHeaderHtml()}
+        <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;line-height:1.46;">
+          <tr>
+            <td style="width:100px;border:${tdBorder};padding:6px 8px;font-weight:900;vertical-align:top;">温習目標</td>
+            <td style="border:${tdBorder};padding:6px 9px;vertical-align:top;">${goalLinesHtml}</td>
+          </tr>
+          <tr>
+            <td style="border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+            <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">${renderBlocksHtml(p1Blocks)}</td>
+          </tr>
+        </table>
+      </div>`;
+
+    if(p2Blocks.length>0){
+      pagesHtml+=`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:22px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div>
+            <div style="font-size:16px;font-weight:900;margin-bottom:8px;">${escapeHtml(tg.schoolName)} · ${escapeHtml(tg.docTitle)}（續頁）</div>
+            <table style="width:100%;border-collapse:collapse;border:${tdBorder};font-size:15px;line-height:1.46;margin-bottom:12px;">
+              <tr>
+                <td style="width:100px;border:${tdBorder};padding:7px 8px;font-weight:900;vertical-align:top;">練習步驟</td>
+                <td style="border:${tdBorder};padding:7px 9px;vertical-align:top;">${renderBlocksHtml(p2Blocks)}</td>
+              </tr>
+            </table>
+            ${bottomEvalHtml}
+          </div>
+        </div>`;
+    }else{
+      pagesHtml+=`
+        <div class="pdf-page-sheet" style="box-sizing:border-box;width:760px;height:1085px;background:#FFFFFF;padding:24px 30px;display:flex;flex-direction:column;justify-content:space-between;font-family:${fontCss};color:#0F172A;overflow:hidden;">
+          <div style="font-size:16px;font-weight:900;margin-bottom:8px;">${escapeHtml(tg.schoolName)} · ${escapeHtml(tg.docTitle)}（學生表現紀錄）</div>
+          ${bottomEvalHtml}
+        </div>`;
+    }
+    return pagesHtml;
+  };
+
+  confirmGenerateWorksheetDOCX=async function(){
+    const flat=collectFlattenedPdfNodes(!!document.getElementById('pdfIncludeFollowUpsCheck')?.checked);
+    if(flat.length===0)return alert('目前沒有可匯出的題目！');
+    document.getElementById('pdfOptionsModal').style.display='none';
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='正在載入 Word (.docx) 元件並打包圖片，請稍候...';
+    stagingEl.style.display='flex';
+
+    try{
+      const ok=await ensureDocxLibLoaded();
+      if(!ok)throw new Error('無法載入 docx 元件，請檢查網路後重試！');
+
+      const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,BorderStyle,VerticalAlign,ImageRun,PageBreak,HeightRule}=window.docx;
+      const includeGuide=!!document.getElementById('pdfIncludeGuideCheck')?.checked;
+      const showPromptQ=!!document.getElementById('pdfShowPromptQuestionCheck')?.checked;
+      const showPromptHint=!!document.getElementById('pdfShowPromptHintCheck')?.checked;
+      const showCardFb=!!document.getElementById('pdfShowChoiceFeedbackCheck')?.checked;
+      const customCapPt=Math.round((parseFloat(document.getElementById('pdfFontCaptionSizeSelect')?.value)||15)*0.75);
+      const customHintPt=Math.round((parseFloat(document.getElementById('pdfFontHintSizeSelect')?.value)||14)*0.75);
+      const title=(document.getElementById('lessonTitleInput').value||'ST配對練習工作紙').trim();
+      const imgMap=buildPdfTextImageMap();
+      const imgCache=new Map();
+
+      const KAI_FONT={ascii:'Times New Roman',eastAsia:'DFKai-SB',hAnsi:'Times New Roman',cs:'DFKai-SB'};
+      const SYM_FONT={ascii:'Arial Unicode MS',eastAsia:'DFKai-SB',hAnsi:'Arial Unicode MS',cs:'Arial Unicode MS'};
+      const dataUrlToBytes=(dataUrl)=>{
+        const b64=dataUrl.split(',')[1]||'';
+        const bin=atob(b64),bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return bytes;
+      };
+      const makeFittedImageRun=async(src,maxPxW,maxPxH)=>{
+        const info=await loadImageForPptx(src,imgCache);
+        if(!info||!info.dataUrl)return null;
+        const ratio=info.w/info.h;
+        let w=maxPxW,h=w/ratio;
+        if(h>maxPxH){h=maxPxH;w=h*ratio;}
+        return new ImageRun({data:dataUrlToBytes(info.dataUrl),transformation:{width:Math.max(10,Math.round(w)),height:Math.max(10,Math.round(h))},type:'png'});
+      };
+      const solidBorder={style:BorderStyle.SINGLE,size:8,color:'0F172A'};
+      const dashedBorder={style:BorderStyle.DASHED,size:6,color:'64748B'};
+      const noBorder={style:BorderStyle.NONE,size:0,color:'FFFFFF'};
+      const allSolid={top:solidBorder,bottom:solidBorder,left:solidBorder,right:solidBorder};
+      const allDashed={top:dashedBorder,bottom:dashedBorder,left:dashedBorder,right:dashedBorder};
+      const allNone={top:noBorder,bottom:noBorder,left:noBorder,right:noBorder};
+      const mkRun=(text,opts={})=>new TextRun({text:String(text||''),font:KAI_FONT,size:24,...opts});
+      const mkSymRun=(text,opts={})=>new TextRun({text:String(text||''),font:SYM_FONT,size:24,bold:true,...opts});
+
+      const children=[];
+
+      if(includeGuide){
+        const tg=getActiveTeachingGuide();
+        const stu=(typeof getStudentName==='function')?getStudentName():'';
+        const goalLines=getTgGoalSummaryLines(tg);
+        const stepBlocks=getGroupedStepBlocks(tg);
+        const evalLines=getTgEvalGoalLines(tg);
+        const evalCols=[6,8,9].includes(Number(tg.evalCols))?Number(tg.evalCols):9;
+        const rightColW=Math.floor(5760/evalCols),leftColW=10460-rightColW*evalCols;
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5600,4860],
+          borders:{top:noBorder,bottom:noBorder,left:noBorder,right:noBorder,insideHorizontal:noBorder,insideVertical:noBorder},
+          rows:[new TableRow({children:[
+            new TableCell({
+              width:{size:5600,type:WidthType.DXA},
+              borders:{top:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},bottom:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},left:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'},right:{style:BorderStyle.SINGLE,size:4,color:'93C5FD'}},
+              shading:{fill:'F8FAFC'},
+              margins:{top:70,bottom:70,left:110,right:110},
+              children:[
+                new Paragraph({spacing:{after:20},children:[mkRun(tg.box1Text,{size:19,color:'1E3A8A'})]}),
+                new Paragraph({children:[mkRun(tg.box2Text,{size:19,color:'1E3A8A'})]})
+              ]
+            }),
+            new TableCell({
+              width:{size:4860,type:WidthType.DXA},
+              borders:allNone,
+              children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[
+                mkRun('（學生）',{size:24,bold:true}),
+                mkRun(stu||'______________',{size:24,bold:true,underline:stu?{}:undefined})
+              ]})]
+            })
+          ]})]
+        }));
+
+        children.push(new Paragraph({
+          alignment:AlignmentType.CENTER,
+          spacing:{before:100,after:30},
+          children:[mkRun(tg.schoolName,{size:28,bold:true,underline:{}})]
+        }));
+        children.push(new Paragraph({
+          alignment:AlignmentType.CENTER,
+          spacing:{after:80},
+          children:[mkRun(tg.docTitle||'言語治療家課',{size:28,bold:true})]
+        }));
+        children.push(new Paragraph({
+          spacing:{after:90},
+          children:[mkRun(`日期：${tg.dateText||formatTodayDdMmYyyy()}`,{size:24,bold:true})]
+        }));
+
+        const goalParas=(goalLines.length>0?goalLines:['1. → ']).map(l=>new Paragraph({spacing:{after:40},children:[mkRun(l,{size:24})]}));
+        const stepParas=[];
+        stepBlocks.forEach((b,idx)=>{
+          if(b.stepTitle){
+            stepParas.push(new Paragraph({spacing:{before:idx>0?100:0,after:40},children:[mkRun(b.stepTitle,{size:24,bold:true,underline:{}})]}));
+          }
+          (b.stepsText||'').split('\n').forEach(l=>stepParas.push(new Paragraph({spacing:{after:35},children:[mkRun(l,{size:24})]})));
+        });
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[1500,8960],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('温習目標',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:goalParas})
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:1500,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun('練習步驟',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:8960,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:stepParas.length?stepParas:[new Paragraph('')]})
+            ]})
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{before:130,after:40},children:[mkRun(tg.ratingIntro,{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun('→　表現良好，能自發說出目標，請填「',{size:24}),mkSymRun(tg.ratingGoodSym),mkRun('」；',{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:30},children:[mkRun('→　表現尚可，需提示／給予模範，請填「',{size:24}),mkSymRun(tg.ratingMidSym),mkRun('」（半剔）；',{size:24})]}));
+        children.push(new Paragraph({indent:{left:420},spacing:{after:40},children:[mkRun('→　表現欠佳，不能說出／不專心／不合作，請填「',{size:24}),mkSymRun(tg.ratingPoorSym),mkRun('」。',{size:24})]}));
+        children.push(new Paragraph({spacing:{after:110},children:[mkRun(tg.ratingNote,{size:24})]}));
+
+        const emptyEvalCells=()=>Array.from({length:evalCols},()=>new TableCell({width:{size:rightColW,type:WidthType.DXA},borders:allSolid,children:[new Paragraph('')]}));
+        const rowH=evalLines.length<=1?1500:(evalLines.length===2?1050:820);
+        const evalGoalRows=evalLines.map(l=>new TableRow({
+          height:{value:rowH,rule:HeightRule.ATLEAST},
+          children:[
+            new TableCell({width:{size:leftColW,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:100,right:100},children:[new Paragraph({children:[mkRun(l,{size:24})]})]}),
+            ...emptyEvalCells()
+          ]
+        }));
+
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[leftColW,...Array(evalCols).fill(rightColW)],
+          rows:[
+            new TableRow({children:[
+              new TableCell({width:{size:leftColW,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('練習日期',{size:24,bold:true})]})]}),
+              ...emptyEvalCells()
+            ]}),
+            new TableRow({children:[
+              new TableCell({width:{size:leftColW,type:WidthType.DXA},borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('目標',{size:24,bold:true})]})]}),
+              new TableCell({width:{size:rightColW*evalCols,type:WidthType.DXA},columnSpan:evalCols,borders:allSolid,margins:{top:60,bottom:60,left:80,right:80},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('學生表現',{size:24,bold:true})]})]})
+            ]}),
+            ...evalGoalRows
+          ]
+        }));
+
+        children.push(new Paragraph({spacing:{after:110}}));
+        children.push(new Table({
+          width:{size:10460,type:WidthType.DXA},
+          columnWidths:[5230,5230],
+          rows:[new TableRow({
+            height:{value:1150,rule:HeightRule.ATLEAST},
+            children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.parentCommentLabel,{size:24,bold:true})]})]}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,margins:{top:80,bottom:80,left:120,right:120},children:[new Paragraph({children:[mkRun(tg.therapistCommentLabel,{size:24,bold:true})]})]})
+            ]
+          })]
+        }));
+        children.push(new Paragraph({children:[new PageBreak()]}));
+      }
+
+      if(activePdfMode==='grid'){
+        const scope=document.getElementById('pdfGridScopeSelect')?.value||'both';
+        const gCols=parseInt(document.getElementById('pdfGridColsSelect')?.value)||2;
+        const gRows=parseInt(document.getElementById('pdfGridRowsSelect')?.value)||4;
+        const showCaption=!!document.getElementById('pdfGridShowCaptionCheck')?.checked;
+        const showConn=!!document.getElementById('pdfGridShowConnCheck')?.checked;
+        const numMode=document.getElementById('pdfGridNumberModeSelect')?.value||'scenario_only';
+        const{scenarioCards,answerCards}=collectGridModeDecks(flat);
+
+        const buildDocxGrid=async(cards,heading,showNums)=>{
+          if(!cards||cards.length===0)return;
+          const perPage=gCols*gRows,totalP=Math.ceil(cards.length/perPage);
+          const colW=Math.floor(10460/gCols),imgPxW=Math.max(90,Math.floor(620/gCols)),imgPxH=Math.max(80,Math.floor(720/gRows));
+          for(let p=0;p<totalP;p++){
+            if(p>0)children.push(new Paragraph({children:[new PageBreak()]}));
+            children.push(new Paragraph({spacing:{after:100},children:[mkRun(totalP>1?`${heading} - ${p+1}/${totalP}`:heading,{size:28,bold:true})]}));
+            const slice=cards.slice(p*perPage,(p+1)*perPage);
+            const actualRows=Math.ceil(slice.length/gCols);
+            const tableRows=[];
+            for(let r=0;r<actualRows;r++){
+              const rowCells=[];
+              for(let c=0;c<gCols;c++){
+                const item=slice[r*gCols+c];
+                if(!item){rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+                const cChildren=[];
+                if(showNums)cChildren.push(new Paragraph({children:[mkRun(`${item.num}.`,{size:22,bold:true,color:'1E3A8A'})]}));
+                if(showPromptQ&&item.question)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${item.question}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+                if(showPromptHint&&item.hintText)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${item.hintText}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+                if(showCardFb&&(item.pairFeedback||item.cardFeedback))cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.pairFeedback||item.cardFeedback}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+                if(item.img){
+                  const ir=await makeFittedImageRun(item.img,imgPxW,imgPxH);
+                  if(ir)cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+                }
+                if(showCaption&&item.text){
+                  const runs=[];
+                  if(showConn&&item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+                  runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+                  cChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+                }
+                if(cChildren.length===0)cChildren.push(new Paragraph(''));
+                rowCells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:80,right:80},children:cChildren}));
+              }
+              tableRows.push(new TableRow({children:rowCells}));
+            }
+            children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(gCols).fill(colW),rows:tableRows}));
+          }
+        };
+
+        let needBreak=false;
+        if(scope==='both'||scope==='scenario_only'){
+          await buildDocxGrid(scenarioCards,'情境卡',numMode==='scenario_only'||numMode==='all');
+          needBreak=true;
+        }
+        if(scope==='both'||scope==='choices_only'){
+          if(needBreak)children.push(new Paragraph({children:[new PageBreak()]}));
+          await buildDocxGrid(answerCards,'答案卡',numMode==='all');
+        }
+        if(scope==='mixed'){
+          await buildDocxGrid([...scenarioCards,...answerCards].map((c,i)=>({...c,num:`${i+1}`})),`${title} - 圖卡`,numMode==='all');
+        }
+      }else{
+        const instr=document.getElementById('pdfInstructionInput').value.trim();
+        const rowsPerPage=parseInt(document.getElementById('pdfRowsPerPageSelect').value)||4;
+        const cutoutCols=parseInt(document.getElementById('pdfCutoutColsSelect')?.value)||3;
+        const dupMode=document.querySelector('input[name="pdfDuplicateMode"]:checked')?.value||'all';
+        const cutouts=collectPdfCutoutItems(flat,dupMode);
+
+        for(let i=0;i<flat.length;i+=rowsPerPage){
+          if(i>0)children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:40},children:[mkRun(title,{size:28,bold:true,color:'1D4ED8'})]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun(`${instr}    姓名：_________  日期：_________`,{size:20,color:'475569'})]}));
+
+          const slice=flat.slice(i,i+rowsPerPage),tRows=[];
+          const qImgMaxH=Math.max(90,Math.floor(680/rowsPerPage));
+          for(const{q,numStr,parentHint}of slice){
+            const pLabel=(q.prompt.text||'').trim()||(q.prompt.question||'').trim()||(q.prompt.feedbackText||'').trim();
+            const pImg=(q.prompt.img||'').trim()||(pLabel?(imgMap.get(pLabel)||''):'');
+            const pQuestion=(q.prompt.question||'').trim();
+            const pHint=(q.prompt.hint||q.prompt.hintText||q.prompt.cueText||q.prompt.questionHint||q.prompt.feedbackText||'').trim();
+            const pPairFb=(q.prompt.pairFeedback||q.prompt.passFeedback||(q.prompt.hint?q.prompt.feedbackText:'')||'').trim();
+            const lChildren=[new Paragraph({children:[mkRun(`第 ${numStr} 題${parentHint?` (${parentHint})`:''}`,{size:20,bold:true,color:'1D4ED8'})]})];
+            if(showPromptQ&&pQuestion&&pQuestion!==pLabel)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`❓ ${pQuestion}`,{size:customHintPt*2,color:'1D4ED8',bold:true})]}));
+            if(showPromptHint&&pHint)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💡 ${pHint}`,{size:customHintPt*2,color:'0F766E',bold:true})]}));
+            if(showCardFb&&pPairFb)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${pPairFb}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+            if(pImg){
+              const ir=await makeFittedImageRun(pImg,250,qImgMaxH);
+              if(ir)lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:40,after:40},children:[ir]}));
+            }
+            const capRuns=[];
+            if(q.prompt.connective)capRuns.push(mkRun(`${q.prompt.connective} `,{size:customCapPt*2,bold:true,color:'1D4ED8'}));
+            capRuns.push(mkRun(pLabel,{size:customCapPt*2,bold:true}));
+            lChildren.push(new Paragraph({alignment:AlignmentType.CENTER,children:capRuns}));
+
+            tRows.push(new TableRow({children:[
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allSolid,verticalAlign:VerticalAlign.CENTER,margins:{top:80,bottom:80,left:100,right:100},children:lChildren}),
+              new TableCell({width:{size:5230,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,shading:{fill:'F8FAFC'},children:[new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun('✂️ 請將圖卡貼於此處',{size:22,bold:true,color:'94A3B8'})]})]})
+            ]}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:[5230,5230],rows:tRows}));
+        }
+
+        if(cutouts.length>0){
+          children.push(new Paragraph({children:[new PageBreak()]}));
+          children.push(new Paragraph({spacing:{after:100},children:[mkRun('✂️ 圖卡選擇頁（請沿虛線剪下）',{size:28,bold:true,color:'1D4ED8'})]}));
+          const colW=Math.floor(10460/cutoutCols),cImgW=Math.max(80,Math.floor(580/cutoutCols));
+          const cRows=[];
+          for(let i=0;i<cutouts.length;i+=cutoutCols){
+            const cells=[];
+            for(let c=0;c<cutoutCols;c++){
+              const item=cutouts[i+c];
+              if(!item){cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allNone,children:[new Paragraph('')]}));continue;}
+              const cCh=[];
+              if(showCardFb&&item.feedbackText)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:[mkRun(`💬 ${item.feedbackText}`,{size:customHintPt*2,color:'7C3AED',bold:true})]}));
+              if(item.img){
+                const ir=await makeFittedImageRun(item.img,cImgW,cImgW);
+                if(ir)cCh.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:30,after:30},children:[ir]}));
+              }
+              const runs=[];
+              if(item.connective)runs.push(mkRun(`${item.connective} `,{size:customCapPt*2,bold:true,color:'EA580C'}));
+              runs.push(mkRun(item.text,{size:customCapPt*2,bold:true}));
+              cCh.push(new Paragraph({alignment:AlignmentType.CENTER,children:runs}));
+              cells.push(new TableCell({width:{size:colW,type:WidthType.DXA},borders:allDashed,verticalAlign:VerticalAlign.CENTER,margins:{top:70,bottom:70,left:70,right:70},children:cCh}));
+            }
+            cRows.push(new TableRow({children:cells}));
+          }
+          children.push(new Table({width:{size:10460,type:WidthType.DXA},columnWidths:Array(cutoutCols).fill(colW),rows:cRows}));
+        }
+      }
+
+      if(stagingTextEl)stagingTextEl.innerText='正在封裝 Word (.docx) 檔案...';
+      const doc=new Document({
+        styles:{
+          default:{
+            document:{
+              run:{font:KAI_FONT,size:24}
+            }
+          }
+        },
+        sections:[{
+          properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:720,right:720}}},
+          children
+        }]
+      });
+      const blob=await Packer.toBlob(doc);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=`${title}_工作紙.docx`;
+      a.click();
+    }catch(err){
+      alert('匯出 Word (.docx) 失敗：'+(err&&err.message?err.message:err));
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  };
 
 </script>
 </body>
