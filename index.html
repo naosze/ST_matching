@@ -4033,9 +4033,6 @@ function updatePdfCutoutCountPreview(){
 // ===== 教學指引／家課紙系統 (多目標+共用步驟 + 標楷體 Word + PDF + PPTX) =====
   const TG_KEY_SCHOOL='matching_tg_default_school';
   const TG_KEY_MID_SYM='matching_tg_default_midsym';
-  const TG_KEY_SCHOOL='matching_tg_default_school';
-  const TG_KEY_MID_SYM='matching_tg_default_midsym';
-  const deepClone=(obj)=>obj===undefined?undefined:JSON.parse(JSON.stringify(obj));
   let editingTeachingGuide=null;
   const _tgShownLessonIds=new Set();
   const TG_CN_NUMS=['一','二','三','四','五','六','七','八','九','十'];
@@ -4142,9 +4139,8 @@ function updatePdfCutoutCountPreview(){
           title=b.goals.length===2?`目標${first}、${last}`:`目標${first}至${last}`;
         }
       }
-     return{
+      return{
         ownerIdx:b.ownerIdx,
-        owner:b.owner,
         stepTitle:title,
         stepsText:b.owner.stepsText||'',
         goals:b.goals,
@@ -4492,12 +4488,9 @@ function updatePdfCutoutCountPreview(){
   }
 
   async function aiGenerateTeachingGuideForm(){
-    if(typeof loadAiSettingsLocal==='function')loadAiSettingsLocal();
-    const provider=typeof getActiveAiProviderKey==='function'?getActiveAiProviderKey():'openrouter';
-    const cfg=(typeof AI_PROVIDERS!=='undefined'&&AI_PROVIDERS[provider])?AI_PROVIDERS[provider]:null;
-    const apiKey=(document.getElementById('aiGeminiKeyInput')?.value||(cfg?localStorage.getItem(cfg.keyStorage):'')||localStorage.getItem('st_ai_key')||localStorage.getItem('matching_ai_key')||'').trim();
+    const apiKey=(document.getElementById('aiApiKeyInput')?.value||localStorage.getItem('st_ai_key')||localStorage.getItem('matching_ai_key')||'').trim();
     if(!apiKey){
-      if(confirm(`目前尚未在「✨ AI 參照第1題填題 → API 直連」設定 ${cfg?cfg.label:'AI'} 金鑰。\n要改用「⚡ 一鍵依所有目標自動填入步驟」嗎？`)){
+      if(confirm('目前尚未在「✨ AI 輔助出題」設定 AI 金鑰。\n要改用「⚡ 一鍵依所有目標自動填入步驟」嗎？')){
         autoFillAllGoalsSteps();
       }
       return;
@@ -4511,19 +4504,32 @@ function updatePdfCutoutCountPreview(){
       const ans=(q.choices||[]).filter(c=>c.isCorrect&&!c.hidden).map(c=>`${c.connective?c.connective+' ':''}${c.text}`).join('/');
       return`${i+1}. 情境:${q.prompt?.connective||''} ${q.prompt?.text||''} | 提問:${q.prompt?.question||''} | 正確答案:${ans}`;
     }).join('\n');
-    const prompt=`你是香港專業言語治療師，請根據以下「練習目標分組」（共 ${blocks.length} 組步驟，有些組別可能包含多個目標共用同一組步驟）及題目，為每一組分別撰寫《言語治療家課》練習步驟（繁體中文＋地道香港粵語問答示範），必須嚴格回傳純 JSON 物件（blocks 長度等於組數 ${blocks.length}）：{"blocks":[{"stepsText":"1. → ...\\n2. → ...\\n...(約6-9步)"}]}。\n練習標題：${title}\n目標分組：\n${goalDesc}\n題目列表：\n${sampleItems}`;
+    const prompt=`你是香港專業言語治療師，請根據以下「練習目標分組」（共 ${blocks.length} 組步驟，有些組別可能包含多個目標共用同一組步驟）及題目，為每一組分別撰寫《言語治療家課》練習步驟（繁體中文＋地道香港粵語問答示範），必須嚴格回傳純 JSON 陣列（長度等於組數 ${blocks.length}）：{"blocks":[{"stepsText":"1. → ...\\n2. → ...\\n...(約6-9步)"}]}。\n練習標題：${title}\n目標分組：\n${goalDesc}\n題目列表：\n${sampleItems}`;
 
     const stagingEl=document.getElementById('pdfStagingOverlay');
     const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
     if(stagingTextEl)stagingTextEl.innerText='✨ AI 正在依目標分組編寫練習步驟...';
     stagingEl.style.display='flex';
     try{
-      const rawTxt=await callVisionAiJson(prompt,[]);
+      const provider=document.getElementById('aiProviderSelect')?.value||localStorage.getItem('st_ai_provider')||'gemini';
+      let rawTxt='';
+      if(provider==='openai'||provider==='custom'){
+        const ep=(document.getElementById('aiCustomEndpointInput')?.value||localStorage.getItem('st_ai_endpoint')||'https://api.openai.com/v1/chat/completions').trim();
+        const model=(document.getElementById('aiModelInput')?.value||localStorage.getItem('st_ai_model')||'gpt-4o-mini').trim();
+        const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model,messages:[{role:'user',content:prompt}],temperature:0.5})});
+        const j=await r.json();
+        rawTxt=j.choices?.[0]?.message?.content||'';
+      }else{
+        const model=(document.getElementById('aiModelInput')?.value||localStorage.getItem('st_ai_model')||'gemini-2.0-flash').trim();
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        const j=await r.json();
+        rawTxt=j.candidates?.[0]?.content?.parts?.[0]?.text||'';
+      }
       const m=rawTxt.match(/\{[\s\S]*\}/);
       if(!m)throw new Error('AI 未回傳有效 JSON');
       const parsed=JSON.parse(m[0]);
       if(Array.isArray(parsed.blocks)){
-        blocks.forEach((b,i)=>{if(parsed.blocks[i]?.stepsText&&b.owner)b.owner.stepsText=parsed.blocks[i].stepsText;});
+        blocks.forEach((b,i)=>{if(parsed.blocks[i]?.stepsText)b.owner.stepsText=parsed.blocks[i].stepsText;});
         renderTgGoalsList();
         syncEvalGoalPreviewBox();
       }
@@ -6640,7 +6646,79 @@ async function ensureQrLibLoaded(){
 
   window.addEventListener('DOMContentLoaded',bootstrap);
 
+function deepClone(obj){return obj===undefined?undefined:JSON.parse(JSON.stringify(obj));}
 
+  getGroupedStepBlocks=function(tg){
+    const goals=getTgGoalsList(tg),blocks=[];
+    goals.forEach((g,idx)=>{
+      if(idx>0&&g.shareWithPrev&&blocks.length>0)blocks[blocks.length-1].goals.push({g,idx});
+      else blocks.push({ownerIdx:idx,owner:g,goals:[{g,idx}]});
+    });
+    return blocks.map(b=>{
+      let title=(b.owner.stepTitle||'').trim();
+      if(!title||/^目標/.test(title)){
+        if(b.goals.length===1)title=getTgStepTitle(b.goals[0].idx);
+        else{
+          const first=TG_CN_NUMS[b.goals[0].idx]||(b.goals[0].idx+1);
+          const last=TG_CN_NUMS[b.goals[b.goals.length-1].idx]||(b.goals[b.goals.length-1].idx+1);
+          title=b.goals.length===2?`目標${first}、${last}`:`目標${first}至${last}`;
+        }
+      }
+      return{
+        ownerIdx:b.ownerIdx,
+        owner:b.owner,
+        stepTitle:title,
+        stepsText:b.owner.stepsText||'',
+        goals:b.goals,
+        combinedGoalText:b.goals.map(x=>(x.g.goalText||'').trim()).filter(Boolean).join('；')
+      };
+    });
+  };
+
+  aiGenerateTeachingGuideForm=async function(){
+    if(typeof loadAiSettingsLocal==='function')loadAiSettingsLocal();
+    const provider=typeof getActiveAiProviderKey==='function'?getActiveAiProviderKey():'openrouter';
+    const cfg=(typeof AI_PROVIDERS!=='undefined'&&AI_PROVIDERS[provider])?AI_PROVIDERS[provider]:null;
+    const apiKey=(document.getElementById('aiGeminiKeyInput')?.value||(cfg?localStorage.getItem(cfg.keyStorage):'')||localStorage.getItem('st_ai_key')||localStorage.getItem('matching_ai_key')||'').trim();
+    if(!apiKey){
+      if(confirm(`目前尚未在「✨ AI 參照第1題填題 → API 直連」設定 ${cfg?cfg.label:'AI'} 金鑰。\n要改用「⚡ 一鍵依所有目標自動填入步驟」嗎？`)){
+        autoFillAllGoalsSteps();
+      }
+      return;
+    }
+    const qs=(editingQuestions&&editingQuestions.length>0)?editingQuestions:(currentLesson?.questions||[]);
+    if(qs.length===0)return alert('目前沒有題目可供 AI 參考！');
+    const blocks=getGroupedStepBlocks(editingTeachingGuide);
+    const title=(document.getElementById('lessonTitleInput')?.value||currentLesson?.title||'ST配對練習').trim();
+    const goalDesc=blocks.map(b=>`${b.stepTitle}: ${b.combinedGoalText||'(請依題目自動擬定)'}`).join('\n');
+    const sampleItems=qs.slice(0,12).map((q,i)=>{
+      const ans=(q.choices||[]).filter(c=>c.isCorrect&&!c.hidden).map(c=>`${c.connective?c.connective+' ':''}${c.text}`).join('/');
+      return`${i+1}. 情境:${q.prompt?.connective||''} ${q.prompt?.text||''} | 提問:${q.prompt?.question||''} | 正確答案:${ans}`;
+    }).join('\n');
+    const prompt=`你是香港專業言語治療師，請根據以下「練習目標分組」（共 ${blocks.length} 組步驟，有些組別可能包含多個目標共用同一組步驟）及題目，為每一組分別撰寫《言語治療家課》練習步驟（繁體中文＋地道香港粵語問答示範），必須嚴格回傳純 JSON 物件（blocks 長度等於組數 ${blocks.length}）：{"blocks":[{"stepsText":"1. → ...\\n2. → ...\\n...(約6-9步)"}]}。\n練習標題：${title}\n目標分組：\n${goalDesc}\n題目列表：\n${sampleItems}`;
+
+    const stagingEl=document.getElementById('pdfStagingOverlay');
+    const stagingTextEl=stagingEl?stagingEl.querySelectorAll('div')[1]:null;
+    if(stagingTextEl)stagingTextEl.innerText='✨ AI 正在依目標分組編寫練習步驟...';
+    stagingEl.style.display='flex';
+    try{
+      const rawTxt=await callVisionAiJson(prompt,[]);
+      const m=rawTxt.match(/\{[\s\S]*\}/);
+      if(!m)throw new Error('AI 未回傳有效 JSON');
+      const parsed=JSON.parse(m[0]);
+      if(Array.isArray(parsed.blocks)){
+        blocks.forEach((b,i)=>{if(parsed.blocks[i]?.stepsText&&b.owner)b.owner.stepsText=parsed.blocks[i].stepsText;});
+        renderTgGoalsList();
+        syncEvalGoalPreviewBox();
+      }
+    }catch(err){
+      alert('AI 生成失敗（改為一鍵自動生成）：'+err.message);
+      autoFillAllGoalsSteps();
+    }finally{
+      if(stagingTextEl)stagingTextEl.innerText='正在排版並產生 A4 PDF，請稍候...';
+      stagingEl.style.display='none';
+    }
+  };
 </script>
 </body>
 </html>
